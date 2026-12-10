@@ -178,7 +178,7 @@ All records use synthetic inputs and do not guarantee live PG/DB behavior or cor
 
 The [validation record index](validation/README.md) explains the installation, model and synthetic runtime evidence.
 
-Check each rule's conditions, exceptions, evidence scope, and review state. `active` means in use, not certified accurate. `reviewLevel` records the review level separately (`unreviewed`, `ai-reviewed`, or `human-reviewed`). Of the 34 `needs-review` rules, 19 have recorded AI document reviews with integration and business-policy checks remaining, and 15 have no review record. See the [follow-up reviews and client checks without authentication](validation/followup-review.md). `not-recorded` under `verifiedBy` or `lastReviewedAt` means there is no recorded review.
+Check each rule's conditions, exceptions, evidence scope, and review state. `active` means in use, not certified accurate. `reviewLevel` records the review level separately (`unreviewed`, `ai-reviewed`, or `human-reviewed`). Of the 40 `needs-review` rules, 19 have recorded AI document reviews with integration and business-policy checks remaining, and 21 have no review record. See the [follow-up reviews and client checks without authentication](validation/followup-review.md). `not-recorded` under `verifiedBy` or `lastReviewedAt` means there is no recorded review.
 
 The isolated runtime fixture informed the Lua-error recovery guidance. These synthetic checks are separate from actual PG, business-policy, and model-application verification. The public behavior evaluation does not establish automatic skill selection after installation.
 

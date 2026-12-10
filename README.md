@@ -178,7 +178,7 @@ flowchart TD
 
 [검증 기록 안내](validation/README.md)에서 설치·모델·합성 런타임 시험의 파일과 확인 범위를 찾을 수 있습니다.
 
-규칙의 적용 조건·예외·근거 범위와 검토 상태를 함께 확인하세요. `active`는 사용 중이라는 뜻이며 정확성 인증이 아닙니다. `reviewLevel`은 검토 수준(`unreviewed`·`ai-reviewed`·`human-reviewed`)을 따로 표시합니다. `needs-review` 34개 중 19개는 AI 문서 검토를 기록했지만 실제 연동·사업 정책 검증이 남아 있고, 15개는 검토 기록이 없습니다. [규칙별 후속 검토·인증 없는 클라이언트 확인](validation/followup-review.md)을 참고하세요. `verifiedBy`·`lastReviewedAt`이 `not-recorded`이면 검토 기록이 없습니다.
+규칙의 적용 조건·예외·근거 범위와 검토 상태를 함께 확인하세요. `active`는 사용 중이라는 뜻이며 정확성 인증이 아닙니다. `reviewLevel`은 검토 수준(`unreviewed`·`ai-reviewed`·`human-reviewed`)을 따로 표시합니다. `needs-review` 40개 중 19개는 AI 문서 검토를 기록했지만 실제 연동·사업 정책 검증이 남아 있고, 21개는 검토 기록이 없습니다. [규칙별 후속 검토·인증 없는 클라이언트 확인](validation/followup-review.md)을 참고하세요. `verifiedBy`·`lastReviewedAt`이 `not-recorded`이면 검토 기록이 없습니다.
 
 격리 런타임 검증은 Lua 오류 복구 지침을 보완하는 데 쓰였습니다. 합성 사례이며 실제 PG·사업 정책·모델 적용 검증과 별도입니다. 공개 행동 평가는 설치 후 자동 선택을 입증하는 절차가 아닙니다.
 

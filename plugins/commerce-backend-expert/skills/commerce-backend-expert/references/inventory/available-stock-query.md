@@ -3,8 +3,8 @@
 - id: available-stock-query
 - domain: inventory
 - category: lifecycle
-- severity: medium
-- status: active
+- severity: high
+- status: needs-review
 - reviewLevel: unreviewed
 - evidenceLevel: external-source
 - owner: commerce-context-maintainers

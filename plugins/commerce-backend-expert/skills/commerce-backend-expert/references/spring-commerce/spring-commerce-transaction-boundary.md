@@ -3,8 +3,8 @@
 - id: spring-commerce-transaction-boundary
 - domain: spring-commerce
 - category: transaction
-- severity: medium
-- status: active
+- severity: high
+- status: needs-review
 - reviewLevel: unreviewed
 - evidenceLevel: external-source
 - owner: commerce-context-maintainers
@@ -34,6 +34,7 @@ DB 트랜잭션 안에서 외부 API를 오래 기다리지 말고, 로컬 상�
 
 주문 처리 중 PG, 택배사, 외부 채널을 호출하면 응답 지연과 타임아웃이 발생할 수 있다.
 긴 트랜잭션은 DB 커넥션과 락을 오래 점유해 주문 처리량을 떨어뜨린다.
+PG 승인·환불을 로컬 트랜잭션 안에서 호출하면 PG는 처리했는데 로컬 커밋은 롤백되어 결제 금액과 주문 상태가 어긋날 수 있다.
 
 ## Java Spring 구현 가이드
 
@@ -53,6 +54,7 @@ DB 트랜잭션 안에서 외부 API를 오래 기다리지 말고, 로컬 상�
 
 - [ ] 트랜잭션 안에 느린 외부 API 호출이 없는가?
 - [ ] 실패와 타임아웃 상태를 DB에 남기는가?
+- [ ] PG 처리 뒤 로컬 커밋이 실패하거나 응답이 불확정이면 PG 조회·대사로 로컬 상태를 맞추는가?
 - [ ] self-invocation으로 트랜잭션 프록시를 우회하지 않는가?
 
 ## 출처
