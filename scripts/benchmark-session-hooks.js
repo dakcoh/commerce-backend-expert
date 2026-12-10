@@ -6,7 +6,7 @@ const {createHash} = require("node:crypto");
 const {spawnSync} = require("node:child_process");
 const {performance} = require("node:perf_hooks");
 
-const repository = path.resolve(__dirname, "..");
+const repository = path.resolve(__dirname, "../plugins/commerce-backend-expert");
 const manifest = fs.readFileSync(path.join(repository, "hooks/session.json"));
 const hooks = JSON.parse(manifest).hooks;
 const expression = hooks.SessionStart[0].hooks[0].command.match(/^node -e "(.+)"$/)?.[1];
@@ -59,7 +59,7 @@ const record = {recordedAt: new Date().toISOString(), node: process.version, pla
   hookSha256: hash(fs.readFileSync(path.join(repository, "hooks/session.js"))), manifestSha256: hash(manifest),
   scope: "Cold child-process wall time for the exact registered Node hook command versus empty Node stdin handling. No client dispatch, model call, RSS or invoice measurement. Unique fixture sessions and state only.",
   modelCalls: 0, normalSettingsChanged: false, summary, records};
-fs.mkdirSync(path.join(repository, "output"), {recursive: true});
-const output = fs.mkdtempSync(path.join(repository, "output/hook-performance-"));
+fs.mkdirSync(path.resolve(__dirname, "../output"), {recursive: true});
+const output = fs.mkdtempSync(path.resolve(__dirname, "../output/hook-performance-"));
 fs.writeFileSync(path.join(output, "result.json"), JSON.stringify(record, null, 2) + "\n");
 console.log(JSON.stringify({output, summary}));

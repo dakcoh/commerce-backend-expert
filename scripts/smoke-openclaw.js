@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
 const {spawnSync} = require("node:child_process");
 
 // Native discovery only: no gateway, credentials, or model requests.
-const root = path.resolve(__dirname, "..");
+const root = path.resolve(__dirname, ".."), pluginRoot = path.join(root, "plugins/commerce-backend-expert");
 assert.ok(process.argv[2], "Usage: node scripts/smoke-openclaw.js /absolute/path/to/openclaw.mjs");
 const cli = path.resolve(process.argv[2]);
 assert.ok(fs.existsSync(cli), "OpenClaw entry point does not exist");
@@ -43,10 +43,10 @@ function inventory(expected, source) {
     if (source) assert.equal(fs.realpathSync(info.baseDir), fs.realpathSync(path.join(source, skill.name)));
     // Every installed file must match its independently installable source.
     function compare(relative = "") {
-      for (const entry of fs.readdirSync(path.join(root, "skills", skill.name, relative), {withFileTypes: true})) {
+      for (const entry of fs.readdirSync(path.join(pluginRoot, "skills", skill.name, relative), {withFileTypes: true})) {
         const child = path.join(relative, entry.name);
         if (entry.isDirectory()) compare(child);
-        else assert.deepEqual(fs.readFileSync(path.join(info.baseDir, child)), fs.readFileSync(path.join(root, "skills", skill.name, child)), skill.name + ": " + child);
+        else assert.deepEqual(fs.readFileSync(path.join(info.baseDir, child)), fs.readFileSync(path.join(pluginRoot, "skills", skill.name, child)), skill.name + ": " + child);
       }
     }
     compare();
@@ -59,7 +59,7 @@ inventory([]);
 for (const selected of [...names.map(name => [name]), names]) {
   const directory = path.join(output, "skills-" + selected.join("+"));
   fs.mkdirSync(directory);
-  for (const name of selected) fs.cpSync(path.join(root, "skills", name), path.join(directory, name), {recursive: true});
+  for (const name of selected) fs.cpSync(path.join(pluginRoot, "skills", name), path.join(directory, name), {recursive: true});
   configure([directory]);
   inventory(selected, directory);
   configure([]);
@@ -67,11 +67,7 @@ for (const selected of [...names.map(name => [name]), names]) {
   checks.push({installation: "extraDirs", skills: selected, removed: true});
 }
 const bundle = path.join(output, "bundle");
-for (const relative of ["plugin.json", "package.json", "LICENSE", ".codex-plugin/plugin.json", ".claude-plugin/plugin.json", ".cursor-plugin/plugin.json", ".cursor/rules", "skills", "hooks/session.json", "hooks/session.js"]) {
-  const destination = path.join(bundle, relative);
-  fs.mkdirSync(path.dirname(destination), {recursive: true});
-  fs.cpSync(path.join(root, relative), destination, {recursive: true});
-}
+fs.cpSync(pluginRoot, bundle, {recursive: true});
 // Reviewed local fixture; these are the client's normal local-source/capability consents.
 run(["plugins", "install", bundle, "--link", "--force", "--accept-capabilities"], false);
 const plugin = run(["plugins", "list", "--json"]).plugins.find(item => item.id === names[0]);

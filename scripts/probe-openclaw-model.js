@@ -108,7 +108,7 @@ async function probe(cli, endpoint, model, temperature = 0, thinking = "off") {
     fs.writeFileSync(path.join(cwd, filename), source);
     fs.writeFileSync(path.join(cwd, "AGENTS.md"), html ? "Only edit the two requested CSS values in index.html. Preserve all other bytes.\n" : "Read only the supplied task file. Do not modify files.\n");
     const skills = html ? ["commerce-backend-expert", "commerce-review"] : [];
-    for (const name of skills) fs.cpSync(path.join(repository, "skills", name), path.join(cwd, "skills", name), {recursive: true});
+    for (const name of skills) fs.cpSync(path.join(repository, "plugins/commerce-backend-expert/skills", name), path.join(cwd, "skills", name), {recursive: true});
     const settings = {
       agents: {defaults: {workspace: cwd, skipBootstrap: true, model: {primary: "ollama/" + model, fallbacks: []}, thinkingDefault: thinking,
         models: {["ollama/" + model]: {params: {temperature, seed: 42, num_predict: 4096, maxTokens: 4096}}}}},

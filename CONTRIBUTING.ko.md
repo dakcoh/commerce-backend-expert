@@ -24,7 +24,7 @@ npm test
 
 두 명령은 LLM API나 외부 서비스를 호출하지 않습니다. 형식 검사 통과가 지침의 정확성이나 실제 DB·PG 동작을 보장하지는 않습니다.
 
-[CI](.github/workflows/ci.yml)는 Ubuntu·Windows·macOS에서 Node.js 24.22.1과 보안 패치가 적용된 Node.js 22.23.4로 같은 검사를 실행해 호환성을 확인하도록 구성되어 있습니다. 로컬 통과와 원격 CI 완료를 구분해 기록합니다. `package.json`의 `engines` 최저 버전은 CI의 가장 낮은 Node.js 버전과 같게 유지하며, 테스트가 이 일치를 확인합니다.
+[CI](.github/workflows/ci.yml)는 Ubuntu·Windows에서 Node.js 24.22.1과 보안 패치가 적용된 Node.js 22.23.4로, macOS에서는 대기 시간을 줄이려고 Node.js 24.22.1로만 같은 검사를 실행해 호환성을 확인하도록 구성되어 있습니다. PR은 PR 이벤트로 한 번만 실행하고, 푸시 실행은 master에만 합니다. 로컬 통과와 원격 CI 완료를 구분해 기록합니다. `package.json`의 `engines` 최저 버전은 CI의 가장 낮은 Node.js 버전과 같게 유지하며, 테스트가 이 일치를 확인합니다.
 
 <details>
 <summary>추가 검증: AI 행동</summary>
@@ -35,21 +35,23 @@ npm test
 
 ## 수정 위치
 
-지식 원본은 `skills/commerce-backend-expert/`의 Markdown입니다. 대표 스킬·파트 색인 6개·규칙 76개를 관리합니다. 리뷰 스킬은 독립적으로 동작하고, 대표 스킬이 함께 제공될 때만 상세 규칙을 선택합니다.
+배포 대상은 [plugins/commerce-backend-expert/](plugins/commerce-backend-expert/README.md) 폴더이며 마켓플레이스와 `npx skills add`가 이 폴더만 설치합니다. 테스트·평가·검증 자료와 개발 의존성은 저장소 루트에 둡니다. 검사기는 배포 폴더에 런타임 파일 외의 파일, lockfile·의존성, 256KiB를 넘는 파일이 들어오면 실패합니다.
+
+지식 원본은 `plugins/commerce-backend-expert/skills/commerce-backend-expert/`의 Markdown입니다. 대표 스킬·파트 색인 6개·규칙 76개를 관리합니다. 리뷰 스킬은 독립적으로 동작하고, 대표 스킬이 함께 제공될 때만 상세 규칙을 선택합니다. 그래서 리뷰 스킬은 청약철회·현금영수증·에스크로·카카오페이의 핵심 수치를 직접 요약합니다. 규칙의 기한·비율·금액·오류 코드를 바꾸면 리뷰 스킬 요약도 함께 고치세요. 요약의 수치가 해당 규칙에 없으면 검사기가 실패합니다.
 
 | 바꾸려는 내용 | 수정 위치 |
 |---|---|
-| 공통 판단·개발 절차 | [SKILL.md](skills/commerce-backend-expert/SKILL.md) |
-| 결제·환불 리뷰 절차 | [commerce-review](skills/commerce-review/SKILL.md) |
-| 웹 서비스 검증 절차 | [commerce-validation](skills/commerce-validation/SKILL.md) |
-| 개별 규칙과 파트별 탐색 | `skills/commerce-backend-expert/references/<파트>/<ID>.md`와 같은 폴더의 `INDEX.md` |
+| 공통 판단·개발 절차 | [SKILL.md](plugins/commerce-backend-expert/skills/commerce-backend-expert/SKILL.md) |
+| 결제·환불 리뷰 절차 | [commerce-review](plugins/commerce-backend-expert/skills/commerce-review/SKILL.md) |
+| 웹 서비스 검증 절차 | [commerce-validation](plugins/commerce-backend-expert/skills/commerce-validation/SKILL.md) |
+| 개별 규칙과 파트별 탐색 | `plugins/commerce-backend-expert/skills/commerce-backend-expert/references/<파트>/<ID>.md`와 같은 폴더의 `INDEX.md` |
 | 문서 검사와 동작별 회귀 테스트 | [검사기](scripts/validate-skills.js), [tests/](tests/README.md) |
 | AI 행동 평가의 입력·판정 기준 | [benchmarks/scenarios.md](benchmarks/scenarios.md) |
 | 실제 모델 적용의 입력·실행·공개 기록 | [benchmarks/](benchmarks/README.md) |
-| 플러그인 메타데이터·클라이언트 진입 설정 | [plugin.json](plugin.json), `.<client>-plugin/plugin.json` |
-| 선택적 라우팅·외부 스킬 경로 | [.cursor/rules/](.cursor/rules/), [.openclaw/](.openclaw/) |
+| 플러그인 메타데이터·클라이언트 진입 설정 | [plugin.json](plugins/commerce-backend-expert/plugin.json), `.<client>-plugin/plugin.json` |
+| 선택적 라우팅·외부 스킬 경로 | [.cursor/rules/](plugins/commerce-backend-expert/.cursor/rules/), [.openclaw/](.openclaw/) |
 | 지식 편집 후 자동 검사 | [hooks/](hooks/) — 아래의 [설정 절차](#선택적-개발-훅) 참고 |
-| 사용자 세션의 지침·켜기·끄기 | [hooks/session.js](hooks/session.js), 등록 설정([Codex](hooks/session.json)·[Claude Code](hooks/session-claude.json)) |
+| 사용자 세션의 지침·켜기·끄기 | [hooks/session.js](plugins/commerce-backend-expert/hooks/session.js), 등록 설정([Codex](plugins/commerce-backend-expert/hooks/session.json)·[Claude Code](plugins/commerce-backend-expert/hooks/session-claude.json)) |
 | 로컬 설치·갱신·제거 시험 | [scripts/smoke-plugin.js](scripts/smoke-plugin.js) |
 | 로컬 모델 응답으로 실제 Claude 훅 수명주기 확인 | [scripts/smoke-claude-hooks.js](scripts/smoke-claude-hooks.js) |
 | 선택적 DB·Redis·Spring 검증과 Cursor 인증 경계 | [격리 실행 기록](validation/runtime/README.md), [실행기](scripts/smoke-runtime.ps1), [Cursor probe](scripts/probe-cursor.js) |
@@ -99,7 +101,7 @@ SKILL.md frontmatter는 실제 YAML로 검사합니다. `name`·`description`은
 
 ## 세션 훅
 
-두 클라이언트 모두 `SessionStart`·`UserPromptSubmit`을 등록합니다. Codex manifest는 [session.json](hooks/session.json)을, Claude Code manifest는 [session-claude.json](hooks/session-claude.json)을 씁니다. Anthropic 플러그인 디렉터리는 훅 명령에 인라인 프로그램을 허용하지 않으므로, Claude Code 쪽은 `${CLAUDE_PLUGIN_ROOT}`의 진입 파일을 직접 실행합니다. 훅에는 Node.js 24.22.1 LTS를 사용하며 문서 스킬만 사용하는 경로는 별도로 유지합니다. Codex는 훅 정의를 사용자가 검토·신뢰해야 실행합니다. 설치만으로 신뢰를 설정하지 않습니다.
+두 클라이언트 모두 `SessionStart`·`UserPromptSubmit`을 등록합니다. Codex manifest는 [session.json](plugins/commerce-backend-expert/hooks/session.json)을, Claude Code manifest는 [session-claude.json](plugins/commerce-backend-expert/hooks/session-claude.json)을 씁니다. Anthropic 플러그인 디렉터리는 훅 명령에 인라인 프로그램을 허용하지 않으므로, Claude Code 쪽은 `${CLAUDE_PLUGIN_ROOT}`의 진입 파일을 직접 실행합니다. 훅에는 Node.js 24.22.1 LTS를 사용하며 문서 스킬만 사용하는 경로는 별도로 유지합니다. Codex는 훅 정의를 사용자가 검토·신뢰해야 실행합니다. 설치만으로 신뢰를 설정하지 않습니다.
 
 Codex CLI 0.153.2에서는 루트 manifest에 Agent Plugins `$schema`가 있으면 번들 훅 목록이 비어 있는 현상을 재현했습니다. 같은 패키지에서 이 필드만 제외하면 두 세션 훅이 발견됩니다. 호환성을 위해 현재 루트 manifest에서 `$schema`를 생략하며, OpenAI 설정과 클라이언트별 진입 설정은 유지합니다. 버전별 실측 없이 이 필드를 다시 추가하지 않습니다.
 
@@ -115,7 +117,7 @@ Codex CLI 0.153.2에서는 루트 manifest에 Agent Plugins `$schema`가 있으�
 2. 명령의 `${CLAUDE_PLUGIN_ROOT}` 또는 `${CURSOR_PLUGIN_ROOT}`를 이 저장소의 절대경로로 바꿉니다. Node.js 24.22.1 LTS를 사용합니다.
 3. 해당 클라이언트의 프로젝트·사용자 훅 설정에 이벤트를 병합합니다. 기존 설정 전체를 덮어쓰지 않습니다.
 
-검사 범위는 `skills/` 안의 Markdown 편집입니다. 배포 스킬과 공유 규칙을 함께 검사합니다. 외부 프로젝트 파일은 건너뛰며 파일·설정 변경, 네트워크 호출, 자동 프롬프트 주입을 하지 않습니다. 입력은 64KiB로 제한하고 정상 실행은 아무것도 출력하지 않습니다. OpenClaw에는 이 두 클라이언트의 훅을 연결하지 않습니다.
+검사 범위는 `plugins/commerce-backend-expert/skills/` 안의 Markdown 편집입니다. 배포 스킬과 공유 규칙을 함께 검사합니다. 외부 프로젝트 파일은 건너뛰며 파일·설정 변경, 네트워크 호출, 자동 프롬프트 주입을 하지 않습니다. 입력은 64KiB로 제한하고 정상 실행은 아무것도 출력하지 않습니다. OpenClaw에는 이 두 클라이언트의 훅을 연결하지 않습니다.
 
 ## 클라이언트 확인
 

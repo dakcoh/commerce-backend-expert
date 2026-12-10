@@ -6,7 +6,7 @@ const {spawnSync} = require("node:child_process");
 // Capture the unauthenticated boundary, never count it as skill discovery.
 assert.ok(process.argv[2] && process.argv[3], "Usage: node scripts/probe-cursor.js /path/to/packaged/node /path/to/index.js");
 const binary = path.resolve(process.argv[2]), entry = path.resolve(process.argv[3]);
-const root = path.resolve(__dirname, "..");
+const root = path.resolve(__dirname, ".."), pluginRoot = path.join(root, "plugins/commerce-backend-expert");
 fs.mkdirSync(path.join(root, "output"), {recursive: true});
 const output = fs.mkdtempSync(path.join(root, "output/cursor-probe-"));
 const env = {...process.env};
@@ -32,9 +32,9 @@ for (const selected of [["commerce-backend-expert"], ["commerce-review"], ["comm
   const fixture = path.join(output, selected.join("+"));
   for (const relative of ["LICENSE", ".cursor-plugin/plugin.json", ".cursor/rules"]) {
     const destination = path.join(fixture, relative); fs.mkdirSync(path.dirname(destination), {recursive: true});
-    fs.cpSync(path.join(root, relative), destination, {recursive: true});
+    fs.cpSync(path.join(pluginRoot, relative), destination, {recursive: true});
   }
-  for (const name of selected) fs.cpSync(path.join(root, "skills", name), path.join(fixture, "skills", name), {recursive: true});
+  for (const name of selected) fs.cpSync(path.join(pluginRoot, "skills", name), path.join(fixture, "skills", name), {recursive: true});
   blocked(selected.join("+"), ["--print", "--mode", "ask", "--workspace", work, "--plugin-dir", fixture, "List locally available commerce skills without editing files."]);
   checks.push({skills: selected, result: "authentication-required", discoveryVerified: false});
 }

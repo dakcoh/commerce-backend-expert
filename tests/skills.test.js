@@ -63,11 +63,11 @@ test("license validation accepts mixed line endings and rejects changed content"
   for (const [rootEnding, skillEnding] of [["\r\n", "\n"], ["\n", "\r\n"]]) {
     fs.writeFileSync(license, source.replaceAll("\n", rootEnding));
     for (const name of skillNames) {
-      fs.writeFileSync(path.join(isolated, "skills", name, "LICENSE"), source.replaceAll("\n", skillEnding));
+      fs.writeFileSync(path.join(isolated, "plugins/commerce-backend-expert/skills", name, "LICENSE"), source.replaceAll("\n", skillEnding));
     }
     assert.equal(validateRepository(isolated).skills, skillNames.length);
   }
-  fs.writeFileSync(path.join(isolated, "skills/commerce-review/LICENSE"), source + "altered\n");
+  fs.writeFileSync(path.join(isolated, "plugins/commerce-backend-expert/skills/commerce-review/LICENSE"), source + "altered\n");
   assert.throws(() => validateRepository(isolated), /commerce-review: bundle the repository license/);
 });
 
@@ -89,4 +89,18 @@ test("skill YAML rejects invalid types, malformed documents, duplicate keys and 
     'name: commerce-review\ndescription: Review payments\nmetadata:\n  tags: [payment, refund]',
     '- commerce-review\n- Review payments',
   ]) assert.throws(() => validateFrontmatter('---\n' + source + '\n---\n', "commerce-review"));
+});
+
+test("commerce-review summaries keep the figures of the rules they restate", t => {
+  const isolated = repositoryFixture(t), skills = path.join(isolated, "plugins/commerce-backend-expert/skills");
+  const rule = path.join(skills, "commerce-backend-expert/references/payment/payment-kakaopay-online.md"), review = path.join(skills, "commerce-review/SKILL.md");
+  for (const [file, from, to] of [[rule, /11초/g, "12초"], [review, "플랫폼 타임아웃(11초)", "플랫폼 타임아웃(30초)"]]) {
+    const original = fs.readFileSync(file, "utf8");
+    fs.writeFileSync(file, original.replace(from, to));
+    assert.throws(() => validateRepository(isolated), /commerce-review: "\d+초" is not in payment\/payment-kakaopay-online\.md/);
+    fs.writeFileSync(file, original);
+  }
+  const cash = path.join(skills, "commerce-backend-expert/references/payment/payment-cash-receipt.md"), source = fs.readFileSync(cash, "utf8");
+  fs.writeFileSync(cash, source.replaceAll("100분의 20", "100분의 25"));
+  assert.throws(() => validateRepository(isolated), /"20%" is not in payment\/payment-cash-receipt\.md/);
 });
