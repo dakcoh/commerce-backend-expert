@@ -199,7 +199,7 @@ Run `npm run benchmark:hooks` for 30 local samples of each session-hook command 
 
 None of the 76 rules is `human-reviewed`. Of the 34 `needs-review` rules, 19 have the AI document review recorded below and 15 have no review record. Remaining reviews are tracked under [remaining work](#remaining-work-and-history).
 
-All 19 high-risk rules received recorded AI document reviews on 2026-10-24, comparing official evidence scope with applicability and failure conditions. All remain `needs-review`: deployed PG/Redis/DB behavior and individual tax/privacy decisions were not established. See the [follow-up review record](validation/followup-review.md) for changes, remaining conditions, and client results. The 2026-10-23 model evaluations were not rerun after these rule changes.
+The 19 rules that were high-risk on 2026-10-24 all received recorded AI document reviews that day, comparing official evidence scope with applicability and failure conditions. These 19 remain `needs-review`: deployed PG/Redis/DB behavior and individual tax/privacy decisions were not established. The 15 rules raised to high-risk or added later have no review record yet. See the [follow-up review record](validation/followup-review.md) for changes, remaining conditions, and client results. The 2026-10-23 model evaluations were not rerun after these rule changes.
 
 Subsequently, [15 synthetic runtime cases](validation/runtime/README.md) ran against actual PostgreSQL 16.15, Redis 7.0.15, and Spring/JPA. A Lua-error counterexample led to clearer coupon guidance and checklists. These checks are separate from the then-current 37 offline tests and production verification. JDK/Gradle/WSL are needed only for the optional fixture; actual PG APIs, production failover and business-policy approval remain unverified. Model application has separate scoped results and failures above.
 
@@ -218,7 +218,7 @@ Installation/discovery and Cursor application work from [#15](https://github.com
 
 **Previous local evaluation:** The migration recorded seven tasks, including implementation and refactoring, but their execution artifacts are not public. They are not counted as reproducible current passes. See the [behavior evaluation](benchmarks/README.md) for current public inputs, runner, and records.
 
-**MCP migration:** This branch removes six knowledge YAML files, the Java MCP and its tests, Gradle, the npm launcher/JRE preparation, and JAR/npm publication workflows. Version v0.2.2 remains in its [tag](https://github.com/dakcoh/commerce-backend-expert/tree/v0.2.2). Temporary source backups and build artifacts were removed. Run or build the old MCP from that version; this branch is incompatible with old MCP settings.
+**MCP migration:** v0.3.0 removed six knowledge YAML files, the Java MCP and its tests, Gradle, the npm launcher/JRE preparation, and JAR/npm publication workflows. Version v0.2.2 remains in its [tag](https://github.com/dakcoh/commerce-backend-expert/tree/v0.2.2). Temporary source backups and build artifacts were removed. Run or build the old MCP from that version; v0.3.0 and later are incompatible with old MCP settings.
 
 **Historical source paths:** A rule's "project-managed knowledge — v0.2.2 provenance" source points at a YAML file in the v0.2.2 tag. It is not a current file, a runtime dependency, or independent external evidence. See the [historical knowledge source](https://github.com/dakcoh/commerce-backend-expert/tree/v0.2.2/src/main/resources/knowledge) for the full set.
 

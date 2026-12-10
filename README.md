@@ -79,7 +79,8 @@ npx skills add dakcoh/commerce-backend-expert --skill commerce-backend-expert
 
 ### 예시: 정산은 3건 다 됐는데, 왜 15,000원이 더 잡혔지?
 
-![정산 배치 재시작 예시. 기대한 세 거래의 합계는 11,000원이다. 12,000원 거래가 중복되고 마이너스 3,000원 거래가 빠져 실제 합계는 26,000원이다.](benchmarks/results/settlement-restart.svg)
+![정산 배치 재시작 예시. 기대한 세 거래의 합계는 11,000원이다. 12,000원 거래가 중복되고 마이너스 3,000원 거래가 빠져 실제 합계는 26,000원이다.](docs/assets/settlement-restart-light.ko.svg#gh-light-mode-only)
+![정산 배치 재시작 예시. 기대한 세 거래의 합계는 11,000원이다. 12,000원 거래가 중복되고 마이너스 3,000원 거래가 빠져 실제 합계는 26,000원이다.](docs/assets/settlement-restart-dark.ko.svg#gh-dark-mode-only)
 
 합성 정산 배치를 재시작한 사례입니다. 스킬을 적용한 에이전트는 거래 ID별로 원장을 대조해 **e2 중복과 e3 누락**을 찾았고, 15,000원 과다 반영을 근거로 출시 차단을 권했습니다. [입력 CSV](benchmarks/fixtures/settlement-window.csv) · [평가 결과와 조건](benchmarks/operations-2026-11-19.md)
 
@@ -137,7 +138,8 @@ flowchart TD
 <details>
 <summary>도메인별 규칙 수 분포 보기 (76개)</summary>
 
-![도메인별 규칙 76개. 상품·주문·회원·배송 22개, Java/Spring 20개, 결제 11개, 정산 9개, 재고 8개, 쿠폰 6개.](benchmarks/results/rules-by-domain.ko.svg)
+![도메인별 규칙 76개. 상품·주문·회원·배송 22개, Java/Spring 구현 20개, 결제·환불 11개, 정산·지급 9개, 재고·동시성 8개, 쿠폰·프로모션 6개.](docs/assets/rules-by-domain-light.ko.svg#gh-light-mode-only)
+![도메인별 규칙 76개. 상품·주문·회원·배송 22개, Java/Spring 구현 20개, 결제·환불 11개, 정산·지급 9개, 재고·동시성 8개, 쿠폰·프로모션 6개.](docs/assets/rules-by-domain-dark.ko.svg#gh-dark-mode-only)
 
 </details>
 
@@ -256,7 +258,7 @@ Codex CLI 0.153.2(`/hooks` 검토·신뢰 후)와 Claude Code 2.1.114의 격리 
 <details>
 <summary><b>기존 MCP 사용자</b></summary>
 
-이 브랜치는 **Markdown을 유일한 지식 원본으로 사용하는 구조**로 전환했습니다. 기존 YAML·Java MCP·Gradle·npm 런처와 JRE 다운로드 경로는 제거했습니다. 예전 MCP 설정으로 이 브랜치를 실행할 수 없습니다.
+v0.3.0부터 **Markdown을 유일한 지식 원본으로 사용하는 구조**로 전환했습니다. 기존 YAML·Java MCP·Gradle·npm 런처와 JRE 다운로드 경로는 제거했습니다. 예전 MCP 설정으로 v0.3.0 이후 버전을 실행할 수 없습니다.
 
 기존 공개 v0.2.2의 소스와 사용법은 [v0.2.2 태그](https://github.com/dakcoh/commerce-backend-expert/tree/v0.2.2)에 보존합니다. 이미 게시한 npm/JAR와 태그는 유지합니다. 전환하려면 기존 MCP 등록을 해제하고 위 플러그인을 설치하세요. [v0.3.0 릴리스](https://github.com/dakcoh/commerce-backend-expert/releases/tag/v0.3.0)에서 소스 압축 파일과 변경·검증 범위를 확인할 수 있습니다.
 

@@ -326,6 +326,14 @@ function validateClientAdapters(root, manifest) {
   }
 }
 
+function validateReadmeVersions(root, manifest) {
+  for (const [relative, label] of [["README.md", "현재 버전"], ["README.en.md", "Current version"]]) {
+    const match = fs.readFileSync(path.join(root, relative), "utf8").match(new RegExp(`${label} \\*\\*([^*]+)\\*\\*`));
+    assert.ok(match, `${relative}: missing footer version`);
+    assert.equal(match[1], manifest.version, `${relative}: footer version must match plugin.json`);
+  }
+}
+
 function validateMarketplaces(root, manifest) {
   for (const [relative, source] of [[".agents/plugins/marketplace.json", {source: "local", path: "./"}], [".claude-plugin/marketplace.json", "./"]]) {
     const catalog = readJson(root, relative);
@@ -377,6 +385,7 @@ function validateRepository(root = repositoryRoot) {
   const documentationLinks = validateDocumentLinks(root);
   const manifest = validateCanonicalManifest(root);
   validateClientAdapters(root, manifest);
+  validateReadmeVersions(root, manifest);
   validateMarketplaces(root, manifest);
   validateSessionHooks(root);
   validateOpenclawExample(root);
