@@ -26,7 +26,7 @@ function copySkill(destination) {
 function repositoryFixture(t) {
   const destination = path.join(temporaryDirectory(t), "repository");
   // Only source paths: never copy .git, local profiles, credentials or output.
-  for (const relative of ["plugins", "docs", "hooks", "scripts", "tests", "benchmarks", "validation", "README.md", "README.en.md", "CONTRIBUTING.md", "CONTRIBUTING.ko.md", "LICENSE", "package.json", "package-lock.json", ".nvmrc", ".claude-plugin/marketplace.json", ".agents/plugins/marketplace.json", ".openclaw/skills.example.json", ".github/workflows/ci.yml"]) {
+  for (const relative of ["plugins", "docs", "hooks", "scripts", "tests", "benchmarks", "validation", "README.md", "README.en.md", "CONTRIBUTING.md", "CONTRIBUTING.ko.md", "LICENSE", "package.json", "package-lock.json", ".nvmrc", ".claude-plugin/marketplace.json", ".agents/plugins/marketplace.json", ".openclaw/skills.example.json", ".github/workflows/ci.yml", ".github/workflows/publish-release.yml"]) {
     fs.mkdirSync(path.dirname(path.join(destination, relative)), {recursive: true});
     fs.cpSync(path.join(repositoryRoot, relative), path.join(destination, relative), {recursive: true});
   }

@@ -197,6 +197,16 @@ node scripts/probe-openclaw-model.js /path/to/openclaw/openclaw.mjs http://127.0
 
 세션 훅의 로컬 실행 비용은 `npm run benchmark:hooks`로 30회씩 측정합니다. 실제 등록 명령과 빈 Node stdin 처리를 비교하며 모델·클라이언트 대기는 측정하지 않습니다. [수치·원시 기록](benchmarks/comparison-2026-10-26.md#세션-훅의-로컬-실행-비용)을 참고하세요.
 
+## 릴리스
+
+릴리스는 필요할 때만 만듭니다. 버전을 올리는 PR이 master에 병합되면 마켓플레이스 사용자에게 업데이트가 배포되고, 태그와 GitHub 릴리스는 별도로 만듭니다.
+
+1. 버전 변경 PR에서 `plugins/commerce-backend-expert/` 아래 manifest 4개와 README 하단 버전을 올리고, 릴리스 노트를 [docs/releases/](docs/releases/)`v<버전>.md`에 추가합니다. 테스트가 현재 버전의 노트 파일을 확인합니다.
+2. PR이 병합되면 병합 커밋을 가리키는 `release/v<버전>` 브랜치를 푸시합니다.
+3. [릴리스 워크플로](.github/workflows/publish-release.yml)가 버전·브랜치·노트를 확인하고 `npm run check`·`npm test`를 실행한 뒤 태그와 릴리스를 만들고 소스 ZIP과 `SHA256SUMS.txt`를 첨부합니다. 끝나면 `release/` 브랜치를 지웁니다.
+
+master에 없는 커밋, 이미 있는 태그, 버전과 다른 브랜치 이름이면 워크플로가 실패합니다. 저장소 설정에서 Actions가 쓰기 권한을 막고 있으면 **Settings → Actions → General → Workflow permissions**를 확인합니다.
+
 ## 검토 현황
 
 규칙 76개 중 사람 검토(`human-reviewed`)를 마친 규칙은 없습니다. `needs-review` 34개 가운데 19개는 아래 AI 문서 검토를 기록했고, 15개는 검토 기록이 없습니다. 남은 검토는 [남은 작업](#남은-작업과-이전-기록)에서 추적합니다.
