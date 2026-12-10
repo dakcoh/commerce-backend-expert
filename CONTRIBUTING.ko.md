@@ -199,7 +199,7 @@ node scripts/probe-openclaw-model.js /path/to/openclaw/openclaw.mjs http://127.0
 
 규칙 76개 중 사람 검토(`human-reviewed`)를 마친 규칙은 없습니다. `needs-review` 34개 가운데 19개는 아래 AI 문서 검토를 기록했고, 15개는 검토 기록이 없습니다. 남은 검토는 [남은 작업](#남은-작업과-이전-기록)에서 추적합니다.
 
-고위험 규칙 19개 모두 2026-10-24에 공식 문서의 근거 범위와 적용·실패 조건을 대조하고 AI 문서 검토를 기록했습니다. PG·Redis·DB 운영 동작과 개별 세무·개인정보 판단은 확인하지 않았으므로 `needs-review` 19개를 유지합니다. 수정 내용·규칙별 미확인 조건·클라이언트 결과는 [후속 검토 기록](validation/followup-review.md)에 남겼습니다. 2026-10-23 모델 평가는 이번 규칙 변경 후 재실행한 결과가 아닙니다.
+2026-10-24 당시 고위험 규칙이던 19개는 모두 공식 문서의 근거 범위와 적용·실패 조건을 대조하고 AI 문서 검토를 기록했습니다. PG·Redis·DB 운영 동작과 개별 세무·개인정보 판단은 확인하지 않았으므로 이 19개는 `needs-review`를 유지합니다. 이후 고위험으로 올리거나 새로 추가한 15개는 아직 검토 기록이 없습니다. 수정 내용·규칙별 미확인 조건·클라이언트 결과는 [후속 검토 기록](validation/followup-review.md)에 남겼습니다. 2026-10-23 모델 평가는 이번 규칙 변경 후 재실행한 결과가 아닙니다.
 
 이후 PostgreSQL 16.15·Redis 7.0.15·Spring/JPA의 [합성 런타임 사례 15개](validation/runtime/README.md)를 실제 실행했습니다. Lua 오류 전 쓰기가 남는 반례를 쿠폰 지침·체크리스트에 반영했습니다. 당시 기본 테스트 37개 및 운영 검증과 별도이며 JDK·Gradle·WSL은 이 선택적 시험에만 필요합니다. 실제 PG·운영 failover·사업 정책 승인은 미확인입니다. 모델 적용은 위의 별도 결과와 실패 범위를 따릅니다.
 
@@ -218,7 +218,7 @@ node scripts/probe-openclaw-model.js /path/to/openclaw/openclaw.mjs http://127.0
 
 **이전 로컬 평가:** 이관 당시 구현·리팩터링 등 7개 업무를 확인한 기록이 있으나 실행 자료가 공개돼 있지 않아 현재 재현 가능한 합격 수치로 집계하지 않습니다. 현재 공개 입력·실행 도구·결과는 [행동 평가](benchmarks/README.md)에서 확인합니다.
 
-**MCP 전환:** 이 브랜치에서는 YAML 6개, Java MCP와 테스트, Gradle, npm 런처·JRE 준비, JAR/npm 게시 워크플로를 제거했습니다. 기존 v0.2.2는 [태그](https://github.com/dakcoh/commerce-backend-expert/tree/v0.2.2)에 보존했습니다. 임시 소스 백업·빌드 산출물은 정리했으며, 기존 MCP 실행·빌드는 해당 버전에서 확인합니다. 현재 브랜치는 예전 MCP 설정과 호환되지 않습니다.
+**MCP 전환:** v0.3.0에서 YAML 6개, Java MCP와 테스트, Gradle, npm 런처·JRE 준비, JAR/npm 게시 워크플로를 제거했습니다. 기존 v0.2.2는 [태그](https://github.com/dakcoh/commerce-backend-expert/tree/v0.2.2)에 보존했습니다. 임시 소스 백업·빌드 산출물은 정리했으며, 기존 MCP 실행·빌드는 해당 버전에서 확인합니다. v0.3.0 이후 버전은 예전 MCP 설정과 호환되지 않습니다.
 
 **과거 출처 경로:** 규칙의 "프로젝트 관리 지식 — v0.2.2 이관 출처"는 v0.2.2 태그의 YAML 파일을 가리킵니다. 현재 파일이나 런타임 의존성이 아니며 독립적인 외부 근거도 아닙니다. 전체 목록은 [당시 지식 소스](https://github.com/dakcoh/commerce-backend-expert/tree/v0.2.2/src/main/resources/knowledge)에서 확인합니다.
 

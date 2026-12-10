@@ -56,7 +56,7 @@ npm run benchmark -- /absolute/path/to/codex model --compare --repeat=1 last-uni
 npm run benchmark -- /absolute/path/to/codex model --compare --repeat=3 refund-overlap benefit-policy
 ```
 
-2026-12-10에 추가한 `withdrawal-clock`·`cash-receipt-retry`·`escrow-payout`·`subscription-increase-race`·`kakaopay-subscription-unknown`도 기본 8종에 합산하지 않는다. 청약철회 기산일, 현금영수증 의무발행, 에스크로 지급 시점, 정기결제 증액 동의와 동시 청구, 카카오페이 정기 결제의 미확정 응답을 확인한다. `rubric.json` v4는 이 다섯 사례의 기준과 법정 수치 오류를 거부하는 중대한 오류 조건만 추가했고, 기존 사례 기준은 바꾸지 않았다. 아직 모델로 실행하지 않았다. 사례 설명은 [시나리오](scenarios.md#법정-요건동시성-경계-사례--2026-12-10-추가)에 있다.
+2026-12-10에 추가한 `withdrawal-clock`·`cash-receipt-retry`·`escrow-payout`·`subscription-increase-race`·`kakaopay-subscription-unknown`도 기본 8종에 합산하지 않는다. 청약철회 기산일, 현금영수증 의무발행, 에스크로 지급 시점, 정기결제 증액 동의와 동시 청구, 카카오페이 정기 결제의 미확정 응답을 확인한다. `rubric.json` v4는 이 다섯 사례의 기준과 법정 수치 오류를 거부하는 중대한 오류 조건만 추가했고, 기존 사례 기준은 바꾸지 않았다. 이 평가 도구(Codex)로는 아직 실행하지 않았다. 2026-12-10에 다른 클라이언트로 사례당 1회씩 스킬 사용·미사용을 예비 점검했으며, 표본이 작고 실행 조건이 달라 위 평가 기록에 합산하지 않는다. 이 점검에서 `commerce-review` 단독 스킬이 신규 규칙을 참조하지 못해 현금영수증·카카오페이 기준 일부를 놓치는 것을 확인했고, 핵심 기준을 리뷰 스킬에 요약해 넣었다. 수정 후 같은 방식으로 두 사례를 다시 1회씩 실행해 기준을 모두 충족했지만, 이 역시 예비 점검이다. 사례 설명은 [시나리오](scenarios.md#법정-요건동시성-경계-사례--2026-12-10-추가)에 있다.
 
 ```bash
 npm run benchmark -- /absolute/path/to/codex model --compare --repeat=3 withdrawal-clock cash-receipt-retry escrow-payout subscription-increase-race kakaopay-subscription-unknown
