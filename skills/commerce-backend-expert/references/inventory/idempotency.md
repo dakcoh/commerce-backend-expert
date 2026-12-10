@@ -3,9 +3,10 @@
 - id: idempotency
 - domain: inventory
 - category: idempotency
-- severity: medium
-- status: active
-- evidenceLevel: project-guidance
+- severity: high
+- status: needs-review
+- reviewLevel: unreviewed
+- evidenceLevel: external-source
 - owner: commerce-context-maintainers
 - verifiedBy: not-recorded
 - lastReviewedAt: not-recorded
@@ -18,13 +19,15 @@
 
 ## 적용 조건
 
-- inventory 도메인의 idempotency 기능을 설계하거나 구현한다.
+- 재고 차감·복구 요청이 네트워크 재시도나 이벤트 재전달로 중복될 수 있다.
 
 ## 적용하지 않는 조건
 
+- 결제·환불 요청의 업무키 설계는 `payment-idempotency`, 일반 POST API의 멱등성은 `spring-api-pagination-idempotent-post`가 다룬다.
+
 ## 전제
 
-- 실제 사업 정책과 외부 사업자 계약을 함께 확인한다.
+- 같은 논리적 재고 작업(주문 라인·작업 종류·시도 식별자 등)을 식별하는 업무키를 영속 저장할 수 있다.
 
 ## 구현 가이드
 
@@ -44,15 +47,25 @@
 
 ## 출처
 
-### 프로젝트 관리 지식 — 외부 근거 미첨부
+### 프로젝트 관리 지식 — v0.2.2 이관 출처
 
-- source: src/main/resources/knowledge/inventory.yml
+- source: https://github.com/dakcoh/commerce-backend-expert/blob/v0.2.2/src/main/resources/knowledge/inventory.yml
 - type: project-guidance
+- sourceVersion: v0.2.2
+- publishedAt: not-recorded
+- reviewedAt: not-recorded
+- accessedAt: 2026-12-10
+- note: 프로젝트가 관리하는 일반 설계 지침이다. 독립적인 외부 근거로 간주하지 말고, 고위험 결정은 최신 공식 자료로 확인한다.
+
+### AWS Builders' Library — Making retries safe with idempotent APIs
+
+- source: https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/
+- type: official-documentation
 - sourceVersion: not-recorded
 - publishedAt: not-recorded
 - reviewedAt: not-recorded
-- accessedAt: not-recorded
-- note: 프로젝트가 관리하는 일반 설계 지침이다. 독립적인 외부 근거로 간주하지 말고, 고위험 결정은 최신 공식 자료로 확인한다.
+- accessedAt: 2026-12-10
+- note: 호출자가 제공한 고유 요청 식별자로 재시도를 식별하고, 같은 식별자에 다른 파라미터가 오면 다른 의도로 보고 안전하게 거부한다는 설계를 확인했다. 재고 수량 처리와 키 보존 기간은 이 문서가 정하지 않는다.
 
 ## 태그
 

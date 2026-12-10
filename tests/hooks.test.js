@@ -3,8 +3,8 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const {spawn, spawnSync} = require("node:child_process");
-const {handleEvent} = require("../hooks/session");
-const {validateEdit} = require("../hooks/validate-knowledge");
+const {handleEvent, defaultDataRoot} = require("../hooks/session");
+const {validateEdit, isInside} = require("../hooks/validate-knowledge");
 const {validateRepository} = require("../scripts/validate-skills");
 const {skillRoot: root, repositoryFixture, temporaryDirectory} = require("./helpers");
 
@@ -114,8 +114,8 @@ test("optional edit hook validates its own knowledge and ignores other project f
   assert.deepEqual(validateEdit(null), {checked: false});
   assert.deepEqual(validateEdit({file_path: "relative.md"}), {checked: false});
   assert.deepEqual(validateEdit({file_path: path.resolve(root, "../../customer-service.java")}), {checked: false});
-  assert.deepEqual(validateEdit({tool_input: {file_path: path.join(root, "references/payment/partial-refund.md")}}), {checked: true, rules: 70});
-  assert.deepEqual(validateEdit({file_path: path.resolve(root, "../commerce-review/SKILL.md")}), {checked: true, rules: 70});
+  assert.deepEqual(validateEdit({tool_input: {file_path: path.join(root, "references/payment/partial-refund.md")}}), {checked: true, rules: 76});
+  assert.deepEqual(validateEdit({file_path: path.resolve(root, "../commerce-review/SKILL.md")}), {checked: true, rules: 76});
 });
 
 test("optional hook reports invalid knowledge without editing it", t => {
@@ -134,4 +134,41 @@ test("hook CLI stays quiet, bounds input and does not echo malformed payloads", 
   const invalid = run("PRIVATE_PAYLOAD"); assert.ifError(invalid.error); assert.equal(invalid.status, 1);
   assert.match(invalid.stderr, /Invalid hook JSON/); assert.doesNotMatch(invalid.stderr, /PRIVATE_PAYLOAD/);
   const large = run("x".repeat(65537)); assert.ifError(large.error); assert.equal(large.status, 1); assert.match(large.stderr, /exceeds 64 KiB/);
+});
+
+test("registered session command skips quietly when the client provides no plugin root or the path is wrong", t => {
+  const registration = JSON.parse(fs.readFileSync(path.resolve(__dirname, "../hooks/session.json"), "utf8"));
+  const f = fixture(t), input = JSON.stringify({hook_event_name: "SessionStart", session_id: "env", cwd: f.cwd});
+  const base = {...process.env, PLUGIN_DATA: f.dataRoot}; delete base.PLUGIN_ROOT; delete base.CLAUDE_PLUGIN_ROOT;
+  for (const [event, groups] of Object.entries(registration.hooks)) {
+    const {command} = groups[0].hooks[0];
+    for (const env of [base, {...base, PLUGIN_ROOT: path.join(f.dataRoot, "missing")}, {...base, CLAUDE_PLUGIN_ROOT: ""}]) {
+      const result = spawnSync(command, {shell: true, input, encoding: "utf8", windowsHide: true, timeout: 5000, env});
+      assert.ifError(result.error); assert.equal(result.status, 0, `${event}: ${result.stderr}`);
+      assert.equal(result.stdout, ""); assert.match(result.stderr, /hook skipped/);
+      assert.doesNotMatch(result.stderr, /\n\s+at |ERR_INVALID_ARG_TYPE/);
+    }
+    const started = spawnSync(command, {shell: true, input, encoding: "utf8", windowsHide: true, timeout: 5000, env: {...base, PLUGIN_ROOT: path.resolve(__dirname, "..")}});
+    assert.equal(started.status, 0, started.stderr); assert.match(context(JSON.parse(started.stdout)), /COMMERCE MODE ON/);
+  }
+});
+
+test("default state directory is private to the current user and foreign owners are rejected", t => {
+  assert.match(path.basename(defaultDataRoot()), /^commerce-backend-expert-[A-Za-z0-9._-]+$/);
+  assert.ok(defaultDataRoot().startsWith(fs.realpathSync(require("node:os").tmpdir())) || defaultDataRoot().startsWith(require("node:os").tmpdir()));
+  if (typeof process.getuid !== "function") return;
+  const f = fixture(t), event = {hook_event_name: "SessionStart", session_id: "session-a", cwd: f.cwd};
+  f.prompt("commerce off");
+  assert.match(context(handleEvent(event, {dataRoot: f.dataRoot})), /COMMERCE MODE OFF/);
+  assert.throws(() => handleEvent(event, {dataRoot: f.dataRoot, uid: process.getuid() + 1}), /state directory/);
+});
+
+test("knowledge edit hook compares paths by containment, not by string prefix", () => {
+  const parent = path.resolve(root, "..");
+  assert.equal(isInside(parent, path.join(parent, "commerce-review/SKILL.md")), true);
+  assert.equal(isInside(parent, parent), false);
+  assert.equal(isInside(parent, parent + "-evil/SKILL.md"), false);
+  assert.equal(isInside(parent, path.resolve(parent, "../outside.md")), false);
+  assert.equal(isInside(parent, path.join(parent, "..hidden/file.md")), true);
+  if (process.platform === "win32") assert.equal(isInside(parent, path.join(parent.toUpperCase(), "commerce-review/SKILL.md")), true);
 });

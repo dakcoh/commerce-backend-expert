@@ -5,7 +5,8 @@
 - category: java-core
 - severity: medium
 - status: active
-- evidenceLevel: project-guidance
+- reviewLevel: unreviewed
+- evidenceLevel: external-source
 - owner: commerce-context-maintainers
 - verifiedBy: not-recorded
 - lastReviewedAt: not-recorded
@@ -18,13 +19,17 @@ Stream은 메모리 안의 컬렉션 변환에 적합하며 DB 대량 처리나 
 
 ## 적용 조건
 
-- spring-commerce 도메인의 java-core 기능을 설계하거나 구현한다.
+- Java 코드에서 컬렉션과 Stream으로 대량 데이터를 변환하거나 반복 호출을 처리한다.
 
 ## 적용하지 않는 조건
 
+- Java가 아닌 언어에는 언어 기능의 세부를 그대로 적용하지 않고 같은 원칙만 참고한다.
+- 정산 배치의 멱등성과 재시작 지점은 `spring-commerce-scheduler-batch`·`settlement-cycle`이 다룬다.
+
 ## 전제
 
-- 실제 사업 정책과 외부 사업자 계약을 함께 확인한다.
+- 처리할 데이터 규모를 알거나 상한을 정할 수 있다.
+- 대량 DB 처리를 cursor·slice·chunk 단위로 나눌 수 있다.
 
 ## 업무 맥락
 
@@ -52,15 +57,25 @@ Stream은 메모리 안의 컬렉션 변환에 적합하며 DB 대량 처리나 
 
 ## 출처
 
-### 프로젝트 관리 지식 — 외부 근거 미첨부
+### 프로젝트 관리 지식 — v0.2.2 이관 출처
 
-- source: src/main/resources/knowledge/spring-commerce.yml
+- source: https://github.com/dakcoh/commerce-backend-expert/blob/v0.2.2/src/main/resources/knowledge/spring-commerce.yml
 - type: project-guidance
-- sourceVersion: not-recorded
+- sourceVersion: v0.2.2
 - publishedAt: not-recorded
 - reviewedAt: not-recorded
-- accessedAt: not-recorded
+- accessedAt: 2026-12-10
 - note: 프로젝트가 관리하는 일반 설계 지침이다. 독립적인 외부 근거로 간주하지 말고, 고위험 결정은 최신 공식 자료로 확인한다.
+
+### Java SE 21 API — java.util.stream package
+
+- source: https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/package-summary.html
+- type: official-documentation
+- sourceVersion: Java SE 21
+- publishedAt: not-recorded
+- reviewedAt: not-recorded
+- accessedAt: 2026-12-10
+- note: 스트림 연산의 동작 파라미터에서 부수 효과를 쓰면 무상태 요구와 스레드 안전성을 깨기 쉬워 일반적으로 권장되지 않는다는 설명을 확인했다. DB 대량 처리 방식은 이 문서가 다루지 않는다.
 
 ## 태그
 

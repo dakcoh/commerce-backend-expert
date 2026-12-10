@@ -5,11 +5,12 @@
 - category: loyalty
 - severity: high
 - status: needs-review
+- reviewLevel: ai-reviewed
 - evidenceLevel: external-source
 - owner: commerce-context-maintainers
 - verifiedBy: Codex (AI 문서 검토)
 - lastReviewedAt: 2026-10-24
-- changeNote: 원장·사용 가능 잔액·이벤트별 누적 복원 한도를 교차 검토했다. 포인트 만료·복원·법적 성격과 회계 정책은 사업자 검토가 필요하다.
+- changeNote: 원장·사용 가능 잔액·이벤트별 누적 복원 한도를 교차 검토했다. 포인트 만료·복원·법적 성격과 회계 정책은 사업자 검토가 필요하다. 2026-12-10: 적용·비적용·전제 조건을 규칙 본문과 인접 규칙의 범위로 구체화했다(AI 작성, 사람 검토 전).
 - jurisdiction: KR
 
 ## 요약
@@ -21,6 +22,9 @@
 - 주문·환불·만료가 사용 가능한 포인트와 원 거래별 복원·회수 수량을 변경한다.
 
 ## 적용하지 않는 조건
+
+- 쿠폰·프로모션 할인 금액의 산정과 배부는 `coupon-discount-calculation`·`commerce-promotion-allocation`이 다루며 이 규칙은 포인트 원장만 다룬다.
+- 결제 승인·취소·환불 거래의 원장은 `commerce-payment-ledger`가 다룬다.
 
 ## 전제
 
@@ -68,14 +72,14 @@
 
 ## 출처
 
-### 프로젝트 관리 지식 — 이관 출처
+### 프로젝트 관리 지식 — v0.2.2 이관 출처
 
-- source: src/main/resources/knowledge/commerce.yml
+- source: https://github.com/dakcoh/commerce-backend-expert/blob/v0.2.2/src/main/resources/knowledge/commerce.yml
 - type: project-guidance
-- sourceVersion: not-recorded
+- sourceVersion: v0.2.2
 - publishedAt: not-recorded
 - reviewedAt: not-recorded
-- accessedAt: not-recorded
+- accessedAt: 2026-12-10
 - note: 프로젝트가 관리하는 일반 설계 지침이다. 독립적인 외부 근거로 간주하지 말고, 고위험 결정은 최신 공식 자료로 확인한다.
 
 ### PostgreSQL — Constraints

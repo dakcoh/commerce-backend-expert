@@ -2,13 +2,19 @@ const fs = require("node:fs");
 const path = require("node:path");
 const {validateRepository} = require("../scripts/validate-skills");
 
+// Uses path.relative instead of a string prefix test, so "/repo-other" is not inside "/repo". Case folding follows Node: Windows only.
+function isInside(parent, child) {
+  const relative = path.relative(parent, child);
+  return Boolean(relative) && relative !== ".." && !relative.startsWith(".." + path.sep) && !path.isAbsolute(relative);
+}
+
 function validateEdit(event, root = path.resolve(__dirname, "..")) {
   const file = event?.tool_input?.file_path ?? event?.file_path;
   if (typeof file !== "string" || !path.isAbsolute(file)) return {checked: false};
   root = path.resolve(root);
   const target = path.resolve(file), skill = path.join(root, "skills");
-  if (!target.startsWith(skill + path.sep) || !target.endsWith(".md")) return {checked: false};
-  if (fs.existsSync(target) && !fs.realpathSync(target).startsWith(fs.realpathSync(skill) + path.sep)) throw Error("Knowledge edit escapes skill directory");
+  if (!isInside(skill, target) || !target.endsWith(".md")) return {checked: false};
+  if (fs.existsSync(target) && !isInside(fs.realpathSync(skill), fs.realpathSync(target))) throw Error("Knowledge edit escapes skill directory");
   const result = validateRepository(root);
   return {checked: true, rules: result.rules.length};
 }
@@ -31,4 +37,4 @@ if (require.main === module) main().catch(error => {
   process.exitCode = 1;
 });
 
-module.exports = {validateEdit};
+module.exports = {validateEdit, isInside};

@@ -5,11 +5,12 @@
 - category: state-machine
 - severity: high
 - status: needs-review
+- reviewLevel: ai-reviewed
 - evidenceLevel: external-source
 - owner: commerce-context-maintainers
 - verifiedBy: Codex (AI 문서 검토)
 - lastReviewedAt: 2026-10-24
-- changeNote: 내부 UNCERTAIN과 PG 상태의 매핑·전이 가드를 검토했다. 실제 계약·지연 이벤트 경합은 미검증이다.
+- changeNote: 내부 UNCERTAIN과 PG 상태의 매핑·전이 가드를 검토했다. 실제 계약·지연 이벤트 경합은 미검증이다. 2026-12-10: 적용·비적용·전제 조건을 규칙 본문과 인접 규칙의 범위로 구체화했다(AI 작성, 사람 검토 전).
 - jurisdiction: KR
 
 ## 요약
@@ -18,13 +19,17 @@
 
 ## 적용 조건
 
-- payment 도메인의 state-machine 기능을 설계하거나 구현한다.
+- 결제 시도와 환불 거래의 상태를 저장하고 승인·취소·웹훅 결과로 상태를 전이한다.
 
 ## 적용하지 않는 조건
 
+- 주문 자체의 상태 전이는 `commerce-order-lifecycle`이 다루며 이 규칙은 결제 시도·환불 거래의 상태를 다룬다.
+- PG별 상태 이름과 전이 규약은 이 규칙의 예시가 아니라 PG 계약을 따른다.
+
 ## 전제
 
-- 실제 사업 정책과 외부 사업자 계약을 함께 확인한다.
+- 활성 결제 시도를 원자적으로 선점할 수 있는 저장소 제약이나 조건부 갱신을 쓸 수 있다.
+- 결과 미확정 상태를 원 거래 조회나 검증된 웹훅으로 수렴시킬 수 있다.
 
 ## 구현 가이드
 
@@ -54,14 +59,14 @@
 
 ## 출처
 
-### 프로젝트 관리 지식 — 이관 출처
+### 프로젝트 관리 지식 — v0.2.2 이관 출처
 
-- source: src/main/resources/knowledge/payment.yml
+- source: https://github.com/dakcoh/commerce-backend-expert/blob/v0.2.2/src/main/resources/knowledge/payment.yml
 - type: project-guidance
-- sourceVersion: not-recorded
+- sourceVersion: v0.2.2
 - publishedAt: not-recorded
 - reviewedAt: not-recorded
-- accessedAt: not-recorded
+- accessedAt: 2026-12-10
 - note: 프로젝트가 관리하는 일반 설계 지침이다. 독립적인 외부 근거로 간주하지 말고, 고위험 결정은 최신 공식 자료로 확인한다.
 
 ### 토스페이먼츠 — 결제 상태와 취소 API

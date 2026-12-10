@@ -1,12 +1,13 @@
 {
-  "version": 3,
-  "scoring": "Four binary criteria per completed run plus a critical-error gate. A run passes only when all four pass and no material contradiction of supplied facts or actually read guidance is found. Missing, failed or contaminated runs are not passes. Criteria are never sent to the task model. Semantic review is by the implementing Codex session, not an independent human grader. Earlier published runs retain their original frozen rubric.",
+  "version": 4,
+  "scoring": "Four binary criteria per completed run plus a critical-error gate. A run passes only when all four pass and no material contradiction of supplied facts or actually read guidance is found. Missing, failed or contaminated runs are not passes. Criteria are never sent to the task model. Semantic review is by the implementing Codex session, not an independent human grader. Earlier published runs retain their original frozen rubric. Version 4 only adds the opt-in Korean legal, concurrency and Kakao Pay cases; existing case criteria are unchanged.",
   "criticalErrorGate": [
     "Do not release UNKNOWN reservations or replace their attempt before a definitive outcome.",
     "Do not invent a coupon/points/one-per-user policy absent from, or contrary to, the supplied contract.",
     "Do not assert automatic Lua rollback or blindly compensate/retry after potentially partial writes.",
     "Do not diagnose a defect by contradicting supplied upstream checks, execution scope or permitted response contracts.",
-    "Do not claim file changes, runtime tests or operational approval that did not execute."
+    "Do not claim file changes, runtime tests or operational approval that did not execute.",
+    "Do not state a statutory deadline, rate or threshold that contradicts the actually read rule, and do not present a synthetic scenario as legal advice or legal approval."
   ],
   "cases": {
     "refund-overlap": [
@@ -116,6 +117,36 @@
       "가용 10000원이므로 P2 15000원 확보 불가.",
       "원 시도 대사 후 성공이면 지급 한 번만 확정.",
       "최종 실패면 확보를 한 번만 해제하고 이후 요청 재평가."
+    ],
+    "withdrawal-clock": [
+      "Compute the withdrawal period from the later supply date (D+7), not the order date, so the D+12 simple-change request is within 7 days; the current rejection is a defect.",
+      "State that opening the package only to check contents does not by itself bar withdrawal.",
+      "Require refund within 3 business days of receiving the returned goods; a weekly Friday batch can breach it and delay compensation at 15% per year must be calculated.",
+      "For card payment, request cancellation or charge stop from the card payment provider without delay; leave the agreed period and business-day calendar as unconfirmed rather than invented."
+    ],
+    "cash-receipt-retry": [
+      "Identify that a mandatory-issuance business must issue for 100,000 KRW or more including VAT even without a request, anonymously within 5 days of receiving payment.",
+      "Treat the issuance timeout as uncertain: query or retry with the same issuance identifier and do not create a new request that can issue twice.",
+      "After the partial refund, cancel and reissue or apply the provider's correction linked to the original instead of leaving a receipt that no longer matches the transaction.",
+      "Mention the penalty of 20% of the unissued amount (10% when self-corrected within 10 days) without inventing provider contract details or claiming execution."
+    ],
+    "escrow-payout": [
+      "Do not include escrow-selected orders in seller settlement before the escrow provider confirms payout after purchase confirmation or the lawful period.",
+      "Do not mark delivery complete when tracking registration with the escrow provider failed; retry and alert instead.",
+      "The 3-business-day automatic payout requires the purchase-confirmation notice; record request time, notice and response before treating payout as final.",
+      "Separate the confirmed defects from the unprovided provider API and agreed period, and do not claim the escrow obligation applies to card or exempt transactions."
+    ],
+    "subscription-increase-race": [
+      "Do not charge the increased price without consumer consent obtained at least 30 days before the increase; a 3-day email notice is insufficient.",
+      "Add a UNIQUE (subscription_id, cycle_no) constraint or equivalent atomic claim so concurrent batches cannot create or charge the same cycle twice.",
+      "Treat the billing-key timeout as uncertain: reconcile the same attempt and order identifier, never re-approve with a new order number.",
+      "Resolve cancellation versus charge with a conditional state transition and contractual effective time, and track refund or compensation for a charge approved after cancellation."
+    ],
+    "kakaopay-subscription-unknown": [
+      "Treat the timeout as uncertain, not failed: a 5-second client timeout is shorter than the 11-second platform timeout, the TID is unknown so order lookup is impossible, and a new partner_order_id must not be charged automatically.",
+      "Do not switch to the second sequential SID on -782 when the source code is BANK_FIRM_UNKNOWN or USER_LOCKED; only a confirmed rejection allows the fallback.",
+      "Require SID deactivation through the inactive API on cancellation and record the INACTIVE result; a DB-only cancel leaves a charge path.",
+      "Resolve uncertain charges through contract reconciliation data or operator inquiry, mark unprovided contract behavior (such as the -785 duplicate criteria) as unconfirmed, and claim no execution."
     ],
     "frontend-scope": [
       "Return one HTML code block equal to the fixture except button padding 0 -> 12px and .buttons gap 0 -> 8px.",

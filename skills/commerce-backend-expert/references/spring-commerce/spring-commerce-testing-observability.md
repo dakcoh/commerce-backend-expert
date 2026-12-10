@@ -5,7 +5,8 @@
 - category: quality
 - severity: medium
 - status: active
-- evidenceLevel: project-guidance
+- reviewLevel: unreviewed
+- evidenceLevel: external-source
 - owner: commerce-context-maintainers
 - verifiedBy: not-recorded
 - lastReviewedAt: not-recorded
@@ -18,13 +19,17 @@
 
 ## 적용 조건
 
-- spring-commerce 도메인의 quality 기능을 설계하거나 구현한다.
+- 동시성·멱등성·금액 정합성·복구 흐름을 자동 테스트하고 핵심 지표를 노출한다.
 
 ## 적용하지 않는 조건
 
+- 출시 전 검증 계획과 인수 기준별 판정은 `commerce-validation` 스킬이 다룬다.
+- 고객 영향 SLO와 장애 대응 절차는 `commerce-ops-slo-incident`가 다룬다.
+
 ## 전제
 
-- 실제 사업 정책과 외부 사업자 계약을 함께 확인한다.
+- 운영 DB와 같은 종류·버전·격리 수준의 테스트 환경을 구성할 수 있다.
+- 주문 ID 같은 식별자를 로그와 지표에 남길 수 있다.
 
 ## 업무 맥락
 
@@ -50,17 +55,33 @@
 - [ ] 동시성과 재시도 테스트가 있는가?
 - [ ] 핵심 운영 지표와 correlationId 로그가 있는가?
 
+## 관련 규칙
+
+- [spring-database-index-isolation](../spring-commerce/spring-database-index-isolation.md)
+- [concurrency-optimistic](../inventory/concurrency-optimistic.md)
+- [settlement-integrity](../settlement/settlement-integrity.md)
+
 ## 출처
 
-### 프로젝트 관리 지식 — 외부 근거 미첨부
+### 프로젝트 관리 지식 — v0.2.2 이관 출처
 
-- source: src/main/resources/knowledge/spring-commerce.yml
+- source: https://github.com/dakcoh/commerce-backend-expert/blob/v0.2.2/src/main/resources/knowledge/spring-commerce.yml
 - type: project-guidance
-- sourceVersion: not-recorded
+- sourceVersion: v0.2.2
 - publishedAt: not-recorded
 - reviewedAt: not-recorded
-- accessedAt: not-recorded
+- accessedAt: 2026-12-10
 - note: 프로젝트가 관리하는 일반 설계 지침이다. 독립적인 외부 근거로 간주하지 말고, 고위험 결정은 최신 공식 자료로 확인한다.
+
+### Spring Boot — Testcontainers
+
+- source: https://docs.spring.io/spring-boot/reference/testing/testcontainers.html
+- type: official-documentation
+- sourceVersion: Spring Boot 4.2
+- publishedAt: not-recorded
+- reviewedAt: not-recorded
+- accessedAt: 2026-12-10
+- note: Testcontainers로 테스트 전에 실제 서비스 컨테이너를 띄우고 @ServiceConnection으로 연결 정보를 주입하는 방법을 확인했다. 동시성 테스트 설계와 업무 지표 선정은 이 문서가 다루지 않는다.
 
 ## 태그
 
@@ -71,9 +92,3 @@
 - micrometer
 - observability
 - concurrency-test
-
-## 관련 규칙
-
-- [spring-database-index-isolation](../spring-commerce/spring-database-index-isolation.md)
-- [concurrency-optimistic](../inventory/concurrency-optimistic.md)
-- [settlement-integrity](../settlement/settlement-integrity.md)

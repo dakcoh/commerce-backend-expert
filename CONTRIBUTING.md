@@ -2,9 +2,9 @@
 
 English · [한국어](CONTRIBUTING.ko.md)
 
-This guide is for contributors editing rules, validation tools, or client configuration. For skill usage, see the [README](README.md).
+This guide is for contributors editing rules, validation tools, or client configuration. For skill usage, see the [README](README.en.md).
 
-[Run checks](#validation) · [Find files](#where-to-edit) · [Edit knowledge](#knowledge-editing-rules) · [Session hooks](#session-hooks) · [Edit hooks](#optional-development-hooks) · [Client validation status](#client-checks)
+[Run checks](#validation) · [Find files](#where-to-edit) · [Edit knowledge](#knowledge-editing-rules) · [Session hooks](#session-hooks) · [Edit hooks](#optional-development-hooks) · [Client validation status](#client-checks) · [Local scripts](#local-verification-scripts) · [Review status](#review-status)
 
 ## Validation
 
@@ -19,31 +19,23 @@ npm test
 
 | Command | What it checks |
 |---|---|
-| `npm run check` | Required bodies, metadata, reviews, evidence and dates; indexes, links and anchors; client configuration; retired MCP paths |
-| `npm test` | Boundaries and regressions: deleted guidance, invalid metadata, path escapes, damaged indexes, and hook behavior |
+| `npm run check` | Required bodies, metadata, reviews, evidence and dates; indexes, links and anchors; client configuration; retired MCP paths; the quality baseline ([scripts/quality-baseline.json](scripts/quality-baseline.json)) |
+| `npm test` | Boundaries and regressions: deleted guidance, invalid metadata, path escapes, damaged indexes, and hook behavior; English/Korean document parity; the Node.js version policy |
 
 Neither command calls an LLM API or external service. Passing format checks does not establish guidance accuracy or live DB/PG behavior.
 
-[CI](.github/workflows/ci.yml) is configured to run the same checks on Ubuntu, Windows, and macOS with Node.js 24.22.1 and the security-patched Node.js 22.23.4 for compatibility. Record local passes separately from completed remote CI.
+[CI](.github/workflows/ci.yml) is configured to run the same checks on Ubuntu, Windows, and macOS with Node.js 24.22.1 and the security-patched Node.js 22.23.4 for compatibility. Record local passes separately from completed remote CI. Keep the `engines` minimum in `package.json` equal to the lowest Node.js version in CI; a test checks this.
 
 <details>
-<summary>Additional validation: AI behavior and migration parity</summary>
+<summary>Additional validation: AI behavior</summary>
 
 **AI behavior:** See the [public runner and results](benchmarks/README.md), and the inputs and criteria in [synthetic development cases](benchmarks/scenarios.md). Record actual document reads and hashes, final answers/diffs, executed tests and results, and unresolved conditions. A rule ID in an answer does not establish successful application.
-
-**Migration parity:** If a separately preserved capture of full rule records is available, pass it as an optional argument.
-
-```bash
-node scripts/validate-skills.js /path/to/baseline.json
-```
-
-This compares all rule fields. Ordinary format checks detect structural loss, not every change in meaning. Keep the baseline as comparison evidence, not a second maintained knowledge source.
 
 </details>
 
 ## Where to edit
 
-The Markdown in `skills/commerce-backend-expert/` is the knowledge source. Maintain the general skill, six domain indexes, and 70 rules together. The review skill works independently and selects detailed rules only when the general skill is also available.
+The Markdown in `skills/commerce-backend-expert/` is the knowledge source. Maintain the general skill, six domain indexes, and 76 rules together. The review skill works independently and selects detailed rules only when the general skill is also available.
 
 | What you want to change | Location |
 |---|---|
@@ -90,14 +82,19 @@ SKILL.md frontmatter is parsed as YAML. `name` and `description` must be strings
 - Missing or empty required bodies fail validation. Deleting the entire refund guide also fails repository checks and the edit hook.
 - `##` headings delimit validated fields. List sections such as `구현 가이드`, `전제`, and checklists accept list items with two-space continuations, not subheadings. Use `###` or deeper only in free-text sections such as `업무 맥락` or an independent `판단 근거`.
 - Include `판단 근거` only when it adds reasoning beyond the summary/context. When omitted, the parser restores its comparison field from context or summary, so repeated text is unnecessary.
+- Place an optional `관련 규칙` section after `검토 체크리스트` and before `출처`, linking with a relative path inside the skill (`../domain/rule-id.md`).
 - Within `출처`, preserve the evidence-field structure below each `###` heading.
 - Retain `적용 조건`, `전제`, and `적용하지 않는 조건`. Assumptions must not be empty. When there are no exclusions, leave only that section's body empty so intentional emptiness differs from a deleted section.
 
 ### Evidence and review state
 
-- Record `status`, `severity`, `evidenceLevel`, and `owner` accurately.
+- Record `status`, `severity`, `reviewLevel`, `evidenceLevel`, and `owner` accurately.
+- `reviewLevel` is `unreviewed`, `ai-reviewed`, or `human-reviewed`. A rule without a review record (`verifiedBy`) is `unreviewed`, and a reviewer name containing AI, Codex, Claude, or GPT can never be recorded as `human-reviewed`.
+- `severity` is `high` or above when breaking the rule directly corrupts money, stock quantities, or a legal obligation and is hard to repair afterwards. Unreviewed `high` and `critical` rules cannot be `active`.
 - Base `verifiedBy`, `lastReviewedAt`, and `changeNote` on an actual review. Do not invent values for `not-recorded` or clear `needs-review` without review. `active` is not an accuracy certification.
 - Record official sources actually checked, their scope, and dates. Do not assume a particular PG contract or company policy is universal.
+- Cite statutes by article and paragraph, and record the statute number and effective date in `sourceVersion`. If you did not read a provision's text, say so in `note` and keep it out of the guidance. Blogs and news are never the only evidence.
+- Quality checks (missing non-applicability, boilerplate applicability or assumptions, sources pointing at removed paths, no external evidence) warn only for existing rules listed in [scripts/quality-baseline.json](scripts/quality-baseline.json). A new gap fails, and so does a fixed gap left in the baseline.
 - Exclude company material, customer data, and real keys.
 
 ## Session hooks
@@ -138,9 +135,29 @@ The checker handles Markdown edits inside `skills/`, validating the skill packag
 
 Plugin installation checks used a separate `CODEX_HOME` and work directory without changing normal user settings. The runtime fixture contained only manifests, license, module-scope configuration, routing rule, skills, and session hooks. Version-refresh checks changed fixture copies. Explicit skill evaluations use existing CLI authentication with process-local evaluation instructions and configuration. Release sources also contain bilingual docs, marketplaces, and developer checks. These results do not establish hook execution across all clients.
 
-All 19 high-risk rules received recorded AI document reviews on 2026-10-24, comparing official evidence scope with applicability and failure conditions. All remain `needs-review`: deployed PG/Redis/DB behavior and individual tax/privacy decisions were not established. See the [follow-up review record](validation/followup-review.md) for changes, remaining conditions, and client results. The 2026-10-23 model evaluations were not rerun after these rule changes.
+<details>
+<summary>Manual client checks and format references</summary>
 
-Subsequently, [15 synthetic runtime cases](validation/runtime/README.md) ran against actual PostgreSQL 16.15, Redis 7.0.15, and Spring/JPA. A Lua-error counterexample led to clearer coupon guidance and checklists. These checks are separate from the then-current 37 offline tests and production verification. JDK/Gradle/WSL are needed only for the optional fixture; actual PG APIs, production failover and business-policy approval remain unverified. Model application has separate scoped results and failures above.
+1. Create a fixture local marketplace following the [official layout](https://developers.openai.com/plugins/build/plugins), and prepare a fresh profile.
+2. In the isolated Codex CLI, run `plugin marketplace add` → `plugin list --available` → `plugin add` → `plugin list` to check installation and enabled state.
+3. Compare cached files with sources, edit a fixture file, and reinstall. Check same-version source refresh and different-version updates separately.
+4. Test a commerce request and an unrelated frontend task without explicitly requesting the skill. Record actual document reads and results for activation/non-activation.
+5. After `plugin remove`, inspect the installed list and cache, then run `plugin marketplace remove`. Test any client hooks in use separately.
+
+Codex installation commands do not verify model activation. Claude, Cursor, and OpenClaw also need checks in their own fresh profiles/configurations.
+
+Official documentation used for format checks:
+
+- [Codex plugins](https://developers.openai.com/plugins/build/plugins)
+- [Claude plugins](https://code.claude.com/docs/en/plugins-reference)
+- [Cursor plugins](https://prod.cursor.com/docs/reference/plugins) and [hooks](https://prod.cursor.com/docs/hooks)
+- [OpenClaw bundles](https://docs.openclaw.ai/plugins/bundles) and [skill paths](https://docs.openclaw.ai/tools/skills)
+
+</details>
+
+## Local verification scripts
+
+Scripts for repeating installation, hook and client checks locally. None of them run in CI.
 
 Repeat the local installation check without credentials or model calls. Evidence is written under ignored `output/plugin-smoke-*` directories.
 
@@ -178,31 +195,21 @@ node scripts/probe-openclaw-model.js /path/to/openclaw/openclaw.mjs http://127.0
 
 Run `npm run benchmark:hooks` for 30 local samples of each session-hook command versus empty Node stdin handling. It does not measure model/client dispatch latency. See [results and raw measurements](benchmarks/comparison-2026-10-26.md#세션-훅의-로컬-실행-비용).
 
-<details>
-<summary>Manual client checks and format references</summary>
+## Review status
 
-1. Create a fixture local marketplace following the [official layout](https://developers.openai.com/plugins/build/plugins), and prepare a fresh profile.
-2. In the isolated Codex CLI, run `plugin marketplace add` → `plugin list --available` → `plugin add` → `plugin list` to check installation and enabled state.
-3. Compare cached files with sources, edit a fixture file, and reinstall. Check same-version source refresh and different-version updates separately.
-4. Test a commerce request and an unrelated frontend task without explicitly requesting the skill. Record actual document reads and results for activation/non-activation.
-5. After `plugin remove`, inspect the installed list and cache, then run `plugin marketplace remove`. Test any client hooks in use separately.
+None of the 76 rules is `human-reviewed`. Of the 34 `needs-review` rules, 19 have the AI document review recorded below and 15 have no review record. Remaining reviews are tracked under [remaining work](#remaining-work-and-history).
 
-Codex installation commands do not verify model activation. Claude, Cursor, and OpenClaw also need checks in their own fresh profiles/configurations.
+All 19 high-risk rules received recorded AI document reviews on 2026-10-24, comparing official evidence scope with applicability and failure conditions. All remain `needs-review`: deployed PG/Redis/DB behavior and individual tax/privacy decisions were not established. See the [follow-up review record](validation/followup-review.md) for changes, remaining conditions, and client results. The 2026-10-23 model evaluations were not rerun after these rule changes.
 
-Official documentation used for format checks:
-
-- [Codex plugins](https://developers.openai.com/plugins/build/plugins)
-- [Claude plugins](https://code.claude.com/docs/en/plugins-reference)
-- [Cursor plugins](https://prod.cursor.com/docs/reference/plugins) and [hooks](https://prod.cursor.com/docs/hooks)
-- [OpenClaw bundles](https://docs.openclaw.ai/plugins/bundles) and [skill paths](https://docs.openclaw.ai/tools/skills)
-
-</details>
+Subsequently, [15 synthetic runtime cases](validation/runtime/README.md) ran against actual PostgreSQL 16.15, Redis 7.0.15, and Spring/JPA. A Lua-error counterexample led to clearer coupon guidance and checklists. These checks are separate from the then-current 37 offline tests and production verification. JDK/Gradle/WSL are needed only for the optional fixture; actual PG APIs, production failover and business-policy approval remain unverified. Model application has separate scoped results and failures above.
 
 ## Remaining work and history
 
 - Check automatic compaction, additional Codex/Claude versions and Cursor IDE/marketplace separately; resolve OpenClaw local model/tool-call and guidance-adherence failures in [#22](https://github.com/dakcoh/commerce-backend-expert/issues/22).
 - Extend to independent grading, unseen workloads and automatic selection. Do not generalize the [current repeated comparison](benchmarks/comparison-2026-10-26.md) into quality or token savings.
-- Track the remaining PG/DB/Redis and business-policy conditions recorded for the 19 `needs-review` rules as pre-adoption validation in [#23](https://github.com/dakcoh/commerce-backend-expert/issues/23).
+- Track the remaining PG/DB/Redis and business-policy conditions recorded for the 19 AI-reviewed `needs-review` rules as pre-adoption validation in [#23](https://github.com/dakcoh/commerce-backend-expert/issues/23).
+- The 9 rules raised to `high` and the 6 new rules (withdrawal, cash receipts, billing keys, escrow, Kakao Pay online payments, operations runbook) on 2026-12-10 are `needs-review` with no review record. Human review is tracked in [#31](https://github.com/dakcoh/commerce-backend-expert/issues/31).
+- The 22 rules backed only by project guidance are tracked as `noExternalEvidence` in the quality baseline.
 
 Installation/discovery and Cursor application work from [#15](https://github.com/dakcoh/commerce-backend-expert/issues/15), and public-contract/synthetic-policy checks from [#18](https://github.com/dakcoh/commerce-backend-expert/issues/18), have been recorded as completed scope. Moving failures and unverified conditions into follow-up issues does not mean they passed.
 
@@ -213,7 +220,7 @@ Installation/discovery and Cursor application work from [#15](https://github.com
 
 **MCP migration:** This branch removes six knowledge YAML files, the Java MCP and its tests, Gradle, the npm launcher/JRE preparation, and JAR/npm publication workflows. Version v0.2.2 remains in its [tag](https://github.com/dakcoh/commerce-backend-expert/tree/v0.2.2). Temporary source backups and build artifacts were removed. Run or build the old MCP from that version; this branch is incompatible with old MCP settings.
 
-**Historical source paths:** References to `src/main/resources/knowledge/*.yml` in some rules are v0.2.2 provenance, not current files or runtime dependencies. Consult the [historical knowledge source](https://github.com/dakcoh/commerce-backend-expert/tree/v0.2.2/src/main/resources/knowledge) when needed.
+**Historical source paths:** A rule's "project-managed knowledge — v0.2.2 provenance" source points at a YAML file in the v0.2.2 tag. It is not a current file, a runtime dependency, or independent external evidence. See the [historical knowledge source](https://github.com/dakcoh/commerce-backend-expert/tree/v0.2.2/src/main/resources/knowledge) for the full set.
 
 </details>
 

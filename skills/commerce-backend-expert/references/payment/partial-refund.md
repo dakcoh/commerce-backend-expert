@@ -5,11 +5,12 @@
 - category: refund
 - severity: high
 - status: needs-review
+- reviewLevel: ai-reviewed
 - evidenceLevel: external-source
 - owner: commerce-context-maintainers
 - verifiedBy: Codex (AI 문서 검토)
 - lastReviewedAt: 2026-10-26
-- changeNote: 환불액의 할인 유지·회수와 쿠폰 재발급·포인트 권리 복원을 구분했다. 미확정 점유·한도 검토는 유지하며 실제 사업 정책·실거래·DB 동시성은 미검증이다.
+- changeNote: 환불액의 할인 유지·회수와 쿠폰 재발급·포인트 권리 복원을 구분했다. 미확정 점유·한도 검토는 유지하며 실제 사업 정책·실거래·DB 동시성은 미검증이다. 2026-12-10: 적용·비적용·전제 조건을 규칙 본문과 인접 규칙의 범위로 구체화했다(AI 작성, 사람 검토 전).
 - jurisdiction: KR
 
 ## 요약
@@ -18,13 +19,17 @@
 
 ## 적용 조건
 
-- payment 도메인의 refund 기능을 설계하거나 구현한다.
+- 주문의 일부 라인·수량·금액을 환불하며 같은 환불의 재요청, 응답 유실, 동시 요청이 발생할 수 있다.
 
 ## 적용하지 않는 조건
 
+- 환불액에서 할인을 유지하는 것과 별개인 쿠폰 재발급·포인트 복원의 허용 여부는 사업 정책 결정이며 이 규칙이 정하지 않는다.
+- 사용 포인트 복원과 적립 포인트 회수의 원장 처리는 `commerce-loyalty-point-ledger`가 다룬다.
+
 ## 전제
 
-- 실제 사업 정책과 외부 사업자 계약을 함께 확인한다.
+- 주문 확정 시 할인 배부 스냅샷과 라인별 실결제액이 저장되어 있다.
+- 원 결제와 환불 거래를 PG의 인증된 조회 또는 검증된 웹훅으로 대사할 수 있다.
 
 ## 구현 가이드
 

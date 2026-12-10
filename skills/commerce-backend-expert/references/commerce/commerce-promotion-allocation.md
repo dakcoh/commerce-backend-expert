@@ -5,6 +5,7 @@
 - category: promotion
 - severity: medium
 - status: active
+- reviewLevel: unreviewed
 - evidenceLevel: project-guidance
 - owner: commerce-context-maintainers
 - verifiedBy: not-recorded
@@ -18,13 +19,17 @@
 
 ## 적용 조건
 
-- commerce 도메인의 promotion 기능을 설계하거나 구현한다.
+- 적용된 할인을 주문 라인별로 배부하고 부담 주체를 저장해 환불과 정산에서 재현한다.
 
 ## 적용하지 않는 조건
 
+- 프로모션 규칙의 우선순위·조합 구조는 `promotion-rules`, 쿠폰 할인 금액의 계산 순서는 `coupon-discount-calculation`이 다룬다.
+- 쿠폰 재발급과 포인트 복원의 허용 여부는 이 규칙이 정하지 않는 사업 정책이다.
+
 ## 전제
 
-- 실제 사업 정책과 외부 사업자 계약을 함께 확인한다.
+- 배부 정책과 반올림·잔여 오차 귀속 방식을 정할 수 있다.
+- 혜택 부담 주체(플랫폼 또는 판매자)를 저장할 수 있다.
 
 ## 업무 맥락
 
@@ -33,7 +38,7 @@
 
 ## 반드시 지켜야 할 원칙
 
-- 유효 기간, 대상 상품, 최소 주문 금액, 사용자 한도, 중복 적용 가능 여부를 검증한다.
+- 배부 대상은 `coupon-validation`·`promotion-rules`의 검증(유효 기간, 대상 상품, 최소 주문 금액, 사용자 한도, 중복 적용 가능 여부)을 통과한 혜택이다. 검증 로직을 배부 단계에서 따로 만들지 않는다.
 - 적용된 혜택은 주문 라인별로 배부하고 부담 주체를 저장한다.
 - 쿠폰 사용 상태 변경은 동시 요청에 안전해야 한다.
 
@@ -47,7 +52,7 @@
 ## 기술 구현 참고
 
 - promotion_rule과 applied_benefit을 분리하고 정책 버전을 저장한다.
-- 쿠폰 상태는 ISSUED, RESERVED, USED, RELEASED로 관리한다.
+- 주문 대기 중 쿠폰을 잡아 두는 모델이면 ISSUED, RESERVED, USED, EXPIRED를 구분하고 예약 해제는 RESERVED에서 ISSUED로 되돌리는 전이로 기록한다. RESERVED 쿠폰은 다른 주문에 쓸 수 없다.
 - 선착순 발급은 DB 조건부 수량 차감과 발급 범위에 맞는 UNIQUE 제약을 같은 트랜잭션에서 처리할 수 있다. Redis 선점을 선택하면 Lua Script와 영속 발급 원장·보상 대사를 함께 설계한다.
 
 ## 실패 시나리오
@@ -61,17 +66,18 @@
 - [ ] 할인 캡, 우선순위, 중복 적용 정책이 있는가?
 - [ ] 주문 라인별 배부와 부담 주체가 저장되는가?
 - [ ] 부분 취소 시 주문 당시 정책 버전과 배부 스냅샷에 따라 혜택 유지·회수와 환불액을 결정하는가?
+- [ ] 라인별 배부 합계가 실제 적용한 총 할인액과 일치하는가?
 
 ## 출처
 
-### 프로젝트 관리 지식 — 외부 근거 미첨부
+### 프로젝트 관리 지식 — v0.2.2 이관 출처
 
-- source: src/main/resources/knowledge/commerce.yml
+- source: https://github.com/dakcoh/commerce-backend-expert/blob/v0.2.2/src/main/resources/knowledge/commerce.yml
 - type: project-guidance
-- sourceVersion: not-recorded
+- sourceVersion: v0.2.2
 - publishedAt: not-recorded
 - reviewedAt: not-recorded
-- accessedAt: not-recorded
+- accessedAt: 2026-12-10
 - note: 프로젝트가 관리하는 일반 설계 지침이다. 독립적인 외부 근거로 간주하지 말고, 고위험 결정은 최신 공식 자료로 확인한다.
 
 ## 태그

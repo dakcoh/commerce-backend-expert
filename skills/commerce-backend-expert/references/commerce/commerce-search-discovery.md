@@ -5,6 +5,7 @@
 - category: search
 - severity: medium
 - status: active
+- reviewLevel: unreviewed
 - evidenceLevel: project-guidance
 - owner: commerce-context-maintainers
 - verifiedBy: not-recorded
@@ -18,13 +19,17 @@
 
 ## 적용 조건
 
-- commerce 도메인의 search 기능을 설계하거나 구현한다.
+- 상품 검색·필터·정렬·추천을 위한 조회 모델과 검색 인덱스를 설계한다.
 
 ## 적용하지 않는 조건
 
+- 상품의 원장 구조(Product·SKU·Offer)는 `commerce-catalog-model`, 재고 수량의 정의는 `commerce-inventory-availability`가 다룬다.
+- 주문 금액과 재고 확보는 검색 인덱스가 아니라 원장 기준이므로 `commerce-cart-checkout`을 따른다.
+
 ## 전제
 
-- 실제 사업 정책과 외부 사업자 계약을 함께 확인한다.
+- 상품 변경 이벤트로 검색 인덱스를 갱신할 수 있다.
+- 인덱스 갱신 지연과 실패를 관측할 수 있다.
 
 ## 업무 맥락
 
@@ -64,14 +69,14 @@
 
 ## 출처
 
-### 프로젝트 관리 지식 — 외부 근거 미첨부
+### 프로젝트 관리 지식 — v0.2.2 이관 출처
 
-- source: src/main/resources/knowledge/commerce.yml
+- source: https://github.com/dakcoh/commerce-backend-expert/blob/v0.2.2/src/main/resources/knowledge/commerce.yml
 - type: project-guidance
-- sourceVersion: not-recorded
+- sourceVersion: v0.2.2
 - publishedAt: not-recorded
 - reviewedAt: not-recorded
-- accessedAt: not-recorded
+- accessedAt: 2026-12-10
 - note: 프로젝트가 관리하는 일반 설계 지침이다. 독립적인 외부 근거로 간주하지 말고, 고위험 결정은 최신 공식 자료로 확인한다.
 
 ## 태그

@@ -5,7 +5,8 @@
 - category: integration
 - severity: medium
 - status: active
-- evidenceLevel: project-guidance
+- reviewLevel: unreviewed
+- evidenceLevel: external-source
 - owner: commerce-context-maintainers
 - verifiedBy: not-recorded
 - lastReviewedAt: not-recorded
@@ -18,13 +19,16 @@ PG, 택배, 알림, 검색, 외부 채널 API는 같은 재시도 정책을 쓰�
 
 ## 적용 조건
 
-- spring-commerce 도메인의 integration 기능을 설계하거나 구현한다.
+- PG·택배·알림·검색·외부 채널 API 호출의 timeout·retry·circuit breaker를 업무 영향에 따라 정한다.
 
 ## 적용하지 않는 조건
 
+- 결제 응답 유실 뒤의 조회·대사는 `network-cancellation`, 요청 중복 방어의 업무키 설계는 `payment-idempotency`가 다룬다.
+
 ## 전제
 
-- 실제 사업 정책과 외부 사업자 계약을 함께 확인한다.
+- 각 외부 API의 connect/read timeout과 재시도 가능 오류 코드를 확인할 수 있다.
+- 재시도해서는 안 되는 호출(예: 결제 승인)을 구분할 수 있다.
 
 ## 업무 맥락
 
@@ -55,15 +59,35 @@ PG, 택배, 알림, 검색, 외부 채널 API는 같은 재시도 정책을 쓰�
 
 ## 출처
 
-### 프로젝트 관리 지식 — 외부 근거 미첨부
+### 프로젝트 관리 지식 — v0.2.2 이관 출처
 
-- source: src/main/resources/knowledge/spring-commerce.yml
+- source: https://github.com/dakcoh/commerce-backend-expert/blob/v0.2.2/src/main/resources/knowledge/spring-commerce.yml
 - type: project-guidance
+- sourceVersion: v0.2.2
+- publishedAt: not-recorded
+- reviewedAt: not-recorded
+- accessedAt: 2026-12-10
+- note: 프로젝트가 관리하는 일반 설계 지침이다. 독립적인 외부 근거로 간주하지 말고, 고위험 결정은 최신 공식 자료로 확인한다.
+
+### RFC 9110 — HTTP Semantics, 9.2.2 Idempotent Methods
+
+- source: https://www.rfc-editor.org/rfc/rfc9110.html
+- type: official-documentation
+- sourceVersion: RFC 9110 (2022-06)
+- publishedAt: not-recorded
+- reviewedAt: not-recorded
+- accessedAt: 2026-12-10
+- note: 멱등 메서드만 통신 실패 시 자동 재전송 대상으로 구분된다는 점을 확인했다. 비멱등 POST 자동 재실행 금지의 근거다. timeout 값과 backoff 정책은 이 문서가 정하지 않는다.
+
+### AWS Builders' Library — Making retries safe with idempotent APIs
+
+- source: https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/
+- type: official-documentation
 - sourceVersion: not-recorded
 - publishedAt: not-recorded
 - reviewedAt: not-recorded
-- accessedAt: not-recorded
-- note: 프로젝트가 관리하는 일반 설계 지침이다. 독립적인 외부 근거로 간주하지 말고, 고위험 결정은 최신 공식 자료로 확인한다.
+- accessedAt: 2026-12-10
+- note: 재시도를 안전하게 하려면 호출자 요청 식별자로 같은 시도를 식별해야 한다는 설계를 확인했다. circuit breaker와 bulkhead 설정은 이 문서가 다루지 않는다.
 
 ## 태그
 

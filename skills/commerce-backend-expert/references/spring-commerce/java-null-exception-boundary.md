@@ -5,7 +5,8 @@
 - category: java-core
 - severity: medium
 - status: active
-- evidenceLevel: project-guidance
+- reviewLevel: unreviewed
+- evidenceLevel: external-source
 - owner: commerce-context-maintainers
 - verifiedBy: not-recorded
 - lastReviewedAt: not-recorded
@@ -18,13 +19,17 @@ null을 암묵적인 실패 신호로 쓰지 말고 Optional, 명시적 예외, 
 
 ## 적용 조건
 
-- spring-commerce 도메인의 java-core 기능을 설계하거나 구현한다.
+- 조회 결과 없음·업무 규칙 위반·외부 연동 실패를 호출자 계약으로 구분해 표현한다.
 
 ## 적용하지 않는 조건
 
+- Java가 아닌 언어에는 언어 기능의 세부를 그대로 적용하지 않고 같은 원칙만 참고한다.
+- HTTP 오류 응답 형식과 Bean Validation은 `spring-commerce-validation-errors`, 재시도·타임아웃 정책은 `spring-resilience-retry-timeout`이 다룬다.
+
 ## 전제
 
-- 실제 사업 정책과 외부 사업자 계약을 함께 확인한다.
+- 도메인 예외와 안정적인 errorCode를 정의할 수 있다.
+- 외부 API 실패를 timeout·retryable·non-retryable·uncertain으로 나눌 수 있다.
 
 ## 업무 맥락
 
@@ -52,15 +57,25 @@ null을 암묵적인 실패 신호로 쓰지 말고 Optional, 명시적 예외, 
 
 ## 출처
 
-### 프로젝트 관리 지식 — 외부 근거 미첨부
+### 프로젝트 관리 지식 — v0.2.2 이관 출처
 
-- source: src/main/resources/knowledge/spring-commerce.yml
+- source: https://github.com/dakcoh/commerce-backend-expert/blob/v0.2.2/src/main/resources/knowledge/spring-commerce.yml
 - type: project-guidance
-- sourceVersion: not-recorded
+- sourceVersion: v0.2.2
 - publishedAt: not-recorded
 - reviewedAt: not-recorded
-- accessedAt: not-recorded
+- accessedAt: 2026-12-10
 - note: 프로젝트가 관리하는 일반 설계 지침이다. 독립적인 외부 근거로 간주하지 말고, 고위험 결정은 최신 공식 자료로 확인한다.
+
+### Java SE 21 API — Optional
+
+- source: https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html
+- type: official-documentation
+- sourceVersion: Java SE 21
+- publishedAt: not-recorded
+- reviewedAt: not-recorded
+- accessedAt: 2026-12-10
+- note: Optional은 결과 없음을 표현해야 하고 null이 오류를 낳기 쉬운 메서드 반환 타입에 주로 쓰도록 의도되었다는 API Note를 확인했다. 예외 체계 설계는 이 문서가 다루지 않는다.
 
 ## 태그
 

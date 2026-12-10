@@ -5,11 +5,12 @@
 - category: concurrency
 - severity: high
 - status: needs-review
+- reviewLevel: ai-reviewed
 - evidenceLevel: external-source
 - owner: commerce-context-maintainers
 - verifiedBy: Codex (AI 문서 검토)
 - lastReviewedAt: 2026-10-24
-- changeNote: DB 잠금 범위·교착상태 복구와 JPA timeout 힌트의 이식성 한계를 검토했다. 운영 DB 동작은 미검증이다.
+- changeNote: DB 잠금 범위·교착상태 복구와 JPA timeout 힌트의 이식성 한계를 검토했다. 운영 DB 동작은 미검증이다. 2026-12-10: 적용·비적용·전제 조건을 규칙 본문과 인접 규칙의 범위로 구체화했다(AI 작성, 사람 검토 전).
 - jurisdiction: KR
 
 ## 요약
@@ -18,13 +19,17 @@
 
 ## 적용 조건
 
-- inventory 도메인의 concurrency 기능을 설계하거나 구현한다.
+- 인기 상품·한정 수량처럼 충돌이 잦은 단일 DB의 재고 변경을 트랜잭션 잠금으로 직렬화한다.
 
 ## 적용하지 않는 조건
 
+- 충돌이 드물고 잠금 대기를 피하려는 재고는 `concurrency-optimistic`을 검토한다.
+- 여러 DB·외부 시스템에 걸친 경쟁은 DB 행 잠금으로 해결되지 않으며 `concurrency-distributed`를 확인한다.
+
 ## 전제
 
-- 실제 사업 정책과 외부 사업자 계약을 함께 확인한다.
+- 단일 DB에서 행 잠금과 락 대기 타임아웃을 설정할 수 있다.
+- 잠금을 쥔 트랜잭션을 짧게 유지할 수 있다. 장기 점유는 커넥션 풀 고갈로 이어진다.
 
 ## 구현 가이드
 
@@ -49,14 +54,14 @@
 
 ## 출처
 
-### 프로젝트 관리 지식 — 이관 출처
+### 프로젝트 관리 지식 — v0.2.2 이관 출처
 
-- source: src/main/resources/knowledge/inventory.yml
+- source: https://github.com/dakcoh/commerce-backend-expert/blob/v0.2.2/src/main/resources/knowledge/inventory.yml
 - type: project-guidance
-- sourceVersion: not-recorded
+- sourceVersion: v0.2.2
 - publishedAt: not-recorded
 - reviewedAt: not-recorded
-- accessedAt: not-recorded
+- accessedAt: 2026-12-10
 - note: 프로젝트가 관리하는 일반 설계 지침이다. 독립적인 외부 근거로 간주하지 말고, 고위험 결정은 최신 공식 자료로 확인한다.
 
 ### PostgreSQL — Explicit Locking

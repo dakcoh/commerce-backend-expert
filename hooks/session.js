@@ -3,6 +3,13 @@ const path = require("node:path");
 const os = require("node:os");
 const {createHash, randomUUID} = require("node:crypto");
 
+function defaultDataRoot() {
+  // The fallback lives in a shared temporary directory, so scope it to the current user.
+  let owner = typeof process.getuid === "function" ? String(process.getuid()) : "";
+  if (!owner) { try { owner = os.userInfo().username; } catch { owner = "user"; } }
+  return path.join(os.tmpdir(), "commerce-backend-expert-" + (owner.replace(/[^A-Za-z0-9._-]/g, "_") || "user"));
+}
+
 function handleEvent(event, options = {}) {
   const type = event?.hook_event_name;
   if (!["SessionStart", "UserPromptSubmit"].includes(type)) return null;
@@ -13,15 +20,17 @@ function handleEvent(event, options = {}) {
       typeof event.cwd !== "string" || !path.isAbsolute(event.cwd)) throw Error("Invalid session identity");
 
   const pluginRoot = options.pluginRoot || path.resolve(__dirname, "..");
-  const dataRoot = options.dataRoot || process.env.PLUGIN_DATA || process.env.CLAUDE_PLUGIN_DATA || path.join(os.tmpdir(), "commerce-backend-expert");
+  const dataRoot = options.dataRoot || process.env.PLUGIN_DATA || process.env.CLAUDE_PLUGIN_DATA || defaultDataRoot();
   if (!path.isAbsolute(dataRoot)) throw Error("Invalid state directory");
   const cwd = process.platform === "win32" ? path.resolve(event.cwd).toLowerCase() : path.resolve(event.cwd);
   const key = createHash("sha256").update(cwd + "\0" + event.session_id).digest("hex");
   const directory = path.join(dataRoot, "sessions"), file = path.join(directory, key + ".json");
   let enabled = true;
-  if (fs.existsSync(directory) && fs.lstatSync(directory).isSymbolicLink()) throw Error("Invalid state directory");
+  const uid = options.uid ?? (typeof process.getuid === "function" ? process.getuid() : null);
+  if (fs.existsSync(directory) && (fs.lstatSync(directory).isSymbolicLink() || (uid !== null && fs.lstatSync(directory).uid !== uid))) throw Error("Invalid state directory");
   if (fs.existsSync(file)) {
-    if (fs.lstatSync(file).isSymbolicLink() || fs.statSync(file).size > 128) throw Error("Invalid session state");
+    const entry = fs.lstatSync(file);
+    if (entry.isSymbolicLink() || entry.size > 128 || (uid !== null && entry.uid !== uid)) throw Error("Invalid session state");
     const state = JSON.parse(fs.readFileSync(file, "utf8"));
     if (typeof state.enabled !== "boolean") throw Error("Invalid session state");
     enabled = state.enabled;
@@ -77,4 +86,4 @@ async function main() {
 }
 
 if (require.main === module) main();
-module.exports = {handleEvent, main};
+module.exports = {handleEvent, main, defaultDataRoot};

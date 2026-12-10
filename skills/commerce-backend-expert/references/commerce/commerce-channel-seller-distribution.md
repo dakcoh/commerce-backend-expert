@@ -5,6 +5,7 @@
 - category: distribution
 - severity: medium
 - status: active
+- reviewLevel: unreviewed
 - evidenceLevel: project-guidance
 - owner: commerce-context-maintainers
 - verifiedBy: not-recorded
@@ -18,13 +19,16 @@
 
 ## 적용 조건
 
-- commerce 도메인의 distribution 기능을 설계하거나 구현한다.
+- 자사몰 외에 오픈마켓·판매자·창고 등 여러 채널의 상품·가격·재고를 동기화하거나 외부 주문을 수집한다.
 
 ## 적용하지 않는 조건
 
+- 단일 채널 안에서 상품 구조를 정하는 것은 `commerce-catalog-model`, 재고 수량의 의미와 차감은 `commerce-inventory-availability`가 다룬다.
+
 ## 전제
 
-- 실제 사업 정책과 외부 사업자 계약을 함께 확인한다.
+- 내부 SKU를 원장 식별자로 두고 외부 채널 상품 코드를 매핑 테이블로 관리할 수 있다.
+- 외부 주문을 외부 주문 번호와 채널 ID 조합으로 식별할 수 있다.
 
 ## 업무 맥락
 
@@ -36,6 +40,7 @@
 - 내부 SKU를 원장 식별자로 두고 외부 채널 상품 코드는 매핑 테이블로 관리한다.
 - 채널에 전송한 재고와 실제 원장 재고의 차이를 감시한다.
 - 외부 주문 수집은 외부 주문 번호와 채널 ID 조합으로 멱등 처리한다.
+- 채널 재고는 가능하면 증감값이 아니라 원장 기준 절대 수량으로 보낸다. 전송 순서가 바뀌어도 오래된 값이 최신 값을 덮지 않도록 버전이나 기준 시각을 비교한다.
 
 ## 권장 흐름
 
@@ -47,7 +52,7 @@
 ## 기술 구현 참고
 
 - channel_product_mapping과 channel_sync_history를 둔다.
-- 외부 API 호출은 재시도, 지수 백오프, 실패 큐를 포함한다.
+- 외부 API 호출은 재시도, 지수 백오프, 실패 큐를 포함한다. 자동 재시도는 다시 보내도 결과가 같은 호출(절대 수량·가격 전송, 조회)에만 적용한다. 채널 계약이 멱등을 보장하지 않는 생성 요청은 결과를 조회한 뒤 다시 요청한다.
 - 채널별 어댑터로 외부 스키마를 내부 모델과 격리한다.
 
 ## 실패 시나리오
@@ -61,17 +66,18 @@
 - [ ] 내부 SKU와 외부 상품 코드 매핑이 분리됐는가?
 - [ ] 외부 주문 수집이 멱등한가?
 - [ ] 재고 동기화 지연과 API 장애를 감시하는가?
+- [ ] 순서가 바뀐 재고·가격 전송이 최신 값을 덮어쓰지 않는가?
 
 ## 출처
 
-### 프로젝트 관리 지식 — 외부 근거 미첨부
+### 프로젝트 관리 지식 — v0.2.2 이관 출처
 
-- source: src/main/resources/knowledge/commerce.yml
+- source: https://github.com/dakcoh/commerce-backend-expert/blob/v0.2.2/src/main/resources/knowledge/commerce.yml
 - type: project-guidance
-- sourceVersion: not-recorded
+- sourceVersion: v0.2.2
 - publishedAt: not-recorded
 - reviewedAt: not-recorded
-- accessedAt: not-recorded
+- accessedAt: 2026-12-10
 - note: 프로젝트가 관리하는 일반 설계 지침이다. 독립적인 외부 근거로 간주하지 말고, 고위험 결정은 최신 공식 자료로 확인한다.
 
 ## 태그
