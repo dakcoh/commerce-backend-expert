@@ -52,3 +52,14 @@ test("Node.js policy: engines minimum, .nvmrc and the CI matrix agree", () => {
   assert.ok(matrix.includes(read(".nvmrc").trim()), ".nvmrc must be one of the versions CI runs");
   assert.equal(JSON.parse(read("package-lock.json")).packages[""].engines.node, engines, "package-lock.json must record the same engines");
 });
+
+test("release workflow publishes only from release branches and the current version has notes", () => {
+  const workflow = parseDocument(read(".github/workflows/publish-release.yml")).toJS();
+  assert.deepEqual(workflow.on, {push: {branches: ["release/v*"]}}, "releases run only when a release/vX.Y.Z branch is pushed");
+  assert.deepEqual(workflow.permissions, {contents: "read"});
+  assert.deepEqual(workflow.jobs.publish.permissions, {contents: "write"}, "only the publish job may write tags and releases");
+  const steps = workflow.jobs.publish.steps.map(step => step.run || "").join("\n");
+  for (const check of ["merge-base --is-ancestor HEAD origin/master", "npm run check", "npm test", "docs/releases/$tag.md"]) assert.ok(steps.includes(check), `release workflow must keep: ${check}`);
+  const version = JSON.parse(read("plugins/commerce-backend-expert/plugin.json")).version;
+  assert.ok(read(`docs/releases/v${version}.md`).trim(), `docs/releases/v${version}.md must hold the release notes`);
+});

@@ -1,0 +1,83 @@
+name: Publish release
+
+# Push a branch named release/vX.Y.Z that points at a commit already on master.
+# The workflow checks the version, runs the repository checks, then creates the
+# vX.Y.Z tag and GitHub release with docs/releases/vX.Y.Z.md, a source ZIP and
+# SHA256SUMS.txt. It runs only when such a branch is pushed, never on version bumps.
+on:
+  push:
+    branches: ['release/v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'dakcoh/commerce-backend-expert'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24.22.1'
+          package-manager-cache: false
+
+      - name: Check version, branch and notes
+        id: release
+        shell: bash
+        env:
+          BRANCH: ${{ github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="${BRANCH#release/}"
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Branch must be release/vX.Y.Z"; exit 1; }
+          version="$(node -p 'require("./plugins/commerce-backend-expert/plugin.json").version')"
+          [ "v$version" = "$tag" ] || { echo "::error::plugin.json version $version does not match $tag"; exit 1; }
+          git fetch --no-tags origin master
+          git merge-base --is-ancestor HEAD origin/master || { echo "::error::Release commit must already be on master"; exit 1; }
+          notes="docs/releases/$tag.md"
+          [ -s "$notes" ] || { echo "::error::Missing release notes $notes"; exit 1; }
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" >/dev/null 2>&1; then echo "::error::Tag $tag already exists"; exit 1; fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "notes=$notes" >> "$GITHUB_OUTPUT"
+
+      - name: Install validation dependency
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Validate knowledge and repository
+        run: npm run check
+      - name: Check boundaries and regressions
+        run: npm test
+
+      - name: Build source archive
+        shell: bash
+        env:
+          TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/release"
+          zip="$RUNNER_TEMP/release/commerce-backend-expert-$TAG-source.zip"
+          git -c core.autocrlf=false -c core.eol=lf archive --format=zip --prefix="commerce-backend-expert-$TAG/" --output="$zip" HEAD
+          (cd "$RUNNER_TEMP/release" && sha256sum "$(basename "$zip")" > SHA256SUMS.txt && cat SHA256SUMS.txt)
+
+      - name: Create tag and release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.release.outputs.tag }}
+          NOTES: ${{ steps.release.outputs.notes }}
+        run: |
+          set -euo pipefail
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$TAG" \
+            --notes-file "$NOTES" "$RUNNER_TEMP"/release/*.zip "$RUNNER_TEMP/release/SHA256SUMS.txt"
+          gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/release/$TAG"

@@ -197,6 +197,16 @@ node scripts/probe-openclaw-model.js /path/to/openclaw/openclaw.mjs http://127.0
 
 Run `npm run benchmark:hooks` for 30 local samples of each session-hook command versus empty Node stdin handling. It does not measure model/client dispatch latency. See [results and raw measurements](benchmarks/comparison-2026-10-26.md#세션-훅의-로컬-실행-비용).
 
+## Releases
+
+Releases are made only when needed. Merging a version bump into master ships the update to marketplace users; the tag and GitHub release are created separately.
+
+1. In the version bump PR, update the four manifests under `plugins/commerce-backend-expert/` and the README footer version, and add release notes as [docs/releases/](docs/releases/)`v<version>.md`. A test checks that notes exist for the current version.
+2. After the PR merges, push a `release/v<version>` branch that points at the merge commit.
+3. The [release workflow](.github/workflows/publish-release.yml) checks the version, branch, and notes, runs `npm run check` and `npm test`, then creates the tag and release with a source ZIP and `SHA256SUMS.txt`. It deletes the `release/` branch when done.
+
+The workflow fails for a commit that is not on master, an existing tag, or a branch name that does not match the version. If repository settings stop Actions from writing, check **Settings → Actions → General → Workflow permissions**.
+
 ## Review status
 
 None of the 76 rules is `human-reviewed`. Of the 34 `needs-review` rules, 19 have the AI document review recorded below and 15 have no review record. Remaining reviews are tracked under [remaining work](#remaining-work-and-history).
