@@ -3,8 +3,8 @@
 - id: spring-commerce-scheduler-batch
 - domain: spring-commerce
 - category: batch
-- severity: medium
-- status: active
+- severity: high
+- status: needs-review
 - reviewLevel: unreviewed
 - evidenceLevel: external-source
 - owner: commerce-context-maintainers
@@ -53,6 +53,7 @@
 ## 검토 체크리스트
 
 - [ ] 배치가 멱등한가?
+- [ ] 재실행해도 지급·차감 같은 업무 효과가 업무키 기준으로 한 번만 반영되는가?
 - [ ] 다중 인스턴스 중복 실행을 제어하는가?
 - [ ] cursor, chunk, 재시작 지점이 있는가?
 

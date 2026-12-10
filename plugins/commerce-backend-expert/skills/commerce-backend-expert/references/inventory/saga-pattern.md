@@ -3,8 +3,8 @@
 - id: saga-pattern
 - domain: inventory
 - category: consistency
-- severity: medium
-- status: active
+- severity: high
+- status: needs-review
 - reviewLevel: unreviewed
 - evidenceLevel: project-guidance
 - owner: commerce-context-maintainers

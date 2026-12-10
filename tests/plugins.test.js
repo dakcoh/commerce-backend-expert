@@ -113,6 +113,18 @@ test("README footers show the plugin version", t => {
   }
 });
 
+test("review status counts match the rule metadata", t => {
+  const isolated = repositoryFixture(t);
+  for (const relative of ["README.md", "README.en.md", "CONTRIBUTING.ko.md", "CONTRIBUTING.md"]) {
+    const file = path.join(isolated, relative), original = fs.readFileSync(file, "utf8");
+    const stale = original.replace(/`needs-review` (\d+)개|(\d+) `needs-review` rules/, (match, ko, en) => match.replace(ko ?? en, String(Number(ko ?? en) - 1)));
+    assert.notEqual(stale, original);
+    fs.writeFileSync(file, stale);
+    assert.throws(() => validateRepository(isolated), new RegExp(`${relative.replace(".", "\\.")}: needs-review counts`));
+    fs.writeFileSync(file, original);
+  }
+});
+
 test("developer scripts and hooks work inside an ES module host project", t => {
   const isolated = repositoryFixture(t);
   for (const relative of ["scripts/validate-skills.js", "hooks/validate-knowledge.js"]) {
