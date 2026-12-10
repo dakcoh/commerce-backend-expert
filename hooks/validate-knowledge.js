@@ -1,6 +1,6 @@
 const fs = require("node:fs");
 const path = require("node:path");
-const {validateRepository} = require("../scripts/validate-skills");
+const {validateRepository, pluginDirectory} = require("../scripts/validate-skills");
 
 // Uses path.relative instead of a string prefix test, so "/repo-other" is not inside "/repo". Case folding follows Node: Windows only.
 function isInside(parent, child) {
@@ -12,7 +12,7 @@ function validateEdit(event, root = path.resolve(__dirname, "..")) {
   const file = event?.tool_input?.file_path ?? event?.file_path;
   if (typeof file !== "string" || !path.isAbsolute(file)) return {checked: false};
   root = path.resolve(root);
-  const target = path.resolve(file), skill = path.join(root, "skills");
+  const target = path.resolve(file), skill = path.join(root, pluginDirectory, "skills");
   if (!isInside(skill, target) || !target.endsWith(".md")) return {checked: false};
   if (fs.existsSync(target) && !isInside(fs.realpathSync(skill), fs.realpathSync(target))) throw Error("Knowledge edit escapes skill directory");
   const result = validateRepository(root);

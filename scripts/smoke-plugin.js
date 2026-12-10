@@ -13,10 +13,14 @@ const profile = path.join(output, "profile"), marketplace = path.join(output, "m
 const plugin = path.join(marketplace, "plugins/commerce-backend-expert"), cwd = path.join(output, "work");
 const marketplaceName = "commerce-context-mcp";
 const pluginId = "commerce-backend-expert@" + marketplaceName;
-const runtimePaths = ["plugin.json", "package.json", "LICENSE", ".codex-plugin/plugin.json", ".claude-plugin/plugin.json", ".cursor-plugin/plugin.json", ".cursor/rules/commerce-backend.mdc", "skills", "hooks/session.json", "hooks/session.js"];
+// The plugin folder ships the runtime files; v0.5.0 and earlier baselines kept them at the repository root.
+const pluginFolder = "plugins/commerce-backend-expert";
+const runtimeRoot = source => fs.existsSync(path.join(source, pluginFolder)) ? path.join(source, pluginFolder) : source;
+const legacyRuntimePaths = ["plugin.json", "package.json", "LICENSE", ".codex-plugin/plugin.json", ".claude-plugin/plugin.json", ".cursor-plugin/plugin.json", ".cursor/rules/commerce-backend.mdc", "skills", "hooks/session.json", "hooks/session.js"];
 
 function copyRuntime(source) {
-  for (const relative of runtimePaths) {
+  if (runtimeRoot(source) !== source) return fs.cpSync(runtimeRoot(source), plugin, {recursive: true});
+  for (const relative of legacyRuntimePaths) {
     const destination = path.join(plugin, relative); fs.mkdirSync(path.dirname(destination), {recursive: true});
     fs.cpSync(path.join(source, relative), destination, {recursive: true});
   }
@@ -54,7 +58,7 @@ try {
       const result = spawnSync(command, args, {cwd: root, encoding: "utf8", windowsHide: true, timeout: 10000});
       assert.ifError(result.error); assert.equal(result.status, 0, result.stderr);
     }
-    assert.ok(fs.existsSync(path.join(baselineRoot, "plugin.json")), "Baseline archive must contain the repository root");
+    assert.ok(fs.existsSync(path.join(runtimeRoot(baselineRoot), "plugin.json")), "Baseline archive must contain the repository root");
   }
   copyRuntime(baselineRoot || root);
   fs.mkdirSync(path.join(marketplace, ".agents/plugins"), {recursive: true});
@@ -70,7 +74,7 @@ try {
     copyRuntime(root);
   }
   const installed = run("install", ["plugin", "add", pluginId, "--json"]);
-  assert.equal(installed.version, JSON.parse(fs.readFileSync(path.join(root, "plugin.json"), "utf8")).version);
+  assert.equal(installed.version, JSON.parse(fs.readFileSync(path.join(runtimeRoot(root), "plugin.json"), "utf8")).version);
   if (baselineInstalled) assert.notEqual(installed.version, baselineInstalled.version, "Baseline must differ from the candidate version");
   const comparedFiles = compareFiles(plugin, installed.installedPath);
   const listed = run("installed", ["plugin", "list", "--marketplace", marketplaceName, "--json"]);

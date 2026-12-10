@@ -4,7 +4,8 @@ const os = require("node:os");
 const assert = require("node:assert/strict");
 
 const repositoryRoot = path.resolve(__dirname, "..");
-const skillRoot = path.join(repositoryRoot, "skills/commerce-backend-expert");
+const pluginRoot = path.join(repositoryRoot, "plugins/commerce-backend-expert");
+const skillRoot = path.join(pluginRoot, "skills/commerce-backend-expert");
 
 function temporaryDirectory(t) {
   const parent = fs.realpathSync(os.tmpdir());
@@ -25,11 +26,11 @@ function copySkill(destination) {
 function repositoryFixture(t) {
   const destination = path.join(temporaryDirectory(t), "repository");
   // Only source paths: never copy .git, local profiles, credentials or output.
-  for (const relative of ["skills", "docs", "hooks", "scripts", "tests", "benchmarks", "validation", "README.md", "README.en.md", "CONTRIBUTING.md", "CONTRIBUTING.ko.md", "LICENSE", "package.json", "package-lock.json", "plugin.json", ".nvmrc", ".codex-plugin", ".claude-plugin", ".cursor-plugin", ".agents/plugins/marketplace.json", ".cursor/rules", ".openclaw/skills.example.json", ".github/workflows/ci.yml"]) {
+  for (const relative of ["plugins", "docs", "hooks", "scripts", "tests", "benchmarks", "validation", "README.md", "README.en.md", "CONTRIBUTING.md", "CONTRIBUTING.ko.md", "LICENSE", "package.json", "package-lock.json", ".nvmrc", ".claude-plugin/marketplace.json", ".agents/plugins/marketplace.json", ".openclaw/skills.example.json", ".github/workflows/ci.yml"]) {
     fs.mkdirSync(path.dirname(path.join(destination, relative)), {recursive: true});
     fs.cpSync(path.join(repositoryRoot, relative), path.join(destination, relative), {recursive: true});
   }
   return destination;
 }
 
-module.exports = {repositoryRoot, skillRoot, temporaryDirectory, copySkill, repositoryFixture};
+module.exports = {repositoryRoot, pluginRoot, skillRoot, temporaryDirectory, copySkill, repositoryFixture};

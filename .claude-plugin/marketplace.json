@@ -6,7 +6,7 @@
     {
       "name": "commerce-backend-expert",
       "description": "한국 이커머스 백엔드 설계·구현·리뷰·장애 분석",
-      "source": "./",
+      "source": "./plugins/commerce-backend-expert",
       "category": "productivity"
     }
   ]

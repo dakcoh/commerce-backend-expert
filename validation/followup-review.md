@@ -6,7 +6,7 @@
 
 ## 규칙별 결과
 
-아래 경로는 `skills/commerce-backend-expert/references/` 기준이다. 각 규칙의 출처 절에 실제 열람한 URL·버전·접근일과 그 근거가 입증하지 않는 범위를 남겼다.
+아래 경로는 `skills/commerce-backend-expert/references/` 기준이다(현재 저장소에서는 `plugins/commerce-backend-expert/` 아래). 각 규칙의 출처 절에 실제 열람한 URL·버전·접근일과 그 근거가 입증하지 않는 범위를 남겼다.
 
 | 규칙 | 대조·수정한 경계 | 남은 확인 |
 |---|---|---|

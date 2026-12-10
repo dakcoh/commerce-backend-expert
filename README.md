@@ -61,9 +61,9 @@ npx skills add dakcoh/commerce-backend-expert --skill commerce-backend-expert
 
 | 지금 하려는 일 | 선택할 스킬 | 함께 주면 좋은 자료 |
 |---|---|---|
-| **구현·수정** — 무료배송 기준을 바꾸고 과거 영수증은 보존하기 | [commerce-backend-expert](skills/commerce-backend-expert/SKILL.md) | 정책을 적용할 시점, 주문 생성·영수증 조회 코드, 기존 주문 예시 |
-| **결제·환불 코드 리뷰** — 응답이 유실된 부분 환불을 다시 요청해도 되는지 검토하기 | [commerce-review](skills/commerce-review/SKILL.md) | 변경 diff, 결제사 응답 계약, 원거래와 환불 시도 이력 |
-| **출시 전 검증** — 마지막 재고 한 개에 두 주문이 경합한 결과 판정하기 | [commerce-validation](skills/commerce-validation/SKILL.md) | 인수 기준, 두 요청의 응답, 커밋 후 재고와 차감 원장 |
+| **구현·수정** — 무료배송 기준을 바꾸고 과거 영수증은 보존하기 | [commerce-backend-expert](plugins/commerce-backend-expert/skills/commerce-backend-expert/SKILL.md) | 정책을 적용할 시점, 주문 생성·영수증 조회 코드, 기존 주문 예시 |
+| **결제·환불 코드 리뷰** — 응답이 유실된 부분 환불을 다시 요청해도 되는지 검토하기 | [commerce-review](plugins/commerce-backend-expert/skills/commerce-review/SKILL.md) | 변경 diff, 결제사 응답 계약, 원거래와 환불 시도 이력 |
+| **출시 전 검증** — 마지막 재고 한 개에 두 주문이 경합한 결과 판정하기 | [commerce-validation](plugins/commerce-backend-expert/skills/commerce-validation/SKILL.md) | 인수 기준, 두 요청의 응답, 커밋 후 재고와 차감 원장 |
 
 ## 무엇을 잡아 주나요?
 
@@ -71,9 +71,9 @@ npx skills add dakcoh/commerce-backend-expert --skill commerce-backend-expert
 
 | 영역 | 확인하는 내용 | 규칙 |
 |---|---|---|
-| 국내 법정 요건 | 청약철회 기산일과 3영업일 환급, 현금영수증 의무발행과 가산세, 에스크로 구매 확인, 정기결제 증액 30일 전 동의 | [청약철회](skills/commerce-backend-expert/references/commerce/commerce-withdrawal-refund.md) · [현금영수증](skills/commerce-backend-expert/references/payment/payment-cash-receipt.md) · [에스크로](skills/commerce-backend-expert/references/payment/payment-escrow.md) · [정기배송](skills/commerce-backend-expert/references/commerce/commerce-subscription-recurring-order.md) |
-| PG 연동 | 카카오페이 TID 저장과 주문 조회 대사, 정기 결제 타임아웃 시 재청구 금지, 오류 코드 분류, 빌링키·SID 해지 | [카카오페이](skills/commerce-backend-expert/references/payment/payment-kakaopay-online.md) · [빌링키](skills/commerce-backend-expert/references/payment/payment-billing-key.md) |
-| 운영 장애 대응 | 미확정 결제 적체·환불 초과·정산 차이·재고 예약 누수를 찾는 SQL과 보정 순서 | [운영 런북](skills/commerce-backend-expert/references/commerce/commerce-ops-runbook.md) |
+| 국내 법정 요건 | 청약철회 기산일과 3영업일 환급, 현금영수증 의무발행과 가산세, 에스크로 구매 확인, 정기결제 증액 30일 전 동의 | [청약철회](plugins/commerce-backend-expert/skills/commerce-backend-expert/references/commerce/commerce-withdrawal-refund.md) · [현금영수증](plugins/commerce-backend-expert/skills/commerce-backend-expert/references/payment/payment-cash-receipt.md) · [에스크로](plugins/commerce-backend-expert/skills/commerce-backend-expert/references/payment/payment-escrow.md) · [정기배송](plugins/commerce-backend-expert/skills/commerce-backend-expert/references/commerce/commerce-subscription-recurring-order.md) |
+| PG 연동 | 카카오페이 TID 저장과 주문 조회 대사, 정기 결제 타임아웃 시 재청구 금지, 오류 코드 분류, 빌링키·SID 해지 | [카카오페이](plugins/commerce-backend-expert/skills/commerce-backend-expert/references/payment/payment-kakaopay-online.md) · [빌링키](plugins/commerce-backend-expert/skills/commerce-backend-expert/references/payment/payment-billing-key.md) |
+| 운영 장애 대응 | 미확정 결제 적체·환불 초과·정산 차이·재고 예약 누수를 찾는 SQL과 보정 순서 | [운영 런북](plugins/commerce-backend-expert/skills/commerce-backend-expert/references/commerce/commerce-ops-runbook.md) |
 
 법령은 조문과 시행일, PG 기준은 공식 문서를 출처로 기록했습니다. 모두 사람 검토 전인 `needs-review` 규칙이며 법률 자문이 아닙니다.
 
@@ -128,12 +128,12 @@ flowchart TD
 
 | 파트 | 다루는 내용 | 규칙 |
 |---|---|---:|
-| [상품·주문·회원·배송](skills/commerce-backend-expert/references/commerce/INDEX.md) | 가격·상태·혜택·권한·청약철회·운영 정합성 | 22 |
-| [Java/Spring 구현](skills/commerce-backend-expert/references/spring-commerce/INDEX.md) | 트랜잭션·JPA·이벤트·배치·재시도 | 20 |
-| [결제·환불](skills/commerce-backend-expert/references/payment/INDEX.md) | 승인·웹훅·미확정 결과·부분 환불·현금영수증·PG 연동 | 11 |
-| [정산·지급](skills/commerce-backend-expert/references/settlement/INDEX.md) | 기준일·명세·공제·보류·대사 | 9 |
-| [재고·동시성](skills/commerce-backend-expert/references/inventory/INDEX.md) | 즉시 차감·예약·멱등성·보상 | 8 |
-| [쿠폰·프로모션](skills/commerce-backend-expert/references/coupon/INDEX.md) | 유효성·발급 한도·할인 배부·복원 | 6 |
+| [상품·주문·회원·배송](plugins/commerce-backend-expert/skills/commerce-backend-expert/references/commerce/INDEX.md) | 가격·상태·혜택·권한·청약철회·운영 정합성 | 22 |
+| [Java/Spring 구현](plugins/commerce-backend-expert/skills/commerce-backend-expert/references/spring-commerce/INDEX.md) | 트랜잭션·JPA·이벤트·배치·재시도 | 20 |
+| [결제·환불](plugins/commerce-backend-expert/skills/commerce-backend-expert/references/payment/INDEX.md) | 승인·웹훅·미확정 결과·부분 환불·현금영수증·PG 연동 | 11 |
+| [정산·지급](plugins/commerce-backend-expert/skills/commerce-backend-expert/references/settlement/INDEX.md) | 기준일·명세·공제·보류·대사 | 9 |
+| [재고·동시성](plugins/commerce-backend-expert/skills/commerce-backend-expert/references/inventory/INDEX.md) | 즉시 차감·예약·멱등성·보상 | 8 |
+| [쿠폰·프로모션](plugins/commerce-backend-expert/skills/commerce-backend-expert/references/coupon/INDEX.md) | 유효성·발급 한도·할인 배부·복원 | 6 |
 
 <details>
 <summary>도메인별 규칙 수 분포 보기 (76개)</summary>
@@ -151,10 +151,10 @@ flowchart TD
 
 | 언어·스택 | 활용 예 | 저장소의 근거 |
 |---|---|---|
-| **Java · Spring/JPA** | 환불 저장 중 flush가 실패하면 어느 트랜잭션에서 다시 시도해야 할지 추적 | [Spring 규칙 20개](skills/commerce-backend-expert/references/spring-commerce/INDEX.md) · [실행한 통합 테스트](validation/runtime/src/test/java/validation/SpringBoundaryTest.java) |
+| **Java · Spring/JPA** | 환불 저장 중 flush가 실패하면 어느 트랜잭션에서 다시 시도해야 할지 추적 | [Spring 규칙 20개](plugins/commerce-backend-expert/skills/commerce-backend-expert/references/spring-commerce/INDEX.md) · [실행한 통합 테스트](validation/runtime/src/test/java/validation/SpringBoundaryTest.java) |
 | **JavaScript · Node.js** | 배송비 함수의 0원·경계값·구형 주문 처리와 환불 재전송 분기 확인 | [배송비·환불 함수 실행 결과](benchmarks/operations-2026-11-19.md) |
 | **SQL · PostgreSQL** | 독립 연결 두 개로 재고를 경합시킨 뒤 성공 주문과 차감 이력을 대조 | [마지막 재고 통합 테스트](validation/runtime/src/test/java/validation/LastUnitTest.java) |
-| **그 밖의 스택** | 예를 들어 Python이나 TypeScript에서는 주문 정책을 인수 기준으로 옮긴 뒤 기존 ORM·테스트 러너에서 검증 | [언어와 무관하게 쓸 수 있는 업무 규칙](skills/commerce-backend-expert/references/commerce/INDEX.md) |
+| **그 밖의 스택** | 예를 들어 Python이나 TypeScript에서는 주문 정책을 인수 기준으로 옮긴 뒤 기존 ORM·테스트 러너에서 검증 | [언어와 무관하게 쓸 수 있는 업무 규칙](plugins/commerce-backend-expert/skills/commerce-backend-expert/references/commerce/INDEX.md) |
 
 **요청은 팀에서 쓰는 언어로 적으세요.** 코드의 함수명과 상태값을 그대로 쓰고 원하는 결과를 구체적으로 주면 두 언어 모두 같은 업무를 지시할 수 있습니다.
 
@@ -194,7 +194,9 @@ flowchart TD
 
 [시작하기](#시작하기)의 명령에서 설치 도구가 적용할 AI 클라이언트를 묻습니다. 검증한 `skills@1.7.4` 설치 도구에는 Node.js 22.20 이상이 필요하며, 이 방식에는 세션 훅과 `commerce on/off/status` 제어가 포함되지 않습니다.
 
-수동으로 옮길 때는 선택한 `skills/<스킬명>/` 폴더 전체를 라이선스·참고 문서와 함께 복사합니다. Markdown을 직접 읽는 데 Java·Node.js·별도 API 키는 필요하지 않습니다.
+수동으로 옮길 때는 선택한 `plugins/commerce-backend-expert/skills/<스킬명>/` 폴더 전체를 라이선스·참고 문서와 함께 복사합니다. Markdown을 직접 읽는 데 Java·Node.js·별도 API 키는 필요하지 않습니다.
+
+**0.5.0 이하에서 옮길 때:** 스킬은 `skills/`에서 `plugins/commerce-backend-expert/skills/`로 옮겨졌습니다. 마켓플레이스와 `npx skills add` 사용자는 평소처럼 업데이트하면 됩니다. 저장소의 `skills/` 경로를 직접 복사·참조했거나 OpenClaw `skills.load.extraDirs`에 `…/commerce-backend-expert/skills`를 적었다면 `…/commerce-backend-expert/plugins/commerce-backend-expert/skills`로 바꾸세요. [OpenClaw 설정 예시](.openclaw/skills.example.json)
 
 ### 플러그인으로 설치
 
@@ -221,13 +223,13 @@ claude plugin install commerce-backend-expert@commerce-context-mcp
 <details>
 <summary><b>클라이언트별 구성</b></summary>
 
-공통 [plugin.json](plugin.json)과 아래 진입 설정은 모두 같은 `skills/`를 사용하며 지식을 복제하지 않습니다. **형식·경로 검증과 실제 클라이언트 설치·활성화는 별도입니다.**
+공통 [plugin.json](plugins/commerce-backend-expert/plugin.json)과 아래 진입 설정은 모두 같은 `skills/`를 사용하며 지식을 복제하지 않습니다. 마켓플레이스는 저장소 전체가 아니라 [배포 폴더](plugins/commerce-backend-expert/README.md)만 설치하므로 테스트·평가 자료와 개발 의존성은 설치되지 않습니다. **형식·경로 검증과 실제 클라이언트 설치·활성화는 별도입니다.**
 
 | 클라이언트 | 구성 |
 |---|---|
-| Codex | 공통 manifest의 OpenAI 설정과 [.codex-plugin/plugin.json](.codex-plugin/plugin.json)의 호환 설정: 스킬·세션 훅 등록 |
-| Claude Code | [.claude-plugin/plugin.json](.claude-plugin/plugin.json)의 스킬·세션 훅 등록 |
-| Cursor | [.cursor-plugin/plugin.json](.cursor-plugin/plugin.json)과 [선택 적용 규칙](.cursor/rules/commerce-backend.mdc) |
+| Codex | 공통 manifest의 OpenAI 설정과 [.codex-plugin/plugin.json](plugins/commerce-backend-expert/.codex-plugin/plugin.json)의 호환 설정: 스킬·세션 훅 등록 |
+| Claude Code | [.claude-plugin/plugin.json](plugins/commerce-backend-expert/.claude-plugin/plugin.json)의 스킬·세션 훅 등록 |
+| Cursor | [.cursor-plugin/plugin.json](plugins/commerce-backend-expert/.cursor-plugin/plugin.json)과 [선택 적용 규칙](plugins/commerce-backend-expert/.cursor/rules/commerce-backend.mdc) |
 | OpenClaw | 공통 번들 또는 [외부 스킬 경로 설정 예시](.openclaw/skills.example.json). 예시의 절대경로를 바꿔 기존 설정에 병합하며, 이 파일 자체가 자동 적용되지는 않습니다. |
 
 </details>
@@ -235,7 +237,7 @@ claude plugin install commerce-backend-expert@commerce-context-mcp
 <details>
 <summary><b>세션 훅 켜기·끄기</b></summary>
 
-[세션 훅](hooks/session.json)은 시작·재개·대화 압축 후 짧은 작업 범위와 스킬 경로를 제공합니다. 76개 규칙을 한꺼번에 주입하지 않습니다. 훅이 실행되는 클라이언트에서는 다음을 일반 메시지로 입력합니다.
+[세션 훅](plugins/commerce-backend-expert/hooks/session.json)은 시작·재개·대화 압축 후 짧은 작업 범위와 스킬 경로를 제공합니다. 76개 규칙을 한꺼번에 주입하지 않습니다. 훅이 실행되는 클라이언트에서는 다음을 일반 메시지로 입력합니다.
 
 | 메시지 | 동작 |
 |---|---|

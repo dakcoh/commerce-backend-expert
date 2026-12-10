@@ -3,7 +3,8 @@ const path = require("node:path");
 const assert = require("node:assert/strict");
 const {parseDocument} = require("yaml");
 
-const skillRoot = path.resolve(__dirname, "../skills/commerce-backend-expert");
+const pluginDirectory = "plugins/commerce-backend-expert";
+const skillRoot = path.resolve(__dirname, "..", pluginDirectory, "skills/commerce-backend-expert");
 const repositoryRoot = path.resolve(__dirname, "..");
 const domains = ["commerce", "coupon", "inventory", "payment", "settlement", "spring-commerce"];
 const reviewLevels = ["unreviewed", "ai-reviewed", "human-reviewed"];
@@ -271,7 +272,8 @@ function validateSkill(root = skillRoot) {
   return {rules, files: files.length, indexes, links};
 }
 
-const removedRuntimePaths = ["src", "npm", "gradle", "gradlew", "gradlew.bat", "build.gradle.kts", "settings.gradle.kts", "scripts/release-checks.js", "scripts/VerifyArtifact.java", ".github/workflows/release.yml", ".github/workflows/validate.yml", ".mcp.json", "mcp.json"];
+// Runtime files moved into the plugin folder must not reappear at the repository root.
+const removedRuntimePaths = ["skills", "plugin.json", ".codex-plugin", ".cursor-plugin", ".claude-plugin/plugin.json", ".cursor/rules", "hooks/session.js", "hooks/session.json", "hooks/session-claude.json", "src", "npm", "gradle", "gradlew", "gradlew.bat", "build.gradle.kts", "settings.gradle.kts", "scripts/release-checks.js", "scripts/VerifyArtifact.java", ".github/workflows/release.yml", ".github/workflows/validate.yml", ".mcp.json", "mcp.json"];
 const workflowSkills = ["commerce-review", "commerce-validation"];
 // Anthropic's plugin directory blocks inline programs in hook commands, so Claude Code runs the entry file from ${CLAUDE_PLUGIN_ROOT}.
 const claudeSessionCommand = 'node "${CLAUDE_PLUGIN_ROOT}/hooks/session.js"';
@@ -285,21 +287,46 @@ function validateRemovedRuntime(root) {
 }
 
 // Standalone skills: frontmatter, links that stay inside the skill, and the bundled license.
-function validateWorkflowSkills(root) {
+function validateWorkflowSkills(root, plugin) {
   const links = workflowSkills.map(name => {
-    const directory = path.join(root, "skills", name), entry = path.join(directory, "SKILL.md");
+    const directory = path.join(plugin, "skills", name), entry = path.join(directory, "SKILL.md");
     validateFrontmatter(fs.readFileSync(entry, "utf8"), name);
     return validateLinks(entry, directory);
   });
   const license = readText(root, "LICENSE");
   for (const name of ["commerce-backend-expert", ...workflowSkills]) {
-    assert.equal(readText(root, `skills/${name}/LICENSE`), license, `${name}: bundle the repository license`);
+    assert.equal(readText(plugin, `skills/${name}/LICENSE`), license, `${name}: bundle the repository license`);
   }
   return links;
 }
 
+// commerce-review installs alone, so it restates a few legal and PG figures from the detailed rules.
+// Each figure in these bullets must still appear in the rule it summarizes; "N%" also matches the statute's "100분의 N".
+const reviewSummaries = [
+  ["  - 청약철회", "commerce/commerce-withdrawal-refund.md"],
+  ["  - 현금영수증", "payment/payment-cash-receipt.md"],
+  ["  - 에스크로", "payment/payment-escrow.md"],
+  ["- **카카오페이 온라인 결제:**", "payment/payment-kakaopay-online.md"],
+];
+const summaryFigure = /-\d{3,}|\d[\d,]*(?:\.\d+)?(?:초|분|만원|원|영업일|일|%)/g;
+function validateReviewSummaries(plugin) {
+  const review = readText(plugin, "skills/commerce-review/SKILL.md").split("\n");
+  let figures = 0;
+  for (const [prefix, rule] of reviewSummaries) {
+    const lines = review.filter(line => line.startsWith(prefix));
+    assert.equal(lines.length, 1, `commerce-review: expected one summary starting with "${prefix.trim()}"`);
+    const source = readText(plugin, `skills/commerce-backend-expert/references/${rule}`);
+    for (const figure of lines[0].match(summaryFigure) || []) {
+      const statute = figure.endsWith("%") ? `100분의 ${figure.slice(0, -1)}` : null;
+      assert.ok(source.includes(figure) || (statute && source.includes(statute)), `commerce-review: "${figure}" is not in ${rule}; update the summary with the rule`);
+      figures++;
+    }
+  }
+  return figures;
+}
+
 function validateDocumentLinks(root) {
-  const documents = ["README.md", "README.en.md", "CONTRIBUTING.md", "CONTRIBUTING.ko.md", ".cursor/rules/commerce-backend.mdc"];
+  const documents = ["README.md", "README.en.md", "CONTRIBUTING.md", "CONTRIBUTING.ko.md", `${pluginDirectory}/README.md`, `${pluginDirectory}/.cursor/rules/commerce-backend.mdc`];
   return documents.reduce((sum, relative) => sum + validateLinks(path.join(root, relative), root), 0) +
     ["tests", "benchmarks", "validation"].reduce((sum, directory) => sum + validateDocumentation(path.join(root, directory), root), 0);
 }
@@ -337,12 +364,13 @@ function validateReadmeVersions(root, manifest) {
 }
 
 function validateMarketplaces(root, manifest) {
-  for (const [relative, source] of [[".agents/plugins/marketplace.json", {source: "local", path: "./"}], [".claude-plugin/marketplace.json", "./"]]) {
+  const pluginSource = `./${pluginDirectory}`;
+  for (const [relative, source] of [[".agents/plugins/marketplace.json", {source: "local", path: pluginSource}], [".claude-plugin/marketplace.json", pluginSource]]) {
     const catalog = readJson(root, relative);
     assert.equal(catalog.name, "commerce-context-mcp", "Keep the marketplace ID stable for existing v0.3.0 installations");
     assert.equal(catalog.plugins.length, 1);
     assert.equal(catalog.plugins[0].name, manifest.name, "Marketplace must reference the canonical plugin");
-    assert.deepEqual(catalog.plugins[0].source, source, "Marketplace must install the repository root");
+    assert.deepEqual(catalog.plugins[0].source, source, "Marketplace must install the plugin folder");
   }
 }
 
@@ -364,7 +392,7 @@ function validateSessionHooks(root) {
 function validateOpenclawExample(root) {
   const openclaw = readJson(root, ".openclaw/skills.example.json");
   assert.equal(openclaw.skills.load.extraDirs.length, 1);
-  assert.ok(openclaw.skills.load.extraDirs[0].endsWith("/commerce-backend-expert/skills"));
+  assert.ok(openclaw.skills.load.extraDirs[0].endsWith(`/${pluginDirectory}/skills`));
 }
 
 // Optional contributor hooks: they only register the knowledge validator and are never enabled by default.
@@ -379,29 +407,51 @@ function validateDevelopmentHooks(root) {
   }
 }
 
+// The marketplaces install only this folder, so it holds runtime files and nothing a reviewer would hold back:
+// no lockfile or dependencies, no file over 256 KiB, and no development files.
+const pluginEntries = [".claude-plugin", ".codex-plugin", ".cursor", ".cursor-plugin", "LICENSE", "README.md", "hooks", "package.json", "plugin.json", "skills"];
+function validatePluginFolder(root, plugin) {
+  assert.deepEqual(fs.readdirSync(plugin).sort(), [...pluginEntries].sort(), "Plugin folder must hold runtime files only");
+  assert.deepEqual(fs.readdirSync(path.join(plugin, "hooks")).sort(), ["session-claude.json", "session.js", "session.json"], "Plugin hooks must be session hooks only");
+  assert.deepEqual(readJson(plugin, "package.json"), {private: true, type: "commonjs"}, "Plugin package.json only pins CommonJS for the hook entry");
+  assert.equal(readText(plugin, "LICENSE"), readText(root, "LICENSE"), "Plugin folder must bundle the repository license");
+  const visit = directory => {
+    for (const entry of fs.readdirSync(directory, {withFileTypes: true})) {
+      const file = path.join(directory, entry.name);
+      assert.ok(!entry.isSymbolicLink(), `Plugin folder must not contain links: ${path.relative(root, file)}`);
+      if (entry.isDirectory()) visit(file);
+      else if (!file.endsWith(".png")) assert.ok(fs.statSync(file).size <= 256 * 1024, `Plugin file exceeds 256 KiB: ${path.relative(root, file)}`);
+    }
+  };
+  visit(plugin);
+}
+
 function validateRepository(root = repositoryRoot) {
   root = path.resolve(root);
+  const plugin = path.join(root, pluginDirectory);
   validateRemovedRuntime(root);
-  const result = validateSkill(path.join(root, "skills/commerce-backend-expert"));
+  validatePluginFolder(root, plugin);
+  const result = validateSkill(path.join(plugin, "skills/commerce-backend-expert"));
   const quality = assessQuality(result.rules, readJson(root, "scripts/quality-baseline.json"));
   assert.equal(quality.errors.length, 0, "Knowledge quality: " + quality.errors.join("; "));
-  const [reviewLinks, validationLinks] = validateWorkflowSkills(root);
+  const [reviewLinks, validationLinks] = validateWorkflowSkills(root, plugin);
+  const reviewFigures = validateReviewSummaries(plugin);
   const documentationLinks = validateDocumentLinks(root);
-  const manifest = validateCanonicalManifest(root);
-  validateClientAdapters(root, manifest);
+  const manifest = validateCanonicalManifest(plugin);
+  validateClientAdapters(plugin, manifest);
   validateReadmeVersions(root, manifest);
   validateMarketplaces(root, manifest);
-  validateSessionHooks(root);
+  validateSessionHooks(plugin);
   validateOpenclawExample(root);
   validateDevelopmentHooks(root);
-  return {...result, quality, documentationLinks, reviewLinks, validationLinks, skills: 1 + workflowSkills.length, clientManifests: 3};
+  return {...result, quality, documentationLinks, reviewLinks, validationLinks, reviewFigures, skills: 1 + workflowSkills.length, clientManifests: 3};
 }
 
 if (require.main === module) {
   try {
     const result = validateRepository();
-    console.log(JSON.stringify({rules: result.rules.length, indexes: result.indexes, files: result.files, localLinks: result.links, reviewLinks: result.reviewLinks, validationLinks: result.validationLinks, skills: result.skills, documentationLinks: result.documentationLinks, clientManifests: result.clientManifests, reviewLevels: result.quality.reviewLevels, qualityWarnings: result.quality.warnings.length}));
+    console.log(JSON.stringify({rules: result.rules.length, indexes: result.indexes, files: result.files, localLinks: result.links, reviewLinks: result.reviewLinks, validationLinks: result.validationLinks, reviewFigures: result.reviewFigures, skills: result.skills, documentationLinks: result.documentationLinks, clientManifests: result.clientManifests, reviewLevels: result.quality.reviewLevels, qualityWarnings: result.quality.warnings.length}));
     if (process.argv.includes("--verbose")) for (const warning of result.quality.warnings) console.error("warning: " + warning);
   } catch (error) { console.error(error.message); process.exitCode = 1; }
 }
-module.exports = {parseRule, validateRules, assessQuality, namesAiReviewer, validateLinks, validateFrontmatter, validateSkill, validateRepository};
+module.exports = {pluginDirectory, parseRule, validateRules, assessQuality, namesAiReviewer, validateLinks, validateFrontmatter, validateSkill, validateRepository};

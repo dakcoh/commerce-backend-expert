@@ -61,9 +61,9 @@ Each skill installs on its own. For review or validation only, swap the `--skill
 
 | What you want to do | Skill | What to give the agent |
 |---|---|---|
-| **Implement a change** — raise the free-shipping threshold and preserve old receipts | [commerce-backend-expert](skills/commerce-backend-expert/SKILL.md) | The effective date, checkout and receipt code, and an example of an older order |
-| **Review payments or refunds** — assess a partial refund retry after a lost response | [commerce-review](skills/commerce-review/SKILL.md) | The diff, the provider’s response contract, the original payment, and refund attempts |
-| **Verify a release** — decide whether two orders competing for the last unit behaved correctly | [commerce-validation](skills/commerce-validation/SKILL.md) | Acceptance criteria, both responses, final stock, and committed deduction entries |
+| **Implement a change** — raise the free-shipping threshold and preserve old receipts | [commerce-backend-expert](plugins/commerce-backend-expert/skills/commerce-backend-expert/SKILL.md) | The effective date, checkout and receipt code, and an example of an older order |
+| **Review payments or refunds** — assess a partial refund retry after a lost response | [commerce-review](plugins/commerce-backend-expert/skills/commerce-review/SKILL.md) | The diff, the provider’s response contract, the original payment, and refund attempts |
+| **Verify a release** — decide whether two orders competing for the last unit behaved correctly | [commerce-validation](plugins/commerce-backend-expert/skills/commerce-validation/SKILL.md) | Acceptance criteria, both responses, final stock, and committed deduction entries |
 
 ## What does it catch?
 
@@ -71,9 +71,9 @@ It covers money and stock consistency, and Korean requirements that general know
 
 | Area | What it checks | Rules |
 |---|---|---|
-| Korean legal requirements | Withdrawal period start and 3-business-day refunds, mandatory cash receipts and penalties, escrow purchase confirmation, 30-day consent before subscription price increases | [Withdrawal](skills/commerce-backend-expert/references/commerce/commerce-withdrawal-refund.md) · [Cash receipts](skills/commerce-backend-expert/references/payment/payment-cash-receipt.md) · [Escrow](skills/commerce-backend-expert/references/payment/payment-escrow.md) · [Subscriptions](skills/commerce-backend-expert/references/commerce/commerce-subscription-recurring-order.md) |
-| PG integration | Kakao Pay TID storage and order-lookup reconciliation, no re-charge after a subscription timeout, error-code classification, billing key and SID removal | [Kakao Pay](skills/commerce-backend-expert/references/payment/payment-kakaopay-online.md) · [Billing keys](skills/commerce-backend-expert/references/payment/payment-billing-key.md) |
-| Incident operations | SQL to find stuck uncertain payments, over-refunds, settlement differences and leaked stock reservations, with a correction order | [Operations runbook](skills/commerce-backend-expert/references/commerce/commerce-ops-runbook.md) |
+| Korean legal requirements | Withdrawal period start and 3-business-day refunds, mandatory cash receipts and penalties, escrow purchase confirmation, 30-day consent before subscription price increases | [Withdrawal](plugins/commerce-backend-expert/skills/commerce-backend-expert/references/commerce/commerce-withdrawal-refund.md) · [Cash receipts](plugins/commerce-backend-expert/skills/commerce-backend-expert/references/payment/payment-cash-receipt.md) · [Escrow](plugins/commerce-backend-expert/skills/commerce-backend-expert/references/payment/payment-escrow.md) · [Subscriptions](plugins/commerce-backend-expert/skills/commerce-backend-expert/references/commerce/commerce-subscription-recurring-order.md) |
+| PG integration | Kakao Pay TID storage and order-lookup reconciliation, no re-charge after a subscription timeout, error-code classification, billing key and SID removal | [Kakao Pay](plugins/commerce-backend-expert/skills/commerce-backend-expert/references/payment/payment-kakaopay-online.md) · [Billing keys](plugins/commerce-backend-expert/skills/commerce-backend-expert/references/payment/payment-billing-key.md) |
+| Incident operations | SQL to find stuck uncertain payments, over-refunds, settlement differences and leaked stock reservations, with a correction order | [Operations runbook](plugins/commerce-backend-expert/skills/commerce-backend-expert/references/commerce/commerce-ops-runbook.md) |
 
 Statutes cite articles and effective dates, and PG guidance cites official documentation. All of these rules are `needs-review` without human review and are not legal advice.
 
@@ -128,12 +128,12 @@ The entry skill selects a domain index, then reads the required rules. It skips 
 
 | Domain | Coverage | Rules |
 |---|---|---:|
-| [Products, orders, customers, shipping](skills/commerce-backend-expert/references/commerce/INDEX.md) | Prices, states, benefits, authorization, withdrawal, operational integrity | 22 |
-| [Java/Spring implementation](skills/commerce-backend-expert/references/spring-commerce/INDEX.md) | Transactions, JPA, events, batches, retries | 20 |
-| [Payments and refunds](skills/commerce-backend-expert/references/payment/INDEX.md) | Approvals, webhooks, unknown outcomes, partial refunds, cash receipts, PG integration | 11 |
-| [Settlement and payouts](skills/commerce-backend-expert/references/settlement/INDEX.md) | Dates, statements, deductions, holds, reconciliation | 9 |
-| [Inventory and concurrency](skills/commerce-backend-expert/references/inventory/INDEX.md) | Direct deduction, reservations, idempotency, compensation | 8 |
-| [Coupons and promotions](skills/commerce-backend-expert/references/coupon/INDEX.md) | Eligibility, issuance limits, discount allocation, restoration | 6 |
+| [Products, orders, customers, shipping](plugins/commerce-backend-expert/skills/commerce-backend-expert/references/commerce/INDEX.md) | Prices, states, benefits, authorization, withdrawal, operational integrity | 22 |
+| [Java/Spring implementation](plugins/commerce-backend-expert/skills/commerce-backend-expert/references/spring-commerce/INDEX.md) | Transactions, JPA, events, batches, retries | 20 |
+| [Payments and refunds](plugins/commerce-backend-expert/skills/commerce-backend-expert/references/payment/INDEX.md) | Approvals, webhooks, unknown outcomes, partial refunds, cash receipts, PG integration | 11 |
+| [Settlement and payouts](plugins/commerce-backend-expert/skills/commerce-backend-expert/references/settlement/INDEX.md) | Dates, statements, deductions, holds, reconciliation | 9 |
+| [Inventory and concurrency](plugins/commerce-backend-expert/skills/commerce-backend-expert/references/inventory/INDEX.md) | Direct deduction, reservations, idempotency, compensation | 8 |
+| [Coupons and promotions](plugins/commerce-backend-expert/skills/commerce-backend-expert/references/coupon/INDEX.md) | Eligibility, issuance limits, discount allocation, restoration | 6 |
 
 <details>
 <summary>View the distribution of all 76 rules</summary>
@@ -151,10 +151,10 @@ Guides are bilingual; the knowledge documents are in Korean. This skill does not
 
 | Language or stack | Example task | Evidence in this repository |
 |---|---|---|
-| **Java · Spring/JPA** | Trace which transaction can retry after a failed refund flush | [20 Spring rules](skills/commerce-backend-expert/references/spring-commerce/INDEX.md) · [Integration test](validation/runtime/src/test/java/validation/SpringBoundaryTest.java) |
+| **Java · Spring/JPA** | Trace which transaction can retry after a failed refund flush | [20 Spring rules](plugins/commerce-backend-expert/skills/commerce-backend-expert/references/spring-commerce/INDEX.md) · [Integration test](validation/runtime/src/test/java/validation/SpringBoundaryTest.java) |
 | **JavaScript · Node.js** | Check a shipping-fee function at zero and at the threshold, or trace a refund replay | [Shipping and refund execution results](benchmarks/operations-2026-11-19.md) |
 | **SQL · PostgreSQL** | Race two connections and match the stock deduction to the winning order | [Last-unit integration test](validation/runtime/src/test/java/validation/LastUnitTest.java) |
-| **Other stacks** | In Python or TypeScript, for example, turn the order policy into acceptance criteria and exercise them with your own ORM and test runner | [Domain rules to start from](skills/commerce-backend-expert/references/commerce/INDEX.md) |
+| **Other stacks** | In Python or TypeScript, for example, turn the order policy into acceptance criteria and exercise them with your own ORM and test runner | [Domain rules to start from](plugins/commerce-backend-expert/skills/commerce-backend-expert/references/commerce/INDEX.md) |
 
 **Write prompts in your team’s language.** Keep function names and status values as they appear in the code and describe the result you want checked.
 
@@ -194,7 +194,9 @@ The [plugin suitability review](validation/plugin-fit-review-2026-10-26.md) sepa
 
 The installer in [Quick start](#quick-start) asks which AI client to target. The tested `skills@1.7.4` installer requires Node.js 22.20 or later. This method does not install session hooks or the `commerce on/off/status` controls.
 
-For manual use, copy the entire selected `skills/<skill-name>/` folder, including its license and references. Reading the Markdown directly requires no Java, Node.js, or separate API key.
+For manual use, copy the entire selected `plugins/commerce-backend-expert/skills/<skill-name>/` folder, including its license and references. Reading the Markdown directly requires no Java, Node.js, or separate API key.
+
+**Moving from 0.5.0 or earlier:** skills moved from `skills/` to `plugins/commerce-backend-expert/skills/`. Marketplace and `npx skills add` users update as usual. If you copied or referenced the repository's `skills/` path, or set OpenClaw `skills.load.extraDirs` to `…/commerce-backend-expert/skills`, change it to `…/commerce-backend-expert/plugins/commerce-backend-expert/skills`. [OpenClaw example](.openclaw/skills.example.json)
 
 ### Install the plugin
 
@@ -221,13 +223,13 @@ Use Node.js 24.22.1 LTS for hooks. Start a new conversation; Codex also requires
 <details>
 <summary><b>Client layouts</b></summary>
 
-The shared [plugin.json](plugin.json) and client entrypoints below use the same `skills/` source without copying knowledge. **Format/path checks and actual client installation/activation are separate.**
+The shared [plugin.json](plugins/commerce-backend-expert/plugin.json) and client entrypoints below use the same `skills/` source without copying knowledge. The marketplaces install only the [plugin folder](plugins/commerce-backend-expert/README.md), not the whole repository, so tests, evaluation data, and development dependencies are not installed. **Format/path checks and actual client installation/activation are separate.**
 
 | Client | Configuration |
 |---|---|
-| Codex | OpenAI settings in the shared manifest and compatibility settings in [.codex-plugin/plugin.json](.codex-plugin/plugin.json): skills and session hooks |
-| Claude Code | Skills and session hooks in [.claude-plugin/plugin.json](.claude-plugin/plugin.json) |
-| Cursor | [.cursor-plugin/plugin.json](.cursor-plugin/plugin.json) and an [optional routing rule](.cursor/rules/commerce-backend.mdc) |
+| Codex | OpenAI settings in the shared manifest and compatibility settings in [.codex-plugin/plugin.json](plugins/commerce-backend-expert/.codex-plugin/plugin.json): skills and session hooks |
+| Claude Code | Skills and session hooks in [.claude-plugin/plugin.json](plugins/commerce-backend-expert/.claude-plugin/plugin.json) |
+| Cursor | [.cursor-plugin/plugin.json](plugins/commerce-backend-expert/.cursor-plugin/plugin.json) and an [optional routing rule](plugins/commerce-backend-expert/.cursor/rules/commerce-backend.mdc) |
 | OpenClaw | Shared bundle, or the [extra skill directory example](.openclaw/skills.example.json). Replace the absolute path and merge into existing configuration; this example is not applied automatically. |
 
 </details>
@@ -235,7 +237,7 @@ The shared [plugin.json](plugin.json) and client entrypoints below use the same 
 <details>
 <summary><b>Turn session hooks on and off</b></summary>
 
-[Session hooks](hooks/session.json) provide concise scope and skill paths at startup, resume, and after conversation compaction. They do not inject all 76 rules. On clients running these hooks, send the following as ordinary messages:
+[Session hooks](plugins/commerce-backend-expert/hooks/session.json) provide concise scope and skill paths at startup, resume, and after conversation compaction. They do not inject all 76 rules. On clients running these hooks, send the following as ordinary messages:
 
 | Message | Behavior |
 |---|---|

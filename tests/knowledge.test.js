@@ -197,7 +197,7 @@ test("a rule backed only by project guidance is a tracked gap until an outside s
 });
 
 test("repository validation fails when a rule outside the baseline loses its non-applicability conditions", t => {
-  const isolated = repositoryFixture(t), file = path.join(isolated, "skills/commerce-backend-expert/references/payment/payment-idempotency.md");
+  const isolated = repositoryFixture(t), file = path.join(isolated, "plugins/commerce-backend-expert/skills/commerce-backend-expert/references/payment/payment-idempotency.md");
   const source = fs.readFileSync(file, "utf8");
   assert.deepEqual(qualityBaseline().emptyNonApplicability.filter(id => id === "payment-idempotency"), [], "the fixture rule must be gap-free");
   assert.deepEqual(validateRepository(isolated).quality.errors, []);
