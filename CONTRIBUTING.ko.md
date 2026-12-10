@@ -49,7 +49,7 @@ npm test
 | 플러그인 메타데이터·클라이언트 진입 설정 | [plugin.json](plugin.json), `.<client>-plugin/plugin.json` |
 | 선택적 라우팅·외부 스킬 경로 | [.cursor/rules/](.cursor/rules/), [.openclaw/](.openclaw/) |
 | 지식 편집 후 자동 검사 | [hooks/](hooks/) — 아래의 [설정 절차](#선택적-개발-훅) 참고 |
-| 사용자 세션의 지침·켜기·끄기 | [hooks/session.js](hooks/session.js), [등록 설정](hooks/session.json) |
+| 사용자 세션의 지침·켜기·끄기 | [hooks/session.js](hooks/session.js), 등록 설정([Codex](hooks/session.json)·[Claude Code](hooks/session-claude.json)) |
 | 로컬 설치·갱신·제거 시험 | [scripts/smoke-plugin.js](scripts/smoke-plugin.js) |
 | 로컬 모델 응답으로 실제 Claude 훅 수명주기 확인 | [scripts/smoke-claude-hooks.js](scripts/smoke-claude-hooks.js) |
 | 선택적 DB·Redis·Spring 검증과 Cursor 인증 경계 | [격리 실행 기록](validation/runtime/README.md), [실행기](scripts/smoke-runtime.ps1), [Cursor probe](scripts/probe-cursor.js) |
@@ -99,7 +99,7 @@ SKILL.md frontmatter는 실제 YAML로 검사합니다. `name`·`description`은
 
 ## 세션 훅
 
-Codex·Claude manifest는 [session.json](hooks/session.json)의 `SessionStart`·`UserPromptSubmit`을 등록합니다. 훅에는 Node.js 24.22.1 LTS를 사용하며 문서 스킬만 사용하는 경로는 별도로 유지합니다. Codex는 훅 정의를 사용자가 검토·신뢰해야 실행합니다. 설치만으로 신뢰를 설정하지 않습니다.
+두 클라이언트 모두 `SessionStart`·`UserPromptSubmit`을 등록합니다. Codex manifest는 [session.json](hooks/session.json)을, Claude Code manifest는 [session-claude.json](hooks/session-claude.json)을 씁니다. Anthropic 플러그인 디렉터리는 훅 명령에 인라인 프로그램을 허용하지 않으므로, Claude Code 쪽은 `${CLAUDE_PLUGIN_ROOT}`의 진입 파일을 직접 실행합니다. 훅에는 Node.js 24.22.1 LTS를 사용하며 문서 스킬만 사용하는 경로는 별도로 유지합니다. Codex는 훅 정의를 사용자가 검토·신뢰해야 실행합니다. 설치만으로 신뢰를 설정하지 않습니다.
 
 Codex CLI 0.153.2에서는 루트 manifest에 Agent Plugins `$schema`가 있으면 번들 훅 목록이 비어 있는 현상을 재현했습니다. 같은 패키지에서 이 필드만 제외하면 두 세션 훅이 발견됩니다. 호환성을 위해 현재 루트 manifest에서 `$schema`를 생략하며, OpenAI 설정과 클라이언트별 진입 설정은 유지합니다. 버전별 실측 없이 이 필드를 다시 추가하지 않습니다.
 

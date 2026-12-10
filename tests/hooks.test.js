@@ -153,6 +153,22 @@ test("registered session command skips quietly when the client provides no plugi
   }
 });
 
+test("Claude Code session command runs the entry file from the substituted plugin root and skips bad input quietly", t => {
+  const registration = JSON.parse(fs.readFileSync(path.resolve(__dirname, "../hooks/session-claude.json"), "utf8"));
+  const f = fixture(t), env = {...process.env, PLUGIN_DATA: f.dataRoot};
+  for (const [event, groups] of Object.entries(registration.hooks)) {
+    const {command} = groups[0].hooks[0];
+    assert.doesNotMatch(command, /\s-e\s|\$\{(?!CLAUDE_PLUGIN_ROOT\})|\$\(/, `${event}: no inline program or other variables`);
+    // Claude Code substitutes ${CLAUDE_PLUGIN_ROOT} before running the command.
+    const resolved = command.replaceAll("${CLAUDE_PLUGIN_ROOT}", path.resolve(__dirname, ".."));
+    const input = JSON.stringify({hook_event_name: event, session_id: "claude", cwd: f.cwd, source: "startup", prompt: "commerce status"});
+    const started = spawnSync(resolved, {shell: true, input, encoding: "utf8", windowsHide: true, timeout: 5000, env});
+    assert.equal(started.status, 0, started.stderr); assert.match(context(JSON.parse(started.stdout)), /COMMERCE MODE ON/);
+    const broken = spawnSync(resolved, {shell: true, input: "{not json", encoding: "utf8", windowsHide: true, timeout: 5000, env});
+    assert.equal(broken.status, 0); assert.equal(broken.stdout, ""); assert.match(broken.stderr, /hook skipped/);
+  }
+});
+
 test("default state directory is private to the current user and foreign owners are rejected", t => {
   assert.match(path.basename(defaultDataRoot()), /^commerce-backend-expert-[A-Za-z0-9._-]+$/);
   assert.ok(defaultDataRoot().startsWith(fs.realpathSync(require("node:os").tmpdir())) || defaultDataRoot().startsWith(require("node:os").tmpdir()));

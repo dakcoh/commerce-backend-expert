@@ -6,5 +6,5 @@
   "repository": "https://github.com/dakcoh/commerce-backend-expert",
   "license": "MIT",
   "skills": "./skills/",
-  "hooks": "./hooks/session.json"
+  "hooks": "./hooks/session-claude.json"
 }

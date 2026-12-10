@@ -273,6 +273,8 @@ function validateSkill(root = skillRoot) {
 
 const removedRuntimePaths = ["src", "npm", "gradle", "gradlew", "gradlew.bat", "build.gradle.kts", "settings.gradle.kts", "scripts/release-checks.js", "scripts/VerifyArtifact.java", ".github/workflows/release.yml", ".github/workflows/validate.yml", ".mcp.json", "mcp.json"];
 const workflowSkills = ["commerce-review", "commerce-validation"];
+// Anthropic's plugin directory blocks inline programs in hook commands, so Claude Code runs the entry file from ${CLAUDE_PLUGIN_ROOT}.
+const claudeSessionCommand = 'node "${CLAUDE_PLUGIN_ROOT}/hooks/session.js"';
 const sessionCommand = 'node -e "try{var r=process.env.PLUGIN_ROOT||process.env.CLAUDE_PLUGIN_ROOT,p=require(\'path\');if(!p.isAbsolute(r||\'\'))throw 0;require(p.join(r,\'hooks/session.js\')).main()}catch{process.stderr.write(\'Commerce session hook skipped: plugin root unavailable or hook failed to load.\\n\')}"';
 
 const readJson = (root, relative) => JSON.parse(fs.readFileSync(path.join(root, relative), "utf8"));
@@ -321,7 +323,7 @@ function validateClientAdapters(root, manifest) {
     assert.equal(adapter.skills, "./skills/", `${client}: must use canonical skills`);
     assert.ok(!adapter.mcpServers, `${client}: MCP must not run by default`);
     if (client === "cursor") assert.ok(!adapter.hooks, "cursor: hooks must not run by default");
-    else assert.equal(adapter.hooks, "./hooks/session.json", `${client}: must use session hooks only`);
+    else assert.equal(adapter.hooks, client === "claude" ? "./hooks/session-claude.json" : "./hooks/session.json", `${client}: must use session hooks only`);
     if (client === "codex") assert.deepEqual(adapter.interface, manifest.extensions["com.openai"].interface);
   }
 }
@@ -338,13 +340,15 @@ function validateMarketplaces(root, manifest) {
 
 function validateSessionHooks(root) {
   assert.ok(!fs.existsSync(path.join(root, "hooks/hooks.json")), "Optional hooks must not be auto-discovered");
-  const session = readJson(root, "hooks/session.json");
-  assert.deepEqual(Object.keys(session.hooks), ["SessionStart", "UserPromptSubmit"]);
-  for (const [event, groups] of Object.entries(session.hooks)) {
-    assert.equal(groups.length, 1); assert.equal(groups[0].hooks.length, 1);
-    assert.deepEqual(groups[0].hooks[0], {type: "command", command: sessionCommand, timeout: 5});
-    if (event === "SessionStart") assert.equal(groups[0].matcher, "startup|resume|clear|compact|fork");
-    else assert.ok(!groups[0].matcher);
+  for (const [relative, command] of [["hooks/session.json", sessionCommand], ["hooks/session-claude.json", claudeSessionCommand]]) {
+    const session = readJson(root, relative);
+    assert.deepEqual(Object.keys(session.hooks), ["SessionStart", "UserPromptSubmit"], `${relative}: hook events`);
+    for (const [event, groups] of Object.entries(session.hooks)) {
+      assert.equal(groups.length, 1); assert.equal(groups[0].hooks.length, 1);
+      assert.deepEqual(groups[0].hooks[0], {type: "command", command, timeout: 5}, `${relative}: ${event} command`);
+      if (event === "SessionStart") assert.equal(groups[0].matcher, "startup|resume|clear|compact|fork");
+      else assert.ok(!groups[0].matcher);
+    }
   }
   assert.ok(fs.statSync(path.join(root, "hooks/session.js")).isFile());
 }
