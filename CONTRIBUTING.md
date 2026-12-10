@@ -49,7 +49,7 @@ The Markdown in `skills/commerce-backend-expert/` is the knowledge source. Maint
 | Plugin metadata and client entrypoints | [plugin.json](plugin.json), `.<client>-plugin/plugin.json` |
 | Optional routing and external skill paths | [.cursor/rules/](.cursor/rules/), [.openclaw/](.openclaw/) |
 | Automatic checks after knowledge edits | [hooks/](hooks/) — see [setup](#optional-development-hooks) below |
-| Session guidance and on/off state | [hooks/session.js](hooks/session.js), [registration](hooks/session.json) |
+| Session guidance and on/off state | [hooks/session.js](hooks/session.js), registration ([Codex](hooks/session.json) · [Claude Code](hooks/session-claude.json)) |
 | Local installation, refresh, and removal checks | [scripts/smoke-plugin.js](scripts/smoke-plugin.js) |
 | Actual Claude hook lifecycle checks with local model responses | [scripts/smoke-claude-hooks.js](scripts/smoke-claude-hooks.js) |
 | Optional DB/Redis/Spring checks and Cursor authentication boundary | [Isolated runtime record](validation/runtime/README.md), [runner](scripts/smoke-runtime.ps1), [Cursor probe](scripts/probe-cursor.js) |
@@ -99,7 +99,7 @@ SKILL.md frontmatter is parsed as YAML. `name` and `description` must be strings
 
 ## Session hooks
 
-Codex and Claude manifests register `SessionStart` and `UserPromptSubmit` through [session.json](hooks/session.json). Use Node.js 24.22.1 LTS for hooks; document-only skill usage remains available separately. Codex requires user review/trust of hook definitions. Installation does not grant trust.
+Both clients register `SessionStart` and `UserPromptSubmit`. The Codex manifest uses [session.json](hooks/session.json) and the Claude Code manifest uses [session-claude.json](hooks/session-claude.json). Anthropic's plugin directory does not allow inline programs in hook commands, so the Claude Code registration runs the entry file from `${CLAUDE_PLUGIN_ROOT}` directly. Use Node.js 24.22.1 LTS for hooks; document-only skill usage remains available separately. Codex requires user review/trust of hook definitions. Installation does not grant trust.
 
 Codex CLI 0.153.2 reports no bundled hooks when the root manifest declares the Agent Plugins `$schema`. Removing only that field from the same package makes both session hooks discoverable. The root manifest currently omits `$schema` for compatibility while retaining OpenAI settings and client entrypoints. Retest the affected client versions before restoring it.
 
