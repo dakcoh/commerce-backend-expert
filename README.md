@@ -268,4 +268,4 @@ v0.3.0부터 **Markdown을 유일한 지식 원본으로 사용하는 구조**�
 
 ---
 
-현재 버전 **0.5.0** · [릴리스](https://github.com/dakcoh/commerce-backend-expert/releases) · [기여 안내](CONTRIBUTING.ko.md) · [MIT 라이선스](LICENSE)
+현재 버전 **0.6.0** · [릴리스](https://github.com/dakcoh/commerce-backend-expert/releases) · [기여 안내](CONTRIBUTING.ko.md) · [MIT 라이선스](LICENSE)
