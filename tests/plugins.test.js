@@ -81,6 +81,16 @@ test("client repository URLs follow the canonical renamed repository", t => {
   }
 });
 
+test("README footers show the plugin version", t => {
+  const isolated = repositoryFixture(t);
+  for (const relative of ["README.md", "README.en.md"]) {
+    const file = path.join(isolated, relative), original = fs.readFileSync(file, "utf8");
+    fs.writeFileSync(file, original.replace(/\*\*\d+\.\d+\.\d+\*\*/, "**0.0.1**"));
+    assert.throws(() => validateRepository(isolated), new RegExp(`${relative.replace(".", "\\.")}: footer version must match plugin.json`));
+    fs.writeFileSync(file, original);
+  }
+});
+
 test("developer scripts and hooks work inside an ES module host project", t => {
   const isolated = repositoryFixture(t);
   for (const relative of ["scripts/validate-skills.js", "hooks/validate-knowledge.js"]) {

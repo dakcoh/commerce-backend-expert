@@ -79,7 +79,8 @@ Statutes cite articles and effective dates, and PG guidance cites official docum
 
 ### Example: three settlement rows, but the total is 15,000 won too high
 
-![Settlement restart example. Three expected entries total 11,000 won. Duplicating a 12,000-won entry and dropping a negative 3,000-won entry raises the posted total to 26,000 won.](benchmarks/results/settlement-restart.svg)
+![Settlement restart example. Three expected entries total 11,000 won. Duplicating a 12,000-won entry and dropping a negative 3,000-won entry raises the posted total to 26,000 won.](docs/assets/settlement-restart-light.svg#gh-light-mode-only)
+![Settlement restart example. Three expected entries total 11,000 won. Duplicating a 12,000-won entry and dropping a negative 3,000-won entry raises the posted total to 26,000 won.](docs/assets/settlement-restart-dark.svg#gh-dark-mode-only)
 
 In this synthetic batch restart, the agent compared the event IDs, found **a duplicate e2 and a missing e3**, and recommended blocking release because 15,000 won too much was posted. [Input CSV](benchmarks/fixtures/settlement-window.csv) · [Evaluation and scope](benchmarks/operations-2026-11-19.md)
 
@@ -137,7 +138,8 @@ The entry skill selects a domain index, then reads the required rules. It skips 
 <details>
 <summary>View the distribution of all 76 rules</summary>
 
-![76 rules by domain. Catalog, orders, customers and shipping: 22. Java/Spring: 20. Payments: 11. Settlement: 9. Stock: 8. Coupons: 6.](benchmarks/results/rules-by-domain.svg)
+![76 rules by domain. Products, orders, customers and shipping: 22. Java/Spring: 20. Payments and refunds: 11. Settlement and payouts: 9. Inventory and concurrency: 8. Coupons and promotions: 6.](docs/assets/rules-by-domain-light.svg#gh-light-mode-only)
+![76 rules by domain. Products, orders, customers and shipping: 22. Java/Spring: 20. Payments and refunds: 11. Settlement and payouts: 9. Inventory and concurrency: 8. Coupons and promotions: 6.](docs/assets/rules-by-domain-dark.svg#gh-dark-mode-only)
 
 </details>
 
@@ -256,7 +258,7 @@ The skills are Markdown instructions; the only code the plugin runs is the sessi
 <details>
 <summary><b>Existing MCP users</b></summary>
 
-This branch now uses **Markdown as the sole knowledge source**. The old YAML, Java MCP, Gradle build, npm launcher, and JRE download path have been removed. Existing MCP settings cannot run this branch.
+Since v0.3.0, **Markdown is the sole knowledge source**. The old YAML, Java MCP, Gradle build, npm launcher, and JRE download path have been removed. Existing MCP settings cannot run v0.3.0 or later.
 
 The public v0.2.2 source and instructions remain in the [v0.2.2 tag](https://github.com/dakcoh/commerce-backend-expert/tree/v0.2.2). Published npm/JAR artifacts and tags remain unchanged. To migrate, remove the old MCP registration and install the plugin above. The [v0.3.0 release](https://github.com/dakcoh/commerce-backend-expert/releases/tag/v0.3.0) provides a source archive and describes the changes and validation scope.
 
@@ -264,4 +266,4 @@ The public v0.2.2 source and instructions remain in the [v0.2.2 tag](https://git
 
 ---
 
-Current version **0.4.0** · [Releases](https://github.com/dakcoh/commerce-backend-expert/releases) · [Contributing](CONTRIBUTING.md) · [MIT License](LICENSE)
+Current version **0.5.0** · [Releases](https://github.com/dakcoh/commerce-backend-expert/releases) · [Contributing](CONTRIBUTING.md) · [MIT License](LICENSE)
