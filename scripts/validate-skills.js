@@ -355,6 +355,23 @@ function validateClientAdapters(root, manifest) {
   }
 }
 
+function validateReviewCounts(root, rules) {
+  const pending = rules.filter(rule => rule.status === "needs-review");
+  const reviewed = pending.filter(rule => rule.reviewLevel === "ai-reviewed").length;
+  const expected = [pending.length, reviewed, pending.length - reviewed];
+  for (const [relative, pattern] of [
+    ["README.md", /`needs-review` (\d+)개 중 (\d+)개는[^]*?(\d+)개는 검토 기록이 없습니다/],
+    ["README.en.md", /Of the (\d+) `needs-review` rules, (\d+) have[^]*?and (\d+) have no review record/],
+    ["CONTRIBUTING.ko.md", /`needs-review` (\d+)개 가운데 (\d+)개는[^]*?(\d+)개는 검토 기록이 없습니다/],
+    ["CONTRIBUTING.md", /Of the (\d+) `needs-review` rules, (\d+) have[^]*?and (\d+) have no review record/]
+  ]) {
+    const match = fs.readFileSync(path.join(root, relative), "utf8").match(pattern);
+    assert.ok(match, `${relative}: missing needs-review counts`);
+    assert.deepEqual(match.slice(1).map(Number), expected, `${relative}: needs-review counts must be total, ai-reviewed, unrecorded`);
+  }
+  return pending.length;
+}
+
 function validateReadmeVersions(root, manifest) {
   for (const [relative, label] of [["README.md", "현재 버전"], ["README.en.md", "Current version"]]) {
     const match = fs.readFileSync(path.join(root, relative), "utf8").match(new RegExp(`${label} \\*\\*([^*]+)\\*\\*`));
@@ -440,17 +457,18 @@ function validateRepository(root = repositoryRoot) {
   const manifest = validateCanonicalManifest(plugin);
   validateClientAdapters(plugin, manifest);
   validateReadmeVersions(root, manifest);
+  const needsReview = validateReviewCounts(root, result.rules);
   validateMarketplaces(root, manifest);
   validateSessionHooks(plugin);
   validateOpenclawExample(root);
   validateDevelopmentHooks(root);
-  return {...result, quality, documentationLinks, reviewLinks, validationLinks, reviewFigures, skills: 1 + workflowSkills.length, clientManifests: 3};
+  return {...result, quality, documentationLinks, reviewLinks, validationLinks, reviewFigures, needsReview, skills: 1 + workflowSkills.length, clientManifests: 3};
 }
 
 if (require.main === module) {
   try {
     const result = validateRepository();
-    console.log(JSON.stringify({rules: result.rules.length, indexes: result.indexes, files: result.files, localLinks: result.links, reviewLinks: result.reviewLinks, validationLinks: result.validationLinks, reviewFigures: result.reviewFigures, skills: result.skills, documentationLinks: result.documentationLinks, clientManifests: result.clientManifests, reviewLevels: result.quality.reviewLevels, qualityWarnings: result.quality.warnings.length}));
+    console.log(JSON.stringify({rules: result.rules.length, indexes: result.indexes, files: result.files, localLinks: result.links, reviewLinks: result.reviewLinks, validationLinks: result.validationLinks, reviewFigures: result.reviewFigures, needsReview: result.needsReview, skills: result.skills, documentationLinks: result.documentationLinks, clientManifests: result.clientManifests, reviewLevels: result.quality.reviewLevels, qualityWarnings: result.quality.warnings.length}));
     if (process.argv.includes("--verbose")) for (const warning of result.quality.warnings) console.error("warning: " + warning);
   } catch (error) { console.error(error.message); process.exitCode = 1; }
 }
