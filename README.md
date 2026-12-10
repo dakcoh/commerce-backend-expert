@@ -264,4 +264,4 @@ Codex CLI 0.153.2(`/hooks` 검토·신뢰 후)와 Claude Code 2.1.114의 격리 
 
 ---
 
-현재 버전 **0.4.0** · [릴리스](https://github.com/dakcoh/commerce-backend-expert/releases) · [기여 안내](CONTRIBUTING.ko.md) · [MIT 라이선스](LICENSE)
+현재 버전 **0.5.0** · [릴리스](https://github.com/dakcoh/commerce-backend-expert/releases) · [기여 안내](CONTRIBUTING.ko.md) · [MIT 라이선스](LICENSE)

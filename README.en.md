@@ -264,4 +264,4 @@ The public v0.2.2 source and instructions remain in the [v0.2.2 tag](https://git
 
 ---
 
-Current version **0.4.0** · [Releases](https://github.com/dakcoh/commerce-backend-expert/releases) · [Contributing](CONTRIBUTING.md) · [MIT License](LICENSE)
+Current version **0.5.0** · [Releases](https://github.com/dakcoh/commerce-backend-expert/releases) · [Contributing](CONTRIBUTING.md) · [MIT License](LICENSE)
