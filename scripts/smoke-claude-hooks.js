@@ -12,10 +12,8 @@ fs.mkdirSync(path.join(root, "output"), {recursive: true});
 const output = fs.mkdtempSync(path.join(root, "output/claude-hooks-"));
 const profile = path.join(output, "profile"), work = path.join(output, "work"), other = path.join(output, "other"), plugin = path.join(output, "plugin"), temporary = path.join(output, "tmp");
 for (const directory of [profile, work, other, plugin, temporary]) fs.mkdirSync(directory);
-for (const relative of ["plugin.json", "package.json", "LICENSE", ".claude-plugin/plugin.json", "skills", "hooks/session-claude.json", "hooks/session.js"]) {
-  const destination = path.join(plugin, relative); fs.mkdirSync(path.dirname(destination), {recursive: true});
-  fs.cpSync(path.join(root, relative), destination, {recursive: true});
-}
+// The marketplace installs this folder as is, so the check uses the same files.
+fs.cpSync(path.join(root, "plugins/commerce-backend-expert"), plugin, {recursive: true});
 
 const requests = [], checks = [];
 let child;

@@ -3,10 +3,10 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const {spawn, spawnSync} = require("node:child_process");
-const {handleEvent, defaultDataRoot} = require("../hooks/session");
+const {handleEvent, defaultDataRoot} = require("../plugins/commerce-backend-expert/hooks/session");
 const {validateEdit, isInside} = require("../hooks/validate-knowledge");
 const {validateRepository} = require("../scripts/validate-skills");
-const {skillRoot: root, repositoryFixture, temporaryDirectory} = require("./helpers");
+const {skillRoot: root, pluginRoot, repositoryFixture, temporaryDirectory} = require("./helpers");
 
 function fixture(t) {
   const dataRoot = temporaryDirectory(t);
@@ -61,7 +61,7 @@ test("state stores only a boolean and session identifiers cannot escape its dire
 });
 
 test("CLI releases an unfinished input stream before the client hook deadline", {timeout: 6000}, async t => {
-  const f = fixture(t), script = path.resolve(__dirname, "../hooks/session.js");
+  const f = fixture(t), script = path.resolve(__dirname, "../plugins/commerce-backend-expert/hooks/session.js");
   const child = spawn(process.execPath, [script], {windowsHide: true, env: {...process.env, PLUGIN_DATA: f.dataRoot}});
   t.after(() => { if (child.exitCode === null) child.kill(); });
   let stdout = "", stderr = "";
@@ -82,7 +82,7 @@ test("corrupt state never silently re-enables a disabled session", t => {
 });
 
 test("CLI produces one hook output, stays quiet for unrelated prompts and fails open without echoing payloads", t => {
-  const f = fixture(t), script = path.resolve(__dirname, "../hooks/session.js");
+  const f = fixture(t), script = path.resolve(__dirname, "../plugins/commerce-backend-expert/hooks/session.js");
   const run = input => spawnSync(process.execPath, [script], {
     input, encoding: "utf8", windowsHide: true, timeout: 5000, env: {...process.env, PLUGIN_DATA: f.dataRoot},
   });
@@ -100,7 +100,7 @@ test("CLI produces one hook output, stays quiet for unrelated prompts and fails 
 
 test("repository validation and edit hook catch a removed refund guide", t => {
   const isolated = repositoryFixture(t);
-  const file = path.join(isolated, "skills/commerce-backend-expert/references/payment/partial-refund.md");
+  const file = path.join(isolated, "plugins/commerce-backend-expert/skills/commerce-backend-expert/references/payment/partial-refund.md");
   const source = fs.readFileSync(file, "utf8");
   const changed = source.replace(/## 구현 가이드\r?\n[\s\S]*?(?=## )/, "");
   assert.notEqual(changed, source);
@@ -119,7 +119,7 @@ test("optional edit hook validates its own knowledge and ignores other project f
 });
 
 test("optional hook reports invalid knowledge without editing it", t => {
-  const isolated = repositoryFixture(t), file = path.join(isolated, "skills/commerce-backend-expert/references/payment/partial-refund.md");
+  const isolated = repositoryFixture(t), file = path.join(isolated, "plugins/commerce-backend-expert/skills/commerce-backend-expert/references/payment/partial-refund.md");
   const changed = fs.readFileSync(file, "utf8").replace("severity: high", "severity: invalid"); fs.writeFileSync(file, changed);
   assert.throws(() => validateEdit({file_path: file}, isolated));
   assert.equal(fs.readFileSync(file, "utf8"), changed);
@@ -137,7 +137,7 @@ test("hook CLI stays quiet, bounds input and does not echo malformed payloads", 
 });
 
 test("registered session command skips quietly when the client provides no plugin root or the path is wrong", t => {
-  const registration = JSON.parse(fs.readFileSync(path.resolve(__dirname, "../hooks/session.json"), "utf8"));
+  const registration = JSON.parse(fs.readFileSync(path.resolve(__dirname, "../plugins/commerce-backend-expert/hooks/session.json"), "utf8"));
   const f = fixture(t), input = JSON.stringify({hook_event_name: "SessionStart", session_id: "env", cwd: f.cwd});
   const base = {...process.env, PLUGIN_DATA: f.dataRoot}; delete base.PLUGIN_ROOT; delete base.CLAUDE_PLUGIN_ROOT;
   for (const [event, groups] of Object.entries(registration.hooks)) {
@@ -148,19 +148,19 @@ test("registered session command skips quietly when the client provides no plugi
       assert.equal(result.stdout, ""); assert.match(result.stderr, /hook skipped/);
       assert.doesNotMatch(result.stderr, /\n\s+at |ERR_INVALID_ARG_TYPE/);
     }
-    const started = spawnSync(command, {shell: true, input, encoding: "utf8", windowsHide: true, timeout: 5000, env: {...base, PLUGIN_ROOT: path.resolve(__dirname, "..")}});
+    const started = spawnSync(command, {shell: true, input, encoding: "utf8", windowsHide: true, timeout: 5000, env: {...base, PLUGIN_ROOT: pluginRoot}});
     assert.equal(started.status, 0, started.stderr); assert.match(context(JSON.parse(started.stdout)), /COMMERCE MODE ON/);
   }
 });
 
 test("Claude Code session command runs the entry file from the substituted plugin root and skips bad input quietly", t => {
-  const registration = JSON.parse(fs.readFileSync(path.resolve(__dirname, "../hooks/session-claude.json"), "utf8"));
+  const registration = JSON.parse(fs.readFileSync(path.resolve(__dirname, "../plugins/commerce-backend-expert/hooks/session-claude.json"), "utf8"));
   const f = fixture(t), env = {...process.env, PLUGIN_DATA: f.dataRoot};
   for (const [event, groups] of Object.entries(registration.hooks)) {
     const {command} = groups[0].hooks[0];
     assert.doesNotMatch(command, /\s-e\s|\$\{(?!CLAUDE_PLUGIN_ROOT\})|\$\(/, `${event}: no inline program or other variables`);
     // Claude Code substitutes ${CLAUDE_PLUGIN_ROOT} before running the command.
-    const resolved = command.replaceAll("${CLAUDE_PLUGIN_ROOT}", path.resolve(__dirname, ".."));
+    const resolved = command.replaceAll("${CLAUDE_PLUGIN_ROOT}", pluginRoot);
     const input = JSON.stringify({hook_event_name: event, session_id: "claude", cwd: f.cwd, source: "startup", prompt: "commerce status"});
     const started = spawnSync(resolved, {shell: true, input, encoding: "utf8", windowsHide: true, timeout: 5000, env});
     assert.equal(started.status, 0, started.stderr); assert.match(context(JSON.parse(started.stdout)), /COMMERCE MODE ON/);

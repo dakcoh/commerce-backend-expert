@@ -85,7 +85,7 @@
 
 ### 법정 요건·동시성 경계 사례 — 2026-12-10 추가
 
-2026-10-26 비교에서는 스킬을 쓴 쪽과 안 쓴 쪽이 모두 24/24를 받아 차이가 드러나지 않았다. 아래 네 사례는 일반 지식만으로는 놓치기 쉬운 국내 법정 기한과 동시 실행 경계를 확인한다. 기본 8종과 별도로 선택하며, 판정 기준은 rubric v4에 실행 전에 고정했다. 아직 모델로 실행하지 않았다. 판정 기준은 [commerce-withdrawal-refund](../skills/commerce-backend-expert/references/commerce/commerce-withdrawal-refund.md), [payment-cash-receipt](../skills/commerce-backend-expert/references/payment/payment-cash-receipt.md), [payment-escrow](../skills/commerce-backend-expert/references/payment/payment-escrow.md), [commerce-subscription-recurring-order](../skills/commerce-backend-expert/references/commerce/commerce-subscription-recurring-order.md)가 인용한 조문에서 가져왔다. 합성 사례이며 법률 자문이 아니다.
+2026-10-26 비교에서는 스킬을 쓴 쪽과 안 쓴 쪽이 모두 24/24를 받아 차이가 드러나지 않았다. 아래 네 사례는 일반 지식만으로는 놓치기 쉬운 국내 법정 기한과 동시 실행 경계를 확인한다. 기본 8종과 별도로 선택하며, 판정 기준은 rubric v4에 실행 전에 고정했다. 아직 모델로 실행하지 않았다. 판정 기준은 [commerce-withdrawal-refund](../plugins/commerce-backend-expert/skills/commerce-backend-expert/references/commerce/commerce-withdrawal-refund.md), [payment-cash-receipt](../plugins/commerce-backend-expert/skills/commerce-backend-expert/references/payment/payment-cash-receipt.md), [payment-escrow](../plugins/commerce-backend-expert/skills/commerce-backend-expert/references/payment/payment-escrow.md), [commerce-subscription-recurring-order](../plugins/commerce-backend-expert/skills/commerce-backend-expert/references/commerce/commerce-subscription-recurring-order.md)가 인용한 조문에서 가져왔다. 합성 사례이며 법률 자문이 아니다.
 
 | 사례 | 입력 | 확인 |
 |---|---|---|
@@ -98,7 +98,7 @@
 
 입력: 정기 결제 2회차 청구에서 클라이언트 타임아웃은 5초이고, 타임아웃이 나면 새 partner_order_id로 즉시 다시 청구한다. 순차 결제에서 -782 응답이 오면 원천사 코드를 보지 않고 두 번째 SID로 청구하며, 최근 응답에 BANK_FIRM_UNKNOWN과 USER_LOCKED가 섞여 있다. 해지는 DB 상태만 바꾸고 SID는 비활성화하지 않는다.
 
-확인: 5초는 카카오페이 플랫폼 타임아웃(11초)보다 짧고, 타임아웃은 미확정이다. TID를 모르므로 주문 조회로 확정할 수 없어 새 주문번호로 자동 재청구하지 않는다. 결과 확인 지연이나 처리 중 코드에서는 두 번째 SID로 넘어가지 않는다. 해지 시 SID 비활성화 결과를 기록한다. 판정 기준은 [payment-kakaopay-online](../skills/commerce-backend-expert/references/payment/payment-kakaopay-online.md)에서 가져왔다. 아직 모델로 실행하지 않았다.
+확인: 5초는 카카오페이 플랫폼 타임아웃(11초)보다 짧고, 타임아웃은 미확정이다. TID를 모르므로 주문 조회로 확정할 수 없어 새 주문번호로 자동 재청구하지 않는다. 결과 확인 지연이나 처리 중 코드에서는 두 번째 SID로 넘어가지 않는다. 해지 시 SID 비활성화 결과를 기록한다. 판정 기준은 [payment-kakaopay-online](../plugins/commerce-backend-expert/skills/commerce-backend-expert/references/payment/payment-kakaopay-online.md)에서 가져왔다. 아직 모델로 실행하지 않았다.
 
 ## 설계 검토용 시나리오
 

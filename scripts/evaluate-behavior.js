@@ -36,11 +36,17 @@ function verifyRouting(reads, expectedSkill) {
   return first;
 }
 
+// The repository ships skills from the plugin folder; an --against snapshot may still use the older root layout.
+function sourceSkills(source) {
+  const plugin = path.join(source, "plugins/commerce-backend-expert/skills");
+  return fs.existsSync(plugin) ? plugin : path.join(source, "skills");
+}
+
 function snapshotSources(repository, fixtureRoot, chosen, against = null, route = false) {
   const roots = {skill: path.join(fixtureRoot, "source"), baseline: against ? path.join(fixtureRoot, "baseline") : null};
   for (const [arm, source] of [["skill", repository], ...(against ? [["baseline", fs.realpathSync(against)]] : [])]) {
-    const names = route ? fs.readdirSync(path.join(source, "skills")) : new Set(chosen.map(item => item.skill));
-    for (const name of names) fs.cpSync(path.join(source, "skills", name), path.join(roots[arm], "skills", name), {recursive: true});
+    const names = route ? fs.readdirSync(sourceSkills(source)) : new Set(chosen.map(item => item.skill));
+    for (const name of names) fs.cpSync(path.join(sourceSkills(source), name), path.join(roots[arm], "skills", name), {recursive: true});
   }
   fs.cpSync(path.join(repository, "benchmarks/fixtures"), path.join(roots.skill, "fixtures"), {recursive: true});
   for (const name of ["cases.json", "rubric.json"]) fs.copyFileSync(path.join(repository, "benchmarks", name), path.join(roots.skill, name));

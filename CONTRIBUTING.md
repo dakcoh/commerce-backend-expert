@@ -24,7 +24,7 @@ npm test
 
 Neither command calls an LLM API or external service. Passing format checks does not establish guidance accuracy or live DB/PG behavior.
 
-[CI](.github/workflows/ci.yml) is configured to run the same checks on Ubuntu, Windows, and macOS with Node.js 24.22.1 and the security-patched Node.js 22.23.4 for compatibility. Record local passes separately from completed remote CI. Keep the `engines` minimum in `package.json` equal to the lowest Node.js version in CI; a test checks this.
+[CI](.github/workflows/ci.yml) is configured to run the same checks on Ubuntu and Windows with Node.js 24.22.1 and the security-patched Node.js 22.23.4, and on macOS with Node.js 24.22.1 only to shorten runner queues. Pull requests run once on the pull request event; push runs happen only on master. Record local passes separately from completed remote CI. Keep the `engines` minimum in `package.json` equal to the lowest Node.js version in CI; a test checks this.
 
 <details>
 <summary>Additional validation: AI behavior</summary>
@@ -35,21 +35,23 @@ Neither command calls an LLM API or external service. Passing format checks does
 
 ## Where to edit
 
-The Markdown in `skills/commerce-backend-expert/` is the knowledge source. Maintain the general skill, six domain indexes, and 76 rules together. The review skill works independently and selects detailed rules only when the general skill is also available.
+The [plugins/commerce-backend-expert/](plugins/commerce-backend-expert/README.md) folder is what ships: the marketplaces and `npx skills add` install only this folder. Tests, evaluation and validation records, and development dependencies stay at the repository root. The checker fails if the plugin folder gains non-runtime files, a lockfile or dependencies, or a file over 256 KiB.
+
+The Markdown in `plugins/commerce-backend-expert/skills/commerce-backend-expert/` is the knowledge source. Maintain the general skill, six domain indexes, and 76 rules together. The review skill works independently and selects detailed rules only when the general skill is also available. It therefore restates the key withdrawal, cash receipt, escrow, and Kakao Pay figures itself. When you change a deadline, rate, amount, or error code in those rules, update the review summary too; the checker fails if a summarized figure is missing from its rule.
 
 | What you want to change | Location |
 |---|---|
-| Shared decision and development workflow | [SKILL.md](skills/commerce-backend-expert/SKILL.md) |
-| Payment/refund review workflow | [commerce-review](skills/commerce-review/SKILL.md) |
-| Web service validation workflow | [commerce-validation](skills/commerce-validation/SKILL.md) |
-| Individual rules and domain navigation | `skills/commerce-backend-expert/references/<domain>/<id>.md` and `INDEX.md` in the same folder |
+| Shared decision and development workflow | [SKILL.md](plugins/commerce-backend-expert/skills/commerce-backend-expert/SKILL.md) |
+| Payment/refund review workflow | [commerce-review](plugins/commerce-backend-expert/skills/commerce-review/SKILL.md) |
+| Web service validation workflow | [commerce-validation](plugins/commerce-backend-expert/skills/commerce-validation/SKILL.md) |
+| Individual rules and domain navigation | `plugins/commerce-backend-expert/skills/commerce-backend-expert/references/<domain>/<id>.md` and `INDEX.md` in the same folder |
 | Document checks and behavior tests | [Validator](scripts/validate-skills.js), [tests/](tests/README.md) |
 | AI behavior inputs and evaluation criteria | [benchmarks/scenarios.md](benchmarks/scenarios.md) |
 | Model evaluation inputs, runner, and public records | [benchmarks/](benchmarks/README.md) |
-| Plugin metadata and client entrypoints | [plugin.json](plugin.json), `.<client>-plugin/plugin.json` |
-| Optional routing and external skill paths | [.cursor/rules/](.cursor/rules/), [.openclaw/](.openclaw/) |
+| Plugin metadata and client entrypoints | [plugin.json](plugins/commerce-backend-expert/plugin.json), `.<client>-plugin/plugin.json` |
+| Optional routing and external skill paths | [.cursor/rules/](plugins/commerce-backend-expert/.cursor/rules/), [.openclaw/](.openclaw/) |
 | Automatic checks after knowledge edits | [hooks/](hooks/) — see [setup](#optional-development-hooks) below |
-| Session guidance and on/off state | [hooks/session.js](hooks/session.js), registration ([Codex](hooks/session.json) · [Claude Code](hooks/session-claude.json)) |
+| Session guidance and on/off state | [hooks/session.js](plugins/commerce-backend-expert/hooks/session.js), registration ([Codex](plugins/commerce-backend-expert/hooks/session.json) · [Claude Code](plugins/commerce-backend-expert/hooks/session-claude.json)) |
 | Local installation, refresh, and removal checks | [scripts/smoke-plugin.js](scripts/smoke-plugin.js) |
 | Actual Claude hook lifecycle checks with local model responses | [scripts/smoke-claude-hooks.js](scripts/smoke-claude-hooks.js) |
 | Optional DB/Redis/Spring checks and Cursor authentication boundary | [Isolated runtime record](validation/runtime/README.md), [runner](scripts/smoke-runtime.ps1), [Cursor probe](scripts/probe-cursor.js) |
@@ -99,7 +101,7 @@ SKILL.md frontmatter is parsed as YAML. `name` and `description` must be strings
 
 ## Session hooks
 
-Both clients register `SessionStart` and `UserPromptSubmit`. The Codex manifest uses [session.json](hooks/session.json) and the Claude Code manifest uses [session-claude.json](hooks/session-claude.json). Anthropic's plugin directory does not allow inline programs in hook commands, so the Claude Code registration runs the entry file from `${CLAUDE_PLUGIN_ROOT}` directly. Use Node.js 24.22.1 LTS for hooks; document-only skill usage remains available separately. Codex requires user review/trust of hook definitions. Installation does not grant trust.
+Both clients register `SessionStart` and `UserPromptSubmit`. The Codex manifest uses [session.json](plugins/commerce-backend-expert/hooks/session.json) and the Claude Code manifest uses [session-claude.json](plugins/commerce-backend-expert/hooks/session-claude.json). Anthropic's plugin directory does not allow inline programs in hook commands, so the Claude Code registration runs the entry file from `${CLAUDE_PLUGIN_ROOT}` directly. Use Node.js 24.22.1 LTS for hooks; document-only skill usage remains available separately. Codex requires user review/trust of hook definitions. Installation does not grant trust.
 
 Codex CLI 0.153.2 reports no bundled hooks when the root manifest declares the Agent Plugins `$schema`. Removing only that field from the same package makes both session hooks discoverable. The root manifest currently omits `$schema` for compatibility while retaining OpenAI settings and client entrypoints. Retest the affected client versions before restoring it.
 
@@ -115,7 +117,7 @@ Configure edit hooks only if you want automatic checks while editing skill knowl
 2. Replace `${CLAUDE_PLUGIN_ROOT}` or `${CURSOR_PLUGIN_ROOT}` in the command with this repository's absolute path. Use Node.js 24.22.1 LTS.
 3. Merge the event into the client's project/user hook settings. Preserve existing settings.
 
-The checker handles Markdown edits inside `skills/`, validating the skill packages and shared rules together. It skips external project files and makes no file/settings changes, network calls, or automatic prompt injections. Input is limited to 64 KiB; successful runs are silent. Do not wire these client hooks into OpenClaw.
+The checker handles Markdown edits inside `plugins/commerce-backend-expert/skills/`, validating the skill packages and shared rules together. It skips external project files and makes no file/settings changes, network calls, or automatic prompt injections. Input is limited to 64 KiB; successful runs are silent. Do not wire these client hooks into OpenClaw.
 
 ## Client checks
 
