@@ -5,6 +5,7 @@
 - category: statement
 - severity: medium
 - status: active
+- reviewLevel: unreviewed
 - evidenceLevel: project-guidance
 - owner: commerce-context-maintainers
 - verifiedBy: not-recorded
@@ -18,13 +19,16 @@
 
 ## 적용 조건
 
-- settlement 도메인의 statement 기능을 설계하거나 구현한다.
+- 확정된 정산 금액을 셀러에게 보여 주는 명세서를 생성하거나 조회한다.
 
 ## 적용하지 않는 조건
 
+- 정산 금액을 산정하는 배치는 `settlement-cycle`, 명세·보정·지급·잔액의 대사 검증은 `settlement-integrity`가 다룬다.
+
 ## 전제
 
-- 실제 사업 정책과 외부 사업자 계약을 함께 확인한다.
+- 확정 시점의 요율과 분담률을 명세와 함께 저장할 수 있다.
+- 셀러가 본인 명세만 조회하도록 소유권을 검증할 수 있다.
 
 ## 구현 가이드
 
@@ -51,14 +55,14 @@
 
 ## 출처
 
-### 프로젝트 관리 지식 — 외부 근거 미첨부
+### 프로젝트 관리 지식 — v0.2.2 이관 출처
 
-- source: src/main/resources/knowledge/settlement.yml
+- source: https://github.com/dakcoh/commerce-backend-expert/blob/v0.2.2/src/main/resources/knowledge/settlement.yml
 - type: project-guidance
-- sourceVersion: not-recorded
+- sourceVersion: v0.2.2
 - publishedAt: not-recorded
 - reviewedAt: not-recorded
-- accessedAt: not-recorded
+- accessedAt: 2026-12-10
 - note: 프로젝트가 관리하는 일반 설계 지침이다. 독립적인 외부 근거로 간주하지 말고, 고위험 결정은 최신 공식 자료로 확인한다.
 
 ## 태그

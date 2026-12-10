@@ -5,6 +5,7 @@
 - category: checklist
 - severity: info
 - status: active
+- reviewLevel: unreviewed
 - evidenceLevel: project-guidance
 - owner: commerce-context-maintainers
 - verifiedBy: not-recorded
@@ -18,13 +19,16 @@
 
 ## 적용 조건
 
-- inventory 도메인의 checklist 기능을 설계하거나 구현한다.
+- 재고 확보·차감·복구 구현을 마친 뒤 완료 전에 누락을 점검한다.
 
 ## 적용하지 않는 조건
 
+- 체크 항목은 근거 규칙을 대체하지 않는다. 항목의 조건과 예외는 `stock-reservation`·`available-stock-query`·`idempotency`·`saga-pattern`에서 확인한다.
+- 체크리스트 통과는 실제 DB·PG·사업 정책을 검증한 결과가 아니다.
+
 ## 전제
 
-- 실제 사업 정책과 외부 사업자 계약을 함께 확인한다.
+- 점검할 코드와 테스트, 선택한 재고 모델(예약형 또는 즉시 차감형)을 확인할 수 있다.
 
 ## 검토 체크리스트
 
@@ -37,17 +41,18 @@
 - [ ] 분산락의 획득 실패·해제와 고정 lease 또는 watchdog의 만료·갱신을 검증하는가?
 - [ ] 여러 로컬 트랜잭션에 걸친 작업이라면 멱등 보상·재시도·대사 경로가 있는가?
 - [ ] 재고 부족 시 적절한 예외 처리와 메시지가 있는가?
+- [ ] 보상 단계의 실패·미확정 상태가 기록되고 운영자에게 보이는가?
 
 ## 출처
 
-### 프로젝트 관리 지식 — 외부 근거 미첨부
+### 프로젝트 관리 지식 — v0.2.2 이관 출처
 
-- source: src/main/resources/knowledge/inventory.yml
+- source: https://github.com/dakcoh/commerce-backend-expert/blob/v0.2.2/src/main/resources/knowledge/inventory.yml
 - type: project-guidance
-- sourceVersion: not-recorded
+- sourceVersion: v0.2.2
 - publishedAt: not-recorded
 - reviewedAt: not-recorded
-- accessedAt: not-recorded
+- accessedAt: 2026-12-10
 - note: 프로젝트가 관리하는 일반 설계 지침이다. 독립적인 외부 근거로 간주하지 말고, 고위험 결정은 최신 공식 자료로 확인한다.
 
 ## 태그

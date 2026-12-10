@@ -5,6 +5,7 @@
 - category: operations
 - severity: medium
 - status: active
+- reviewLevel: unreviewed
 - evidenceLevel: project-guidance
 - owner: commerce-context-maintainers
 - verifiedBy: not-recorded
@@ -18,13 +19,17 @@ CPU나 예외 수보다 주문 실패율, 결제 불명확 수, 재고 예약 �
 
 ## 적용 조건
 
-- commerce 도메인의 operations 기능을 설계하거나 구현한다.
+- 주문·결제·재고·배송·정산의 핵심 여정에 고객 영향 지표(SLI·SLO)와 알림, 장애 대응 절차를 정한다.
 
 ## 적용하지 않는 조건
 
+- 중복·지연·순서 역전을 정합성 있게 처리하는 설계는 `commerce-operational-integrity`가 다룬다.
+- 애플리케이션 기동·롤아웃 점검은 `spring-deployment-health-rollout`, 테스트와 관측 구현은 `spring-commerce-testing-observability`가 다룬다.
+
 ## 전제
 
-- 실제 사업 정책과 외부 사업자 계약을 함께 확인한다.
+- 핵심 여정(주문 생성, 결제 승인, 재고 예약, 배송 생성, 정산 완료)별 SLI를 측정할 수 있다.
+- 장애 후 보정한 주문을 감사할 수 있도록 기록을 남길 수 있다.
 
 ## 업무 맥락
 
@@ -48,7 +53,7 @@ CPU나 예외 수보다 주문 실패율, 결제 불명확 수, 재고 예약 �
 
 - Micrometer 지표에 uncertain payments, expired reservations backlog, settlement mismatch count를 노출한다.
 - 대시보드는 도메인별 상태와 최근 배치 지연을 함께 보여준다.
-- runbook에는 담당자, 확인 쿼리, 재처리 명령, 고객 영향 판단 기준을 포함한다.
+- runbook에는 담당자, 확인 쿼리, 재처리 명령, 고객 영향 판단 기준을 포함한다. 불일치 유형별 확인 쿼리와 보정 순서는 `commerce-ops-runbook`을 따른다.
 
 ## 실패 시나리오
 
@@ -62,16 +67,21 @@ CPU나 예외 수보다 주문 실패율, 결제 불명확 수, 재고 예약 �
 - [ ] 알림에 명확한 runbook과 담당자가 연결되어 있는가?
 - [ ] 장애 보정 결과와 영향 범위가 기록되는가?
 
+## 관련 규칙
+
+- [commerce-ops-runbook](../commerce/commerce-ops-runbook.md)
+- [commerce-operational-integrity](../commerce/commerce-operational-integrity.md)
+
 ## 출처
 
-### 프로젝트 관리 지식 — 외부 근거 미첨부
+### 프로젝트 관리 지식 — v0.2.2 이관 출처
 
-- source: src/main/resources/knowledge/commerce.yml
+- source: https://github.com/dakcoh/commerce-backend-expert/blob/v0.2.2/src/main/resources/knowledge/commerce.yml
 - type: project-guidance
-- sourceVersion: not-recorded
+- sourceVersion: v0.2.2
 - publishedAt: not-recorded
 - reviewedAt: not-recorded
-- accessedAt: not-recorded
+- accessedAt: 2026-12-10
 - note: 프로젝트가 관리하는 일반 설계 지침이다. 독립적인 외부 근거로 간주하지 말고, 고위험 결정은 최신 공식 자료로 확인한다.
 
 ## 태그

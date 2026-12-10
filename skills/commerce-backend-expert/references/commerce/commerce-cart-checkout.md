@@ -5,6 +5,7 @@
 - category: checkout
 - severity: medium
 - status: active
+- reviewLevel: unreviewed
 - evidenceLevel: project-guidance
 - owner: commerce-context-maintainers
 - verifiedBy: not-recorded
@@ -18,13 +19,17 @@
 
 ## 적용 조건
 
-- commerce 도메인의 checkout 기능을 설계하거나 구현한다.
+- 고객이 담은 상품의 금액을 보여 주고, 주문을 만들기 전에 가격·재고·쿠폰·배송비를 다시 확인한다.
 
 ## 적용하지 않는 조건
 
+- 주문 생성 이후의 상태 전이는 `commerce-order-lifecycle`, 결제 승인 처리는 `commerce-payment-ledger`·`payment-status-machine`이 다룬다.
+- 쿠폰 유효성 검증의 세부는 `coupon-validation`이 다룬다.
+
 ## 전제
 
-- 실제 사업 정책과 외부 사업자 계약을 함께 확인한다.
+- 체크아웃 견적에 만료 시각과 정책 버전을 저장할 수 있다.
+- 주문 생성 시 선택한 재고 모델에 따라 수량을 원자적으로 확보할 수 있다.
 
 ## 업무 맥락
 
@@ -36,6 +41,7 @@
 - 장바구니 항목은 주문 라인이 아니며 회계 원장이 아니다.
 - 주문 생성 직전 가격, 재고, 쿠폰, 배송비, 구매 제한을 다시 검증한다.
 - 체크아웃 견적에는 만료 시각과 정책 버전을 포함한다.
+- 가격·할인액·배송비는 클라이언트가 보낸 값을 쓰지 않고 서버가 원장 기준으로 다시 계산한다.
 
 ## 권장 흐름
 
@@ -48,7 +54,7 @@
 
 - cart_item과 order_line을 분리하고 cart는 soft state로 취급한다.
 - checkout_quote에는 quoteId, expiresAt, priceVersion, promotionVersion을 둔다.
-- 주문 생성 API는 quoteId 멱등성 키를 사용해 중복 주문 생성을 방어한다.
+- 주문 생성 API는 quoteId처럼 체크아웃 시도에 묶인 멱등성 키로 중복 주문 생성을 막는다. 같은 키로 결제수단·배송지·수량이 다른 요청이 오면 기존 주문을 돌려주지 않고 거부한다.
 
 ## 실패 시나리오
 
@@ -61,17 +67,18 @@
 - [ ] 장바구니와 주문 라인이 분리되어 있는가?
 - [ ] 주문 생성 직전에 가격, 재고, 쿠폰, 배송비를 재검증하는가?
 - [ ] 체크아웃 견적 만료와 중복 주문 방어가 있는가?
+- [ ] 클라이언트가 보낸 금액을 쓰지 않고 서버에서 다시 계산하는가?
 
 ## 출처
 
-### 프로젝트 관리 지식 — 외부 근거 미첨부
+### 프로젝트 관리 지식 — v0.2.2 이관 출처
 
-- source: src/main/resources/knowledge/commerce.yml
+- source: https://github.com/dakcoh/commerce-backend-expert/blob/v0.2.2/src/main/resources/knowledge/commerce.yml
 - type: project-guidance
-- sourceVersion: not-recorded
+- sourceVersion: v0.2.2
 - publishedAt: not-recorded
 - reviewedAt: not-recorded
-- accessedAt: not-recorded
+- accessedAt: 2026-12-10
 - note: 프로젝트가 관리하는 일반 설계 지침이다. 독립적인 외부 근거로 간주하지 말고, 고위험 결정은 최신 공식 자료로 확인한다.
 
 ## 태그

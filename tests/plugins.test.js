@@ -8,7 +8,7 @@ const {repositoryFixture} = require("./helpers");
 
 test("repository rejects retired paths and broken documentation, including new nested reports", t => {
   const isolated = repositoryFixture(t);
-  assert.equal(validateRepository(isolated).rules.length, 70);
+  assert.equal(validateRepository(isolated).rules.length, 76);
   for (const relative of ["src", "npm", "build.gradle.kts", ".mcp.json"]) {
     const file = path.join(isolated, relative); fs.writeFileSync(file, "legacy");
     assert.throws(() => validateRepository(isolated), /Removed runtime path returned/); fs.unlinkSync(file);
@@ -22,7 +22,7 @@ test("repository rejects retired paths and broken documentation, including new n
   fs.writeFileSync(report, "[missing](missing.json)\n");
   assert.throws(() => validateRepository(isolated), /ENOENT/);
   fs.writeFileSync(report, "[README](../../README.md)\n");
-  assert.equal(validateRepository(isolated).rules.length, 70);
+  assert.equal(validateRepository(isolated).rules.length, 76);
 });
 
 test("clients share canonical skills and cannot silently enable developer hooks or YAML knowledge", t => {

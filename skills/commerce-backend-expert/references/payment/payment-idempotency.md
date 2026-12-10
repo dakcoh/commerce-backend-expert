@@ -5,11 +5,12 @@
 - category: idempotency
 - severity: high
 - status: needs-review
+- reviewLevel: ai-reviewed
 - evidenceLevel: external-source
 - owner: commerce-context-maintainers
 - verifiedBy: Codex (AI 문서 검토)
 - lastReviewedAt: 2026-10-24
-- changeNote: 내부 업무키·요청 지문과 PG 키의 보장 범위·만료를 구분했다. 실제 PG 재시도·미확정 거래는 별도 검증한다.
+- changeNote: 내부 업무키·요청 지문과 PG 키의 보장 범위·만료를 구분했다. 실제 PG 재시도·미확정 거래는 별도 검증한다. 2026-12-10: 적용·비적용·전제 조건을 규칙 본문과 인접 규칙의 범위로 구체화했다(AI 작성, 사람 검토 전).
 - jurisdiction: KR
 
 ## 요약
@@ -18,13 +19,17 @@
 
 ## 적용 조건
 
-- payment 도메인의 idempotency 기능을 설계하거나 구현한다.
+- 결제·환불·취소 요청이 네트워크 재전송이나 응답 유실로 같은 논리적 업무로 다시 들어올 수 있다.
 
 ## 적용하지 않는 조건
 
+- 재고 차감의 멱등성은 `idempotency`, 목록 API의 POST 일반 규칙은 `spring-api-pagination-idempotent-post`가 다룬다.
+- PG가 멱등키를 지원하지 않는 경우의 보장은 이 규칙이 만들어 주지 않으며 PG 계약과 조회 API로 대사한다.
+
 ## 전제
 
-- 실제 사업 정책과 외부 사업자 계약을 함께 확인한다.
+- 같은 논리적 시도의 업무키와 요청 지문을 영속 저장할 수 있다.
+- PG의 멱등성 지원 범위와 거래 조회 계약을 확인할 수 있다.
 
 ## 구현 가이드
 

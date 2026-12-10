@@ -5,11 +5,12 @@
 - category: concurrency
 - severity: high
 - status: needs-review
+- reviewLevel: ai-reviewed
 - evidenceLevel: external-source
 - owner: commerce-context-maintainers
 - verifiedBy: Codex (AI 문서 검토)
 - lastReviewedAt: 2026-10-24
-- changeNote: 요청 지문·진행 상태·rollback-only 밖의 재시도와 외부 부수효과 경계를 검토했다. 실제 트랜잭션·외부 연동은 미검증이다.
+- changeNote: 요청 지문·진행 상태·rollback-only 밖의 재시도와 외부 부수효과 경계를 검토했다. 실제 트랜잭션·외부 연동은 미검증이다. 2026-12-10: 적용·비적용·전제 조건을 규칙 본문과 인접 규칙의 범위로 구체화했다(AI 작성, 사람 검토 전).
 - jurisdiction: KR
 
 ## 요약
@@ -18,13 +19,17 @@
 
 ## 적용 조건
 
-- spring-commerce 도메인의 concurrency 기능을 설계하거나 구현한다.
+- Spring 애플리케이션에서 동시 요청이 같은 행이나 같은 업무키를 경쟁하며 락 방식과 DB 제약, 멱등성 키를 함께 선택해야 한다.
 
 ## 적용하지 않는 조건
 
+- 재고 락 방식별 상세는 `concurrency-optimistic`·`concurrency-pessimistic`·`concurrency-distributed`, 결제 업무키 설계는 `payment-idempotency`가 다룬다.
+- 트랜잭션 실패 뒤 재시도 정책은 `spring-resilience-retry-timeout`이 다룬다.
+
 ## 전제
 
-- 실제 사업 정책과 외부 사업자 계약을 함께 확인한다.
+- 최종 방어선으로 쓸 UNIQUE 같은 DB 제약을 정의할 수 있다.
+- 락과 재시도가 적용되는 트랜잭션 경계가 분명하다.
 
 ## 업무 맥락
 
@@ -53,14 +58,14 @@
 
 ## 출처
 
-### 프로젝트 관리 지식 — 이관 출처
+### 프로젝트 관리 지식 — v0.2.2 이관 출처
 
-- source: src/main/resources/knowledge/spring-commerce.yml
+- source: https://github.com/dakcoh/commerce-backend-expert/blob/v0.2.2/src/main/resources/knowledge/spring-commerce.yml
 - type: project-guidance
-- sourceVersion: not-recorded
+- sourceVersion: v0.2.2
 - publishedAt: not-recorded
 - reviewedAt: not-recorded
-- accessedAt: not-recorded
+- accessedAt: 2026-12-10
 - note: 프로젝트가 관리하는 일반 설계 지침이다. 독립적인 외부 근거로 간주하지 말고, 고위험 결정은 최신 공식 자료로 확인한다.
 
 ### Jakarta Persistence — Optimistic Locking

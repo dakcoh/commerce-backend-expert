@@ -5,6 +5,7 @@
 - category: checklist
 - severity: info
 - status: active
+- reviewLevel: unreviewed
 - evidenceLevel: project-guidance
 - owner: commerce-context-maintainers
 - verifiedBy: not-recorded
@@ -18,13 +19,16 @@
 
 ## 적용 조건
 
-- coupon 도메인의 checklist 기능을 설계하거나 구현한다.
+- 쿠폰 발급·검증·할인 계산 구현을 마친 뒤 완료 전에 누락을 점검한다.
 
 ## 적용하지 않는 조건
 
+- 체크 항목은 근거 규칙을 대체하지 않는다. 항목의 조건과 예외는 `coupon-issuance`·`coupon-validation`·`coupon-discount-calculation`·`promotion-rules`에서 확인한다.
+- 체크리스트 통과는 실제 DB·PG·사업 정책을 검증한 결과가 아니다.
+
 ## 전제
 
-- 실제 사업 정책과 외부 사업자 계약을 함께 확인한다.
+- 점검할 코드와 테스트, 선택한 발급 모델(DB-only 또는 Redis+DB 등)을 확인할 수 있다.
 
 ## 검토 체크리스트
 
@@ -41,17 +45,19 @@
 - [ ] 발급 자격·회차·사용자 한도에 맞춘 업무키 제약과 원자적 수량 검증이 있는가?
 - [ ] 부분 취소 시 배부 스냅샷과 혜택 유지·회수 정책으로 할인액을 재현하는가?
 - [ ] 프로모션 중복 적용 시 최대 할인 한도가 설정됐는가?
+- [ ] 주문 생성 시점에 쿠폰을 다시 검증하는가?
+- [ ] 할인액이 할인 대상 금액을 넘지 않고 원 단위 처리 규칙이 고정됐는가?
 
 ## 출처
 
-### 프로젝트 관리 지식 — 외부 근거 미첨부
+### 프로젝트 관리 지식 — v0.2.2 이관 출처
 
-- source: src/main/resources/knowledge/coupon.yml
+- source: https://github.com/dakcoh/commerce-backend-expert/blob/v0.2.2/src/main/resources/knowledge/coupon.yml
 - type: project-guidance
-- sourceVersion: not-recorded
+- sourceVersion: v0.2.2
 - publishedAt: not-recorded
 - reviewedAt: not-recorded
-- accessedAt: not-recorded
+- accessedAt: 2026-12-10
 - note: 프로젝트가 관리하는 일반 설계 지침이다. 독립적인 외부 근거로 간주하지 말고, 고위험 결정은 최신 공식 자료로 확인한다.
 
 ## 태그

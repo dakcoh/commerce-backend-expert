@@ -5,11 +5,12 @@
 - category: security
 - severity: high
 - status: needs-review
+- reviewLevel: ai-reviewed
 - evidenceLevel: external-source
 - owner: commerce-context-maintainers
 - verifiedBy: Codex (AI 문서 검토)
 - lastReviewedAt: 2026-10-24
-- changeNote: JWT 유효성 검증과 역할·소유권 인가, 메서드 보안 활성화를 구분했다. 실제 권한 정책·공격 시나리오는 미검증이다.
+- changeNote: JWT 유효성 검증과 역할·소유권 인가, 메서드 보안 활성화를 구분했다. 실제 권한 정책·공격 시나리오는 미검증이다. 2026-12-10: 적용·비적용·전제 조건을 규칙 본문과 인접 규칙의 범위로 구체화했다(AI 작성, 사람 검토 전).
 - jurisdiction: KR
 
 ## 요약
@@ -18,13 +19,17 @@
 
 ## 적용 조건
 
-- spring-commerce 도메인의 security 기능을 설계하거나 구현한다.
+- 사용자·판매자·운영자가 주문·상품·정산 같은 리소스를 조회하거나 수정하는 Spring API를 구현한다.
 
 ## 적용하지 않는 조건
 
+- 개인정보 최소 수집·마스킹·보존 기준은 `commerce-security-privacy`가 다룬다.
+- 키와 비밀 값의 설정 관리는 `spring-configuration-secrets`가 다룬다.
+
 ## 전제
 
-- 실제 사업 정책과 외부 사업자 계약을 함께 확인한다.
+- 리소스에 소유자(사용자 또는 판매자) 식별자가 있고 서버가 인증된 주체에서 호출자 신원을 얻는다.
+- JWT를 쓴다면 발급자·검증 키·허용 알고리즘 등 계약을 확인할 수 있다.
 
 ## 업무 맥락
 
@@ -53,14 +58,14 @@
 
 ## 출처
 
-### 프로젝트 관리 지식 — 이관 출처
+### 프로젝트 관리 지식 — v0.2.2 이관 출처
 
-- source: src/main/resources/knowledge/spring-commerce.yml
+- source: https://github.com/dakcoh/commerce-backend-expert/blob/v0.2.2/src/main/resources/knowledge/spring-commerce.yml
 - type: project-guidance
-- sourceVersion: not-recorded
+- sourceVersion: v0.2.2
 - publishedAt: not-recorded
 - reviewedAt: not-recorded
-- accessedAt: not-recorded
+- accessedAt: 2026-12-10
 - note: 프로젝트가 관리하는 일반 설계 지침이다. 독립적인 외부 근거로 간주하지 말고, 고위험 결정은 최신 공식 자료로 확인한다.
 
 ### Spring Security — JWT Resource Server

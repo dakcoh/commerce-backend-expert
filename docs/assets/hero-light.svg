@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 252" width="880" height="252" role="img" aria-labelledby="t">
+  <title id="t">Example: commerce-review blocks a release that retries a refund with a new key after a lost response</title>
+  <g fill="#ffffff" stroke="#d1d9e0">
+    <rect x=".5" y=".5" width="419" height="251" rx="10"/>
+    <rect x="460.5" y=".5" width="419" height="251" rx="10"/>
+  </g>
+  <path d="M1 46V11A10 10 0 0 1 11 1h398a10 10 0 0 1 10 10v35ZM461 46V11a10 10 0 0 1 10-10h398a10 10 0 0 1 10 10v35Z" fill="#f6f8fa"/>
+  <path d="M1 46.5h418M461 46.5h418" stroke="#d1d9e0"/>
+  <rect x="1" y="102" width="418" height="38" fill="#ffebe9"/>
+  <rect x="1" y="140" width="418" height="38" fill="#dafbe1"/>
+  <g font-family="-apple-system, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif" font-size="17" font-weight="600" fill="#1f2328">
+    <text x="22" y="30">Code change</text>
+    <text x="482" y="30">commerce-review</text>
+  </g>
+  <text x="400" y="30" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace" font-size="15" text-anchor="end" fill="#59636e">RefundService.java</text>
+  <g font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace" font-size="15.5">
+    <g fill="#59636e"><text x="22" y="85">41</text><text x="22" y="127">42</text><text x="22" y="165">42</text><text x="22" y="207">43</text></g>
+    <g fill="#1f2328"><text x="80" y="85">} catch (Timeout e) {</text><text x="80" y="207">}</text></g>
+    <g fill="#a40e26"><text x="56" y="127">-</text><text x="98" y="127">return unknown(key);</text></g>
+    <g fill="#116329"><text x="56" y="165">+</text><text x="98" y="165">return pg.refund(newKey());</text></g>
+  </g>
+  <path d="M419 159h12q8 0 8-8v-30q0-8 8-8h8" fill="none" stroke="#cf222e" stroke-width="2"/>
+  <circle cx="419" cy="159" r="4.5" fill="#cf222e"/>
+  <rect x="482" y="66" width="128" height="28" rx="14" fill="#ffebe9"/>
+  <text x="546" y="86" font-family="-apple-system, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#cf222e">Blocks release</text>
+  <rect x="461" y="108" width="4" height="58" fill="#cf222e"/>
+  <g font-family="-apple-system, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif" font-size="15.5" fill="#1f2328">
+    <text x="482" y="130">Retries a lost-response refund with a new key</text>
+    <text x="482" y="156" fill="#59636e">If the first call went through, it refunds twice</text>
+    <text x="482" y="200" fill="#1a7f37" font-weight="600">→ Look up the original, then retry with the same key</text>
+  </g>
+  <text x="482" y="232" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace" font-size="13" fill="#59636e">payment-idempotency.md · partial-refund.md</text>
+</svg>

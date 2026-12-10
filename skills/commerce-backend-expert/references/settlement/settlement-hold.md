@@ -5,6 +5,7 @@
 - category: hold
 - severity: medium
 - status: active
+- reviewLevel: unreviewed
 - evidenceLevel: project-guidance
 - owner: commerce-context-maintainers
 - verifiedBy: not-recorded
@@ -18,13 +19,15 @@
 
 ## 적용 조건
 
-- settlement 도메인의 hold 기능을 설계하거나 구현한다.
+- 반품·클레임·분쟁이 있는 건을 계약에 따라 산정에서 제외하거나 지급을 보류한다.
 
 ## 적용하지 않는 조건
 
+- 정산액에서 수수료·분담금을 빼는 계산은 `settlement-deduction`, 실제 이체 실행은 `settlement-payout`이 다룬다.
+
 ## 전제
 
-- 실제 사업 정책과 외부 사업자 계약을 함께 확인한다.
+- 보류 사유·범위·권한·해제 시점이 계약에 정의되어 있다.
 
 ## 구현 가이드
 
@@ -49,14 +52,14 @@
 
 ## 출처
 
-### 프로젝트 관리 지식 — 외부 근거 미첨부
+### 프로젝트 관리 지식 — v0.2.2 이관 출처
 
-- source: src/main/resources/knowledge/settlement.yml
+- source: https://github.com/dakcoh/commerce-backend-expert/blob/v0.2.2/src/main/resources/knowledge/settlement.yml
 - type: project-guidance
-- sourceVersion: not-recorded
+- sourceVersion: v0.2.2
 - publishedAt: not-recorded
 - reviewedAt: not-recorded
-- accessedAt: not-recorded
+- accessedAt: 2026-12-10
 - note: 프로젝트가 관리하는 일반 설계 지침이다. 독립적인 외부 근거로 간주하지 말고, 고위험 결정은 최신 공식 자료로 확인한다.
 
 ## 태그

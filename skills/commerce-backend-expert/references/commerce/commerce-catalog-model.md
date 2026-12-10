@@ -5,6 +5,7 @@
 - category: catalog
 - severity: medium
 - status: active
+- reviewLevel: unreviewed
 - evidenceLevel: project-guidance
 - owner: commerce-context-maintainers
 - verifiedBy: not-recorded
@@ -18,13 +19,17 @@
 
 ## 적용 조건
 
-- commerce 도메인의 catalog 기능을 설계하거나 구현한다.
+- 상품·옵션·판매자·채널별 판매 조건을 저장하는 모델을 설계한다.
 
 ## 적용하지 않는 조건
 
+- 채널별 상품 코드 매핑과 동기화는 `commerce-channel-seller-distribution`, 검색 노출용 조회 모델은 `commerce-search-discovery`가 다룬다.
+- 재고 수량의 정의는 `commerce-inventory-availability`가 다룬다.
+
 ## 전제
 
-- 실제 사업 정책과 외부 사업자 계약을 함께 확인한다.
+- 재고 관리 단위(SKU)와 고객 노출 단위(Product)를 구분한다.
+- 주문 시점의 상품명·옵션명·판매자·가격을 주문 라인에 스냅샷으로 저장할 수 있다.
 
 ## 업무 맥락
 
@@ -64,14 +69,14 @@ Offer는 특정 판매자가 특정 채널에서 제시하는 가격과 판매 �
 
 ## 출처
 
-### 프로젝트 관리 지식 — 외부 근거 미첨부
+### 프로젝트 관리 지식 — v0.2.2 이관 출처
 
-- source: src/main/resources/knowledge/commerce.yml
+- source: https://github.com/dakcoh/commerce-backend-expert/blob/v0.2.2/src/main/resources/knowledge/commerce.yml
 - type: project-guidance
-- sourceVersion: not-recorded
+- sourceVersion: v0.2.2
 - publishedAt: not-recorded
 - reviewedAt: not-recorded
-- accessedAt: not-recorded
+- accessedAt: 2026-12-10
 - note: 프로젝트가 관리하는 일반 설계 지침이다. 독립적인 외부 근거로 간주하지 말고, 고위험 결정은 최신 공식 자료로 확인한다.
 
 ## 태그

@@ -6,7 +6,8 @@ const {parseDocument} = require("yaml");
 const skillRoot = path.resolve(__dirname, "../skills/commerce-backend-expert");
 const repositoryRoot = path.resolve(__dirname, "..");
 const domains = ["commerce", "coupon", "inventory", "payment", "settlement", "spring-commerce"];
-const metadata = ["id", "domain", "category", "severity", "status", "evidenceLevel", "owner", "verifiedBy", "lastReviewedAt", "changeNote", "jurisdiction"];
+const reviewLevels = ["unreviewed", "ai-reviewed", "human-reviewed"];
+const metadata = ["id", "domain", "category", "severity", "status", "reviewLevel", "evidenceLevel", "owner", "verifiedBy", "lastReviewedAt", "changeNote", "jurisdiction"];
 const sectionNames = {
   guidance: "구현 가이드", invariants: "반드시 지켜야 할 원칙", workflow: "권장 흐름",
   "technical-guidance": "기술 구현 참고", "spring-guidance": "Java Spring 구현 가이드",
@@ -78,7 +79,7 @@ function parseRule(text) {
     assert.ok(sections.has(heading), `${fields.id}: missing ${heading}`);
   }
   const rule = {id: fields.id, domain: fields.domain, category: fields.category, title: title[1],
-    severity: fields.severity, status: fields.status, evidenceLevel: fields.evidenceLevel, owner: fields.owner};
+    severity: fields.severity, status: fields.status, reviewLevel: fields.reviewLevel, evidenceLevel: fields.evidenceLevel, owner: fields.owner};
   for (const key of ["verifiedBy", "lastReviewedAt", "changeNote"]) rule[key] = fields[key] === "not-recorded" ? null : fields[key];
   rule.applicability = {jurisdiction: fields.jurisdiction};
   for (const [key, name] of Object.entries(textNames)) rule[key] = sections.get(name) || "";
@@ -148,8 +149,49 @@ function validateRules(rules, today = new Intl.DateTimeFormat("sv-SE", {timeZone
     const external = rule.evidence.some(item => /^https?:\/\//.test(item.source) && !["project-guidance", "internal-reference"].includes(item.type));
     assert.equal(rule.evidenceLevel, external ? "external-source" : "project-guidance", `${rule.id}: inconsistent evidence level`);
     if (["high", "critical"].includes(rule.severity) && !rule.verifiedBy) assert.notEqual(rule.status, "active", `${rule.id}: unreviewed high risk marked active`);
+    assert.ok(reviewLevels.includes(rule.reviewLevel), `${rule.id}: invalid reviewLevel`);
+    assert.equal(Boolean(rule.verifiedBy), rule.reviewLevel !== "unreviewed", `${rule.id}: reviewLevel does not match the review record`);
+    if (namesAiReviewer(rule.verifiedBy)) assert.equal(rule.reviewLevel, "ai-reviewed", `${rule.id}: an AI review cannot be recorded as human-reviewed`);
   }
   for (const rule of rules) for (const related of rule.relatedRuleIds) assert.ok(ids.has(related), `${rule.id}: unknown related rule ${related}`);
+}
+
+const genericApplication = /^[a-z-]+ 도메인의 [a-z-]+ 기능을 설계하거나 구현한다\.?$/;
+const genericAssumptions = new Set(["실제 사업 정책과 외부 사업자 계약을 함께 확인한다"]);
+const qualityChecks = {
+  // An empty list gives agents no way to tell when a rule must NOT be applied.
+  emptyNonApplicability: rule => rule.applicability.doesNotApplyWhen.length === 0,
+  // Boilerplate that every rule shares carries no information about when the rule applies.
+  genericApplicability: rule => rule.applicability.appliesWhen.every(item => genericApplication.test(item.trim())),
+  genericAssumptions: rule => rule.applicability.assumptions.every(item => genericAssumptions.has(item.trim().replace(/\.$/, ""))),
+  // The old knowledge YAML no longer exists, so a source pointing at it cannot be followed.
+  legacyEvidence: rule => rule.evidence.some(item => /^src\/main\/resources\/knowledge\//.test(item.source)),
+  // A project-guidance record is provenance, not independent evidence; high-risk decisions still need an outside source.
+  noExternalEvidence: rule => rule.evidenceLevel === "project-guidance",
+};
+
+// An explicit reviewLevel is authoritative, but a reviewer that names an AI tool can never count as human.
+function namesAiReviewer(verifiedBy) {
+  return /(?:^|[^A-Za-z])(?:AI|Codex|Claude|GPT)(?:[^A-Za-z]|$)/i.test(verifiedBy || "");
+}
+
+// Existing rules may keep a known gap (listed in the baseline file); new gaps fail and fixed gaps must leave the list.
+function assessQuality(rules, baseline = {}) {
+  const errors = [], warnings = [], levels = Object.fromEntries(reviewLevels.map(level => [level, 0]));
+  const ids = new Set(rules.map(rule => rule.id));
+  for (const key of Object.keys(baseline)) if (!(key in qualityChecks)) errors.push(`quality baseline has unknown check: ${key}`);
+  for (const [check, failing] of Object.entries(qualityChecks)) {
+    const known = new Set(baseline[check] || []);
+    for (const id of known) if (!ids.has(id)) errors.push(`${check}: baseline lists unknown rule ${id}`);
+    for (const rule of rules) {
+      const gap = failing(rule);
+      if (gap && known.has(rule.id)) warnings.push(`${rule.id}: ${check}`);
+      else if (gap) errors.push(`${rule.id}: ${check} — fill it in (only rules in the quality baseline may leave it open)`);
+      else if (known.has(rule.id)) errors.push(`${rule.id}: ${check} is resolved — remove it from scripts/quality-baseline.json`);
+    }
+  }
+  for (const rule of rules) levels[rule.reviewLevel]++;
+  return {errors, warnings, reviewLevels: levels};
 }
 
 function validateLinks(file, root) {
@@ -161,7 +203,8 @@ function validateLinks(file, root) {
     const target = relative ? path.resolve(path.dirname(file), decodeURIComponent(relative)) : file;
     assert.ok(target.startsWith(root + path.sep), `Link escapes skill: ${link}`);
     const real = fs.realpathSync(target); assert.ok(real.startsWith(fs.realpathSync(root) + path.sep), `Link escapes skill: ${link}`);
-    if (fragment) {
+    // Only Markdown targets have heading anchors; an image fragment such as #gh-dark-mode-only is a display hint.
+    if (fragment && !/\.(svg|png)$/i.test(target)) {
       assert.ok(fs.statSync(target).isFile(), `Anchor target is not a file: ${link}`);
       const slugs = new Set(), counts = new Map();
       for (const heading of withoutFences(fs.readFileSync(target, "utf8")).matchAll(/^#{1,6} (.+)$/gm)) {
@@ -228,33 +271,39 @@ function validateSkill(root = skillRoot) {
   return {rules, files: files.length, indexes, links};
 }
 
-function compareBaseline(rules, baseline) {
-  assert.equal(rules.length, baseline.rules.length, "Markdown differs from baseline rule count");
-  const byId = new Map(baseline.rules.map(rule => [rule.id, rule]));
-  for (const rule of rules) assert.deepEqual(rule, byId.get(rule.id), `Markdown differs from baseline rule fields: ${rule.id}`);
+const removedRuntimePaths = ["src", "npm", "gradle", "gradlew", "gradlew.bat", "build.gradle.kts", "settings.gradle.kts", "scripts/release-checks.js", "scripts/VerifyArtifact.java", ".github/workflows/release.yml", ".github/workflows/validate.yml", ".mcp.json", "mcp.json"];
+const workflowSkills = ["commerce-review", "commerce-validation"];
+const sessionCommand = 'node -e "try{var r=process.env.PLUGIN_ROOT||process.env.CLAUDE_PLUGIN_ROOT,p=require(\'path\');if(!p.isAbsolute(r||\'\'))throw 0;require(p.join(r,\'hooks/session.js\')).main()}catch{process.stderr.write(\'Commerce session hook skipped: plugin root unavailable or hook failed to load.\\n\')}"';
+
+const readJson = (root, relative) => JSON.parse(fs.readFileSync(path.join(root, relative), "utf8"));
+const readText = (root, relative) => fs.readFileSync(path.join(root, relative), "utf8").replaceAll("\r\n", "\n");
+
+function validateRemovedRuntime(root) {
+  for (const legacy of removedRuntimePaths) assert.ok(!fs.existsSync(path.join(root, legacy)), `Removed runtime path returned: ${legacy}`);
 }
 
-function validateRepository(root = repositoryRoot) {
-  root = path.resolve(root);
-  for (const legacy of ["src", "npm", "gradle", "gradlew", "gradlew.bat", "build.gradle.kts", "settings.gradle.kts", "scripts/release-checks.js", "scripts/VerifyArtifact.java", ".github/workflows/release.yml", ".github/workflows/validate.yml", ".mcp.json", "mcp.json"]) {
-    assert.ok(!fs.existsSync(path.join(root, legacy)), `Removed runtime path returned: ${legacy}`);
-  }
-  const result = validateSkill(path.join(root, "skills/commerce-backend-expert"));
-  const workflowSkills = ["commerce-review", "commerce-validation"];
-  const [reviewLinks, validationLinks] = workflowSkills.map(name => {
-    const directory = path.join(root, "skills", name);
-    const entry = path.join(directory, "SKILL.md");
+// Standalone skills: frontmatter, links that stay inside the skill, and the bundled license.
+function validateWorkflowSkills(root) {
+  const links = workflowSkills.map(name => {
+    const directory = path.join(root, "skills", name), entry = path.join(directory, "SKILL.md");
     validateFrontmatter(fs.readFileSync(entry, "utf8"), name);
     return validateLinks(entry, directory);
   });
-  const license = fs.readFileSync(path.join(root, "LICENSE"), "utf8").replaceAll("\r\n", "\n");
+  const license = readText(root, "LICENSE");
   for (const name of ["commerce-backend-expert", ...workflowSkills]) {
-    assert.equal(fs.readFileSync(path.join(root, "skills", name, "LICENSE"), "utf8").replaceAll("\r\n", "\n"), license, `${name}: bundle the repository license`);
+    assert.equal(readText(root, `skills/${name}/LICENSE`), license, `${name}: bundle the repository license`);
   }
-  const documents = ["README.md", "README.ko.md", "CONTRIBUTING.md", "CONTRIBUTING.ko.md", ".cursor/rules/commerce-backend.mdc"];
-  const documentationLinks = documents.reduce((sum, relative) => sum + validateLinks(path.join(root, relative), root), 0) +
+  return links;
+}
+
+function validateDocumentLinks(root) {
+  const documents = ["README.md", "README.en.md", "CONTRIBUTING.md", "CONTRIBUTING.ko.md", ".cursor/rules/commerce-backend.mdc"];
+  return documents.reduce((sum, relative) => sum + validateLinks(path.join(root, relative), root), 0) +
     ["tests", "benchmarks", "validation"].reduce((sum, directory) => sum + validateDocumentation(path.join(root, directory), root), 0);
-  const manifest = JSON.parse(fs.readFileSync(path.join(root, "plugin.json"), "utf8"));
+}
+
+function validateCanonicalManifest(root) {
+  const manifest = readJson(root, "plugin.json");
   // The portable schema marker hides bundled hooks in Codex CLI 0.153.2.
   assert.ok(!manifest.$schema, "Codex CLI 0.153.2 hook discovery requires omitting the portable schema marker");
   assert.equal(manifest.name, "commerce-backend-expert");
@@ -262,8 +311,12 @@ function validateRepository(root = repositoryRoot) {
   assert.ok(manifest.description?.trim());
   assert.equal(manifest.repository, "https://github.com/dakcoh/commerce-backend-expert", "Use the current repository URL");
   assert.equal(manifest.extensions?.["com.openai"]?.hooks, "./hooks/session.json");
+  return manifest;
+}
+
+function validateClientAdapters(root, manifest) {
   for (const client of ["codex", "claude", "cursor"]) {
-    const adapter = JSON.parse(fs.readFileSync(path.join(root, `.${client}-plugin/plugin.json`), "utf8"));
+    const adapter = readJson(root, `.${client}-plugin/plugin.json`);
     for (const key of ["name", "version", "description", "repository"]) assert.equal(adapter[key], manifest[key], `${client}: inconsistent ${key}`);
     assert.equal(adapter.skills, "./skills/", `${client}: must use canonical skills`);
     assert.ok(!adapter.mcpServers, `${client}: MCP must not run by default`);
@@ -271,17 +324,22 @@ function validateRepository(root = repositoryRoot) {
     else assert.equal(adapter.hooks, "./hooks/session.json", `${client}: must use session hooks only`);
     if (client === "codex") assert.deepEqual(adapter.interface, manifest.extensions["com.openai"].interface);
   }
+}
+
+function validateMarketplaces(root, manifest) {
   for (const [relative, source] of [[".agents/plugins/marketplace.json", {source: "local", path: "./"}], [".claude-plugin/marketplace.json", "./"]]) {
-    const catalog = JSON.parse(fs.readFileSync(path.join(root, relative), "utf8"));
+    const catalog = readJson(root, relative);
     assert.equal(catalog.name, "commerce-context-mcp", "Keep the marketplace ID stable for existing v0.3.0 installations");
     assert.equal(catalog.plugins.length, 1);
     assert.equal(catalog.plugins[0].name, manifest.name, "Marketplace must reference the canonical plugin");
     assert.deepEqual(catalog.plugins[0].source, source, "Marketplace must install the repository root");
   }
+}
+
+function validateSessionHooks(root) {
   assert.ok(!fs.existsSync(path.join(root, "hooks/hooks.json")), "Optional hooks must not be auto-discovered");
-  const session = JSON.parse(fs.readFileSync(path.join(root, "hooks/session.json"), "utf8"));
+  const session = readJson(root, "hooks/session.json");
   assert.deepEqual(Object.keys(session.hooks), ["SessionStart", "UserPromptSubmit"]);
-  const sessionCommand = 'node -e "require(require(\'path\').join(process.env.PLUGIN_ROOT || process.env.CLAUDE_PLUGIN_ROOT, \'hooks/session.js\')).main()"';
   for (const [event, groups] of Object.entries(session.hooks)) {
     assert.equal(groups.length, 1); assert.equal(groups[0].hooks.length, 1);
     assert.deepEqual(groups[0].hooks[0], {type: "command", command: sessionCommand, timeout: 5});
@@ -289,28 +347,48 @@ function validateRepository(root = repositoryRoot) {
     else assert.ok(!groups[0].matcher);
   }
   assert.ok(fs.statSync(path.join(root, "hooks/session.js")).isFile());
-  const openclaw = JSON.parse(fs.readFileSync(path.join(root, ".openclaw/skills.example.json"), "utf8"));
+}
+
+function validateOpenclawExample(root) {
+  const openclaw = readJson(root, ".openclaw/skills.example.json");
   assert.equal(openclaw.skills.load.extraDirs.length, 1);
   assert.ok(openclaw.skills.load.extraDirs[0].endsWith("/commerce-backend-expert/skills"));
+}
+
+// Optional contributor hooks: they only register the knowledge validator and are never enabled by default.
+function validateDevelopmentHooks(root) {
   for (const client of ["claude", "cursor"]) {
-    const hooks = JSON.parse(fs.readFileSync(path.join(root, `hooks/${client}.json`), "utf8"));
+    const hooks = readJson(root, `hooks/${client}.json`);
     const event = client === "claude" ? "PostToolUse" : "afterFileEdit";
     assert.deepEqual(Object.keys(hooks.hooks), [event]);
     const handlers = hooks.hooks[event];
     const command = client === "claude" ? handlers[0].hooks[0].command : handlers[0].command;
     assert.ok(command.includes("/hooks/validate-knowledge.js"));
   }
-  return {...result, documentationLinks, reviewLinks, validationLinks, skills: 1 + workflowSkills.length, clientManifests: 3};
+}
+
+function validateRepository(root = repositoryRoot) {
+  root = path.resolve(root);
+  validateRemovedRuntime(root);
+  const result = validateSkill(path.join(root, "skills/commerce-backend-expert"));
+  const quality = assessQuality(result.rules, readJson(root, "scripts/quality-baseline.json"));
+  assert.equal(quality.errors.length, 0, "Knowledge quality: " + quality.errors.join("; "));
+  const [reviewLinks, validationLinks] = validateWorkflowSkills(root);
+  const documentationLinks = validateDocumentLinks(root);
+  const manifest = validateCanonicalManifest(root);
+  validateClientAdapters(root, manifest);
+  validateMarketplaces(root, manifest);
+  validateSessionHooks(root);
+  validateOpenclawExample(root);
+  validateDevelopmentHooks(root);
+  return {...result, quality, documentationLinks, reviewLinks, validationLinks, skills: 1 + workflowSkills.length, clientManifests: 3};
 }
 
 if (require.main === module) {
   try {
     const result = validateRepository();
-    if (process.argv[2]) {
-      const baseline = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
-      compareBaseline(result.rules, baseline);
-    }
-    console.log(JSON.stringify({rules: result.rules.length, indexes: result.indexes, files: result.files, localLinks: result.links, reviewLinks: result.reviewLinks, validationLinks: result.validationLinks, skills: result.skills, documentationLinks: result.documentationLinks, clientManifests: result.clientManifests, baselineParity: Boolean(process.argv[2])}));
+    console.log(JSON.stringify({rules: result.rules.length, indexes: result.indexes, files: result.files, localLinks: result.links, reviewLinks: result.reviewLinks, validationLinks: result.validationLinks, skills: result.skills, documentationLinks: result.documentationLinks, clientManifests: result.clientManifests, reviewLevels: result.quality.reviewLevels, qualityWarnings: result.quality.warnings.length}));
+    if (process.argv.includes("--verbose")) for (const warning of result.quality.warnings) console.error("warning: " + warning);
   } catch (error) { console.error(error.message); process.exitCode = 1; }
 }
-module.exports = {parseRule, validateRules, validateLinks, validateFrontmatter, validateSkill, validateRepository, compareBaseline};
+module.exports = {parseRule, validateRules, assessQuality, namesAiReviewer, validateLinks, validateFrontmatter, validateSkill, validateRepository};

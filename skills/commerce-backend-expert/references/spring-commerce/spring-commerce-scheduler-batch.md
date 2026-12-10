@@ -5,7 +5,8 @@
 - category: batch
 - severity: medium
 - status: active
-- evidenceLevel: project-guidance
+- reviewLevel: unreviewed
+- evidenceLevel: external-source
 - owner: commerce-context-maintainers
 - verifiedBy: not-recorded
 - lastReviewedAt: not-recorded
@@ -18,13 +19,17 @@
 
 ## 적용 조건
 
-- spring-commerce 도메인의 batch 기능을 설계하거나 구현한다.
+- @Scheduled나 배치로 정산·예약 만료·결제 대사를 실행하며 다중 인스턴스 실행이나 중간 실패가 있을 수 있다.
 
 ## 적용하지 않는 조건
 
+- 정산 배치의 산정 기준·cutoff·체크포인트의 업무 규칙은 `settlement-cycle`이 다룬다.
+- Stream과 컬렉션의 대량 처리 원칙은 `java-collections-streams`가 다룬다.
+
 ## 전제
 
-- 실제 사업 정책과 외부 사업자 계약을 함께 확인한다.
+- 재실행에도 유지되는 처리 대상 업무키를 정의할 수 있다.
+- 다중 인스턴스에서 실행을 조정할 DB 락이나 ShedLock 같은 수단을 쓸 수 있다.
 
 ## 업무 맥락
 
@@ -53,15 +58,25 @@
 
 ## 출처
 
-### 프로젝트 관리 지식 — 외부 근거 미첨부
+### 프로젝트 관리 지식 — v0.2.2 이관 출처
 
-- source: src/main/resources/knowledge/spring-commerce.yml
+- source: https://github.com/dakcoh/commerce-backend-expert/blob/v0.2.2/src/main/resources/knowledge/spring-commerce.yml
 - type: project-guidance
-- sourceVersion: not-recorded
+- sourceVersion: v0.2.2
 - publishedAt: not-recorded
 - reviewedAt: not-recorded
-- accessedAt: not-recorded
+- accessedAt: 2026-12-10
 - note: 프로젝트가 관리하는 일반 설계 지침이다. 독립적인 외부 근거로 간주하지 말고, 고위험 결정은 최신 공식 자료로 확인한다.
+
+### Spring Batch — Configuring a Step for Restart
+
+- source: https://docs.spring.io/spring-batch/reference/step/chunk-oriented-processing/restart.html
+- type: official-documentation
+- sourceVersion: Spring Batch 6.1
+- publishedAt: not-recorded
+- reviewedAt: not-recorded
+- accessedAt: 2026-12-10
+- note: Step 재시작 횟수 제한(startLimit)과 완료된 Step의 재실행 허용(allowStartIfComplete) 설정을 확인했다. 업무키 기반 중복 방어와 다중 인스턴스 실행 조정은 이 문서가 다루지 않는다.
 
 ## 태그
 

@@ -18,6 +18,8 @@
 
 보고서와 JSON의 소스 커밋·작업 트리 상태·`committed`/`pushed` 값은 실험을 기록한 시점의 정보다. 자료를 나중에 커밋·공개해도 당시 측정값과 출처를 소급 변경하지 않는다. 기본 검사에서는 `tests/`·`benchmarks/`·`validation/` 아래의 Markdown 링크를 자동 탐색해 검사한다.
 
+## 이슈 처리 기록
+
 2026-10-27 사용자 요청으로 [#23](https://github.com/dakcoh/commerce-backend-expert/issues/23)은 결함 이슈에서 제외해 `not planned`로 종료했다. 실제 사업 환경 확인은 각 도입 환경의 검증 조건으로 남으며 `needs-review` 규칙의 승인을 의미하지 않는다. 이전 보고서에 있는 #23 대기 표시는 당시 상태다.
 
 같은 날 [#22](https://github.com/dakcoh/commerce-backend-expert/issues/22)는 파일 작업 종료 조건과 CSS 최소 편집으로 범위를 정리해 수정·회귀 후 종료했다. [최종 4작업 회귀와 앞선 실패 후보](results/2026-10-27-openclaw-fix.json)를 보존한다. 완료 범위는 기록한 Qwen 설정의 실제 파일 편집이며, 이전의 읽기 전용 전체 HTML 응답 생성·모든 모델의 자동 선택과 업무 추론까지 통과했다는 뜻은 아니다.

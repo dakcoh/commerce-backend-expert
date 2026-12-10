@@ -5,6 +5,7 @@
 - category: validation
 - severity: medium
 - status: active
+- reviewLevel: unreviewed
 - evidenceLevel: project-guidance
 - owner: commerce-context-maintainers
 - verifiedBy: not-recorded
@@ -18,22 +19,26 @@
 
 ## 적용 조건
 
-- coupon 도메인의 validation 기능을 설계하거나 구현한다.
+- 쿠폰을 주문에 적용하기 전에 유효 기간·사용 대상·중복 사용·사용 한도를 서버에서 검증한다.
 
 ## 적용하지 않는 조건
 
+- 선착순 발급의 수량 경합은 `coupon-issuance`, 할인 금액 계산은 `coupon-discount-calculation`이 다룬다.
+
 ## 전제
 
-- 실제 사업 정책과 외부 사업자 계약을 함께 확인한다.
+- 쿠폰 상태(예: ISSUED → USED)와 사용 대상 조건(카테고리·상품·최소 주문금액)이 서버에 저장되어 있다.
+- 유효 기간 판정에 서버 시간을 쓸 수 있다.
 
 ## 구현 가이드
 
-- 유효 기간: 발급일 기준 만료 여부 — 서버 시간 기준, 클라이언트 시간 믿지 말 것
+- 유효 기간: 쿠폰 정책의 기간(고정 기간 또는 발급일 기준 상대 기간)으로 만료를 판단한다. 서버 시간 기준이며 클라이언트 시간을 믿지 않는다. 기간 경계의 시간대(예: KST)와 끝 시각 포함 여부를 명시한다
 - 사용 대상 조건: 특정 카테고리/상품/최소 주문금액 제한 여부 확인
-- 중복 사용 여부: 이미 사용된 쿠폰인지 확인 (쿠폰 상태: ISSUED → USED)
+- 중복 사용 여부: 이미 사용된 쿠폰인지 확인 (쿠폰 상태: ISSUED → USED). 주문 대기 중 쿠폰을 RESERVED로 잡는 모델이면 RESERVED도 사용 중으로 본다
 - 1인 사용 한도: 동일 쿠폰 코드를 동일 유저가 여러 번 사용하는 시나리오 방어
 - 발급 대상 검증: 특정 유저에게만 발급된 쿠폰을 타인이 사용하는 시나리오 방어
 - 쿠폰 상태 업데이트 시 낙관락 또는 CAS(Compare-And-Swap) 처리 — 동시 요청으로 중복 사용 방지
+- 적용 시점 검증과 별개로 주문 생성 시점에 다시 검증한다. 장바구니에서 통과한 쿠폰도 주문 전에 만료되거나 조건이 바뀔 수 있다
 
 ## 피해야 할 패턴
 
@@ -46,17 +51,19 @@
 - [ ] 쿠폰 적용 대상 조건(카테고리/상품/최소금액)을 검증하는가?
 - [ ] 쿠폰 중복 사용 방지 (상태 USED 확인)가 있는가?
 - [ ] 쿠폰 상태 업데이트 시 동시성 제어(낙관락/CAS)가 있는가?
+- [ ] 다른 사용자에게 발급된 쿠폰의 사용을 거부하는가?
+- [ ] 주문 생성 시점에 쿠폰을 다시 검증하는가?
 
 ## 출처
 
-### 프로젝트 관리 지식 — 외부 근거 미첨부
+### 프로젝트 관리 지식 — v0.2.2 이관 출처
 
-- source: src/main/resources/knowledge/coupon.yml
+- source: https://github.com/dakcoh/commerce-backend-expert/blob/v0.2.2/src/main/resources/knowledge/coupon.yml
 - type: project-guidance
-- sourceVersion: not-recorded
+- sourceVersion: v0.2.2
 - publishedAt: not-recorded
 - reviewedAt: not-recorded
-- accessedAt: not-recorded
+- accessedAt: 2026-12-10
 - note: 프로젝트가 관리하는 일반 설계 지침이다. 독립적인 외부 근거로 간주하지 말고, 고위험 결정은 최신 공식 자료로 확인한다.
 
 ## 태그
