@@ -3,9 +3,10 @@
 - id: commerce-inventory-availability
 - domain: commerce
 - category: inventory
-- severity: medium
-- status: active
-- evidenceLevel: project-guidance
+- severity: high
+- status: needs-review
+- reviewLevel: unreviewed
+- evidenceLevel: external-source
 - owner: commerce-context-maintainers
 - verifiedBy: not-recorded
 - lastReviewedAt: not-recorded
@@ -18,13 +19,16 @@
 
 ## 적용 조건
 
-- commerce 도메인의 inventory 기능을 설계하거나 구현한다.
+- 재고 모델(예약형 또는 즉시 차감형)을 선택해 판매 가능 수량과 차감 시점을 정의한다.
 
 ## 적용하지 않는 조건
 
+- 조회 식과 단계별 흐름의 세부는 `available-stock-query`·`stock-reservation`, 동시성 제어 방식은 `concurrency-optimistic`·`concurrency-pessimistic`·`concurrency-distributed`가 다룬다.
+
 ## 전제
 
-- 실제 사업 정책과 외부 사업자 계약을 함께 확인한다.
+- 재고 변경을 SKU·창고·변경 사유·참조 주문을 포함한 원장으로 기록할 수 있다.
+- 창고 단위 재고가 필요한지 확인할 수 있다.
 
 ## 업무 맥락
 
@@ -64,15 +68,35 @@
 
 ## 출처
 
-### 프로젝트 관리 지식 — 외부 근거 미첨부
+### 프로젝트 관리 지식 — v0.2.2 이관 출처
 
-- source: src/main/resources/knowledge/commerce.yml
+- source: https://github.com/dakcoh/commerce-backend-expert/blob/v0.2.2/src/main/resources/knowledge/commerce.yml
 - type: project-guidance
-- sourceVersion: not-recorded
+- sourceVersion: v0.2.2
 - publishedAt: not-recorded
 - reviewedAt: not-recorded
-- accessedAt: not-recorded
+- accessedAt: 2026-12-10
 - note: 프로젝트가 관리하는 일반 설계 지침이다. 독립적인 외부 근거로 간주하지 말고, 고위험 결정은 최신 공식 자료로 확인한다.
+
+### PostgreSQL 18 — UPDATE
+
+- source: https://www.postgresql.org/docs/18/sql-update.html
+- type: official-documentation
+- sourceVersion: PostgreSQL 18
+- publishedAt: not-recorded
+- reviewedAt: not-recorded
+- accessedAt: 2026-12-10
+- note: UPDATE가 갱신된 행 수를 돌려준다는 점을 확인했다. DB 조건부 차감의 성공 판정 근거다.
+
+### PostgreSQL 18 — Transaction Isolation (Read Committed)
+
+- source: https://www.postgresql.org/docs/18/transaction-iso.html
+- type: official-documentation
+- sourceVersion: PostgreSQL 18
+- publishedAt: not-recorded
+- reviewedAt: not-recorded
+- accessedAt: 2026-12-10
+- note: Read Committed에서 동시 갱신된 행의 WHERE 조건을 다시 평가한다는 점을 확인했다. 재고 원장 설계와 안전재고 정책은 이 문서가 다루지 않는다.
 
 ## 태그
 

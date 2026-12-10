@@ -5,6 +5,7 @@
 - category: order
 - severity: medium
 - status: active
+- reviewLevel: unreviewed
 - evidenceLevel: project-guidance
 - owner: commerce-context-maintainers
 - verifiedBy: not-recorded
@@ -18,13 +19,17 @@
 
 ## 적용 조건
 
-- commerce 도메인의 order 기능을 설계하거나 구현한다.
+- 주문과 주문 라인의 상태를 전이시키고 전이 이력(사유·행위자·시각)을 남긴다.
 
 ## 적용하지 않는 조건
 
+- 결제 시도와 환불 거래의 상태 전이는 `payment-status-machine`, 결제 거래 원장은 `commerce-payment-ledger`가 다룬다.
+- 배송과 반품 물류의 상태 추적은 `commerce-fulfillment-reverse-logistics`가 다룬다.
+
 ## 전제
 
-- 실제 사업 정책과 외부 사업자 계약을 함께 확인한다.
+- 허용 상태 전이를 정의할 수 있다.
+- 주문 전체 상태와 주문 라인 상태를 분리해 저장할 수 있다.
 
 ## 업무 맥락
 
@@ -43,6 +48,8 @@
 - 결제 성공 후 PAID, 출고 준비 후 FULFILLING, 배송 완료 후 DELIVERED로 전이한다.
 - 부분 취소와 반품은 주문 라인 단위로 처리하고 주문 전체 상태를 다시 계산한다.
 - 사용자 취소 의사와 결제의 늦은 승인이 경합하면 원 결제 시도를 조회하고 조건부 상태 전이·멱등 보상으로 대사한다. 취소 요청만으로 승인 실패를 확정하거나 늦은 승인으로 취소 의사를 덮지 않는다.
+- 결제 대기 시간이 지난 CREATED 주문은 만료 상태로 전이하고 확보한 재고·쿠폰을 한 번만 해제한다. 만료 뒤 늦게 도착한 결제 승인은 취소 또는 보상 대상으로 대사한다.
+- DELIVERED 이후 구매 확정(고객 확정 또는 정책상 자동 확정)을 별도 전이로 기록한다. 정산·리뷰의 기준 이벤트로 쓸 수 있다.
 
 ## 기술 구현 참고
 
@@ -61,17 +68,18 @@
 - [ ] 주문과 주문 라인의 상태가 분리됐는가?
 - [ ] 허용 상태 전이 표가 있는가?
 - [ ] 상태 변경 이력과 동시성 제어가 있는가?
+- [ ] 결제 대기 만료 시 재고·쿠폰 해제와 늦은 승인 대사가 있는가?
 
 ## 출처
 
-### 프로젝트 관리 지식 — 외부 근거 미첨부
+### 프로젝트 관리 지식 — v0.2.2 이관 출처
 
-- source: src/main/resources/knowledge/commerce.yml
+- source: https://github.com/dakcoh/commerce-backend-expert/blob/v0.2.2/src/main/resources/knowledge/commerce.yml
 - type: project-guidance
-- sourceVersion: not-recorded
+- sourceVersion: v0.2.2
 - publishedAt: not-recorded
 - reviewedAt: not-recorded
-- accessedAt: not-recorded
+- accessedAt: 2026-12-10
 - note: 프로젝트가 관리하는 일반 설계 지침이다. 독립적인 외부 근거로 간주하지 말고, 고위험 결정은 최신 공식 자료로 확인한다.
 
 ## 태그

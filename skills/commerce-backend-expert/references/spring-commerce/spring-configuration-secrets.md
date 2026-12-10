@@ -3,9 +3,10 @@
 - id: spring-configuration-secrets
 - domain: spring-commerce
 - category: configuration
-- severity: medium
-- status: active
-- evidenceLevel: project-guidance
+- severity: high
+- status: needs-review
+- reviewLevel: unreviewed
+- evidenceLevel: external-source
 - owner: commerce-context-maintainers
 - verifiedBy: not-recorded
 - lastReviewedAt: not-recorded
@@ -18,13 +19,16 @@ PG 키, JWT secret, 외부 API endpoint, feature flag는 환경별 설정으로 
 
 ## 적용 조건
 
-- spring-commerce 도메인의 configuration 기능을 설계하거나 구현한다.
+- PG 키·JWT secret·외부 endpoint·feature flag를 환경별 설정으로 관리한다.
 
 ## 적용하지 않는 조건
 
+- 개인정보와 결제 민감 정보의 저장·마스킹 기준은 `commerce-security-privacy`, 인가 규칙은 `spring-security-authz`가 다룬다.
+
 ## 전제
 
-- 실제 사업 정책과 외부 사업자 계약을 함께 확인한다.
+- 환경 변수·vault·secret manager 중 하나로 Secret을 주입할 수 있다.
+- dev·local·staging·prod 프로필을 분리할 수 있다.
 
 ## 업무 맥락
 
@@ -35,8 +39,9 @@ PG 키, JWT secret, 외부 API endpoint, feature flag는 환경별 설정으로 
 
 - @ConfigurationProperties로 설정을 타입 안전하게 바인딩하고 검증한다.
 - dev, local, staging, prod profile을 분리하고 기본값이 운영 사고를 만들지 않게 한다.
-- Secret은 환경 변수, vault, secret manager로 주입한다.
+- Secret은 환경 변수, vault, secret manager로 주입한다. 환경 변수는 비밀값 보관에 한계가 있으므로 마운트된 Secret(Spring Boot configtree)이나 secret manager를 우선 검토한다.
 - 설정 값 출력 로그에서 key, token, secret, password를 마스킹한다.
+- @ConfigurationProperties 클래스에 @Validated와 Bean Validation 제약을 붙여 잘못된 설정으로 기동하지 않게 한다.
 
 ## 피해야 할 패턴
 
@@ -52,15 +57,25 @@ PG 키, JWT secret, 외부 API endpoint, feature flag는 환경별 설정으로 
 
 ## 출처
 
-### 프로젝트 관리 지식 — 외부 근거 미첨부
+### 프로젝트 관리 지식 — v0.2.2 이관 출처
 
-- source: src/main/resources/knowledge/spring-commerce.yml
+- source: https://github.com/dakcoh/commerce-backend-expert/blob/v0.2.2/src/main/resources/knowledge/spring-commerce.yml
 - type: project-guidance
-- sourceVersion: not-recorded
+- sourceVersion: v0.2.2
 - publishedAt: not-recorded
 - reviewedAt: not-recorded
-- accessedAt: not-recorded
+- accessedAt: 2026-12-10
 - note: 프로젝트가 관리하는 일반 설계 지침이다. 독립적인 외부 근거로 간주하지 말고, 고위험 결정은 최신 공식 자료로 확인한다.
+
+### Spring Boot — Externalized Configuration
+
+- source: https://docs.spring.io/spring-boot/reference/features/external-config.html
+- type: official-documentation
+- sourceVersion: Spring Boot 4.2
+- publishedAt: not-recorded
+- reviewedAt: not-recorded
+- accessedAt: 2026-12-10
+- note: PropertySource 우선순위, 환경 변수로 비밀값을 보관할 때의 한계와 configtree로 Kubernetes·Docker Secret을 읽는 방법, @Validated를 통한 @ConfigurationProperties 검증을 확인했다. 로그 마스킹과 프로필 분리 정책은 이 문서가 정하지 않는다.
 
 ## 태그
 

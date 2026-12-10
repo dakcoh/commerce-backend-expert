@@ -3,9 +3,10 @@
 - id: commerce-payment-ledger
 - domain: commerce
 - category: payment
-- severity: medium
-- status: active
-- evidenceLevel: project-guidance
+- severity: high
+- status: needs-review
+- reviewLevel: unreviewed
+- evidenceLevel: external-source
 - owner: commerce-context-maintainers
 - verifiedBy: not-recorded
 - lastReviewedAt: not-recorded
@@ -18,13 +19,17 @@
 
 ## 적용 조건
 
-- commerce 도메인의 payment 기능을 설계하거나 구현한다.
+- 결제 승인·매입·취소·환불 거래를 주문 상태와 분리된 누적 원장으로 기록한다.
 
 ## 적용하지 않는 조건
 
+- 결제 상태 전이의 가드와 활성 시도 선점은 `payment-status-machine`, 응답 유실 후 조회·대사는 `network-cancellation`, 웹훅 응답 규약은 `webhook-handling`이 다룬다.
+- 환불의 라인·수량 점유는 `partial-refund`가 다룬다.
+
 ## 전제
 
-- 실제 사업 정책과 외부 사업자 계약을 함께 확인한다.
+- 결제 시도마다 업무키를 영속 저장할 수 있다.
+- PG 결제 식별자와 승인·부분 취소별 거래 식별자를 기록할 수 있다.
 
 ## 업무 맥락
 
@@ -65,15 +70,25 @@
 
 ## 출처
 
-### 프로젝트 관리 지식 — 외부 근거 미첨부
+### 프로젝트 관리 지식 — v0.2.2 이관 출처
 
-- source: src/main/resources/knowledge/commerce.yml
+- source: https://github.com/dakcoh/commerce-backend-expert/blob/v0.2.2/src/main/resources/knowledge/commerce.yml
 - type: project-guidance
+- sourceVersion: v0.2.2
+- publishedAt: not-recorded
+- reviewedAt: not-recorded
+- accessedAt: 2026-12-10
+- note: 프로젝트가 관리하는 일반 설계 지침이다. 독립적인 외부 근거로 간주하지 말고, 고위험 결정은 최신 공식 자료로 확인한다.
+
+### 토스페이먼츠 — 코어 API Payment 객체
+
+- source: https://docs.tosspayments.com/reference
+- type: official-documentation
 - sourceVersion: not-recorded
 - publishedAt: not-recorded
 - reviewedAt: not-recorded
-- accessedAt: not-recorded
-- note: 프로젝트가 관리하는 일반 설계 지침이다. 독립적인 외부 근거로 간주하지 말고, 고위험 결정은 최신 공식 자료로 확인한다.
+- accessedAt: 2026-12-10
+- note: Payment 객체가 최초 결제 금액(totalAmount)을 유지하고, 취소 이력 배열(cancels)과 남은 취소 가능 금액(balanceAmount), 부분 취소 상태(PARTIAL_CANCELED)를 따로 둔다는 점을 확인했다. 한 PG의 응답 구조이며 다른 PG나 내부 원장 설계를 입증하지 않는다.
 
 ## 태그
 

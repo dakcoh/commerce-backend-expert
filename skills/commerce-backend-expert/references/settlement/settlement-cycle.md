@@ -5,11 +5,12 @@
 - category: cycle
 - severity: high
 - status: needs-review
+- reviewLevel: ai-reviewed
 - evidenceLevel: external-source
 - owner: commerce-context-maintainers
 - verifiedBy: Codex (AI 문서 검토)
 - lastReviewedAt: 2026-10-24
-- changeNote: chunk·업무키·체크포인트와 페이징/스트리밍의 범위를 검토했다. 실제 재시작·대규모 처리와 계약상 cutoff는 미검증이다.
+- changeNote: chunk·업무키·체크포인트와 페이징/스트리밍의 범위를 검토했다. 실제 재시작·대규모 처리와 계약상 cutoff는 미검증이다. 2026-12-10: 적용·비적용·전제 조건을 규칙 본문과 인접 규칙의 범위로 구체화했다(AI 작성, 사람 검토 전).
 - jurisdiction: KR
 
 ## 요약
@@ -21,6 +22,9 @@
 - 정산 대상 거래를 배치로 확정하며 동시 실행·재시작이 같은 업무 효과를 중복 반영할 수 있다.
 
 ## 적용하지 않는 조건
+
+- 확정 후 금액·건수 대사와 타임존 기준은 `settlement-integrity`가 다룬다.
+- 실제 이체 실행과 이중 지급 방어는 `settlement-payout`이 다룬다.
 
 ## 전제
 
@@ -51,14 +55,14 @@
 
 ## 출처
 
-### 프로젝트 관리 지식 — 이관 출처
+### 프로젝트 관리 지식 — v0.2.2 이관 출처
 
-- source: src/main/resources/knowledge/settlement.yml
+- source: https://github.com/dakcoh/commerce-backend-expert/blob/v0.2.2/src/main/resources/knowledge/settlement.yml
 - type: project-guidance
-- sourceVersion: not-recorded
+- sourceVersion: v0.2.2
 - publishedAt: not-recorded
 - reviewedAt: not-recorded
-- accessedAt: not-recorded
+- accessedAt: 2026-12-10
 - note: 프로젝트가 관리하는 일반 설계 지침이다. 독립적인 외부 근거로 간주하지 말고, 고위험 결정은 최신 공식 자료로 확인한다.
 
 ### Spring Batch — Chunk-oriented Processing

@@ -5,7 +5,8 @@
 - category: cache
 - severity: medium
 - status: active
-- evidenceLevel: project-guidance
+- reviewLevel: unreviewed
+- evidenceLevel: external-source
 - owner: commerce-context-maintainers
 - verifiedBy: not-recorded
 - lastReviewedAt: not-recorded
@@ -18,13 +19,16 @@ Redis를 빠른 조회와 접수 제어에 사용하되 주문·결제·정산�
 
 ## 적용 조건
 
-- spring-commerce 도메인의 cache 기능을 설계하거나 구현한다.
+- Redis 캐시를 조회 가속이나 접수 제어에 사용한다.
 
 ## 적용하지 않는 조건
 
+- 선착순 쿠폰 발급의 원자적 처리는 `coupon-issuance`, 분산 락은 `concurrency-distributed`가 다룬다.
+
 ## 전제
 
-- 실제 사업 정책과 외부 사업자 계약을 함께 확인한다.
+- 캐시한 조회의 허용 stale time을 정할 수 있다.
+- 캐시와 DB 원장의 불일치를 보정하는 작업을 둘 수 있다.
 
 ## 업무 맥락
 
@@ -52,15 +56,25 @@ Redis를 빠른 조회와 접수 제어에 사용하되 주문·결제·정산�
 
 ## 출처
 
-### 프로젝트 관리 지식 — 외부 근거 미첨부
+### 프로젝트 관리 지식 — v0.2.2 이관 출처
 
-- source: src/main/resources/knowledge/spring-commerce.yml
+- source: https://github.com/dakcoh/commerce-backend-expert/blob/v0.2.2/src/main/resources/knowledge/spring-commerce.yml
 - type: project-guidance
-- sourceVersion: not-recorded
+- sourceVersion: v0.2.2
 - publishedAt: not-recorded
 - reviewedAt: not-recorded
-- accessedAt: not-recorded
+- accessedAt: 2026-12-10
 - note: 프로젝트가 관리하는 일반 설계 지침이다. 독립적인 외부 근거로 간주하지 말고, 고위험 결정은 최신 공식 자료로 확인한다.
+
+### Redis — Persistence
+
+- source: https://redis.io/docs/latest/operate/oss_and_stack/management/persistence/
+- type: official-documentation
+- sourceVersion: redis.io latest
+- publishedAt: not-recorded
+- reviewedAt: not-recorded
+- accessedAt: 2026-12-10
+- note: RDB 스냅샷은 비정상 종료 시 최근 몇 분의 데이터를, AOF(fsync everysec)는 약 1초의 쓰기를 잃을 수 있다는 설명을 확인했다. Redis를 최종 원장으로 쓰지 않는 근거다. 관리형 Redis의 보장 수준은 확인하지 않았다.
 
 ## 태그
 

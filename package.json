@@ -2,6 +2,9 @@
   "name": "commerce-backend-expert",
   "private": true,
   "type": "commonjs",
+  "engines": {
+    "node": ">=22.23.4"
+  },
   "scripts": {
     "check": "node scripts/validate-skills.js",
     "test": "node --test tests/*.test.js",

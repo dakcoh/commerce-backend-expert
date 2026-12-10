@@ -5,11 +5,12 @@
 - category: payout
 - severity: high
 - status: needs-review
+- reviewLevel: ai-reviewed
 - evidenceLevel: external-source
 - owner: commerce-context-maintainers
 - verifiedBy: Codex (AI 문서 검토)
 - lastReviewedAt: 2026-10-24
-- changeNote: 요청 접수와 실제 지급 완료·미확정 확보액·원천징수 조건을 검토했다. 실제 은행·PG 결과와 개별 세무 판단은 미검증이다.
+- changeNote: 요청 접수와 실제 지급 완료·미확정 확보액·원천징수 조건을 검토했다. 실제 은행·PG 결과와 개별 세무 판단은 미검증이다. 2026-12-10: 적용·비적용·전제 조건을 규칙 본문과 인접 규칙의 범위로 구체화했다(AI 작성, 사람 검토 전).
 - jurisdiction: KR
 
 ## 요약
@@ -18,13 +19,17 @@
 
 ## 적용 조건
 
-- settlement 도메인의 payout 기능을 설계하거나 구현한다.
+- 확정된 정산액을 은행 이체 같은 외부 지급 수단으로 판매자에게 지급한다.
 
 ## 적용하지 않는 조건
 
+- 정산 금액을 산정·확정하는 배치는 `settlement-cycle`, 확정 후 금액·건수 대사는 `settlement-integrity`가 다룬다.
+- 원천징수와 세금계산서의 판단은 `settlement-tax`가 다룬다.
+
 ## 전제
 
-- 실제 사업 정책과 외부 사업자 계약을 함께 확인한다.
+- 정산 확정과 지급 시도를 서로 다른 상태로 저장한다.
+- 외부 기관의 멱등성 지원 범위와 이체 결과 조회 방법을 확인할 수 있다.
 
 ## 구현 가이드
 
@@ -57,14 +62,14 @@
 
 ## 출처
 
-### 프로젝트 관리 지식 — 이관 출처
+### 프로젝트 관리 지식 — v0.2.2 이관 출처
 
-- source: src/main/resources/knowledge/settlement.yml
+- source: https://github.com/dakcoh/commerce-backend-expert/blob/v0.2.2/src/main/resources/knowledge/settlement.yml
 - type: project-guidance
-- sourceVersion: not-recorded
+- sourceVersion: v0.2.2
 - publishedAt: not-recorded
 - reviewedAt: not-recorded
-- accessedAt: not-recorded
+- accessedAt: 2026-12-10
 - note: 프로젝트가 관리하는 일반 설계 지침이다. 독립적인 외부 근거로 간주하지 말고, 고위험 결정은 최신 공식 자료로 확인한다.
 
 ### 토스페이먼츠 — 지급대행 v2

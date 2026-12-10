@@ -5,7 +5,8 @@
 - category: claim
 - severity: medium
 - status: active
-- evidenceLevel: project-guidance
+- reviewLevel: unreviewed
+- evidenceLevel: external-source
 - owner: commerce-context-maintainers
 - verifiedBy: not-recorded
 - lastReviewedAt: not-recorded
@@ -18,13 +19,17 @@
 
 ## 적용 조건
 
-- commerce 도메인의 claim 기능을 설계하거나 구현한다.
+- 고객이 취소·교환·반품·환불을 요청하고 승인·회수·검수·환불로 이어지는 흐름을 설계한다.
 
 ## 적용하지 않는 조건
 
+- 환불 금액 한도와 라인·수량 점유 검증은 `partial-refund`, 반품 물류와 재고 복구 판단은 `commerce-fulfillment-reverse-logistics`가 다룬다.
+- 청약철회 가능 기간·제한 사유·환급 기한 같은 법정 요건은 `commerce-withdrawal-refund`가 다룬다.
+
 ## 전제
 
-- 실제 사업 정책과 외부 사업자 계약을 함께 확인한다.
+- 귀책 주체와 비용 부담 주체를 기록할 수 있다.
+- 클레임 요청을 주문 상태와 분리된 이력으로 저장할 수 있다.
 
 ## 업무 맥락
 
@@ -36,6 +41,7 @@
 - claim_request는 주문 상태 변경과 분리해 이력으로 관리한다.
 - 귀책 주체와 비용 부담 주체를 기록한다.
 - 교환과 반품은 회수 및 검수 결과에 따라 후속 처리가 달라진다.
+- 국내 통신판매의 단순 변심 철회(전자상거래법 제17조제1항)는 반환 비용을 소비자가, 표시·광고 또는 계약과 다른 이행에 따른 철회(제17조제3항)는 통신판매업자가 부담한다. 귀책 기록은 이 구분과 일치시킨다.
 
 ## 권장 흐름
 
@@ -64,15 +70,25 @@
 
 ## 출처
 
-### 프로젝트 관리 지식 — 외부 근거 미첨부
+### 프로젝트 관리 지식 — v0.2.2 이관 출처
 
-- source: src/main/resources/knowledge/commerce.yml
+- source: https://github.com/dakcoh/commerce-backend-expert/blob/v0.2.2/src/main/resources/knowledge/commerce.yml
 - type: project-guidance
-- sourceVersion: not-recorded
+- sourceVersion: v0.2.2
 - publishedAt: not-recorded
 - reviewedAt: not-recorded
-- accessedAt: not-recorded
+- accessedAt: 2026-12-10
 - note: 프로젝트가 관리하는 일반 설계 지침이다. 독립적인 외부 근거로 간주하지 말고, 고위험 결정은 최신 공식 자료로 확인한다.
+
+### 전자상거래 등에서의 소비자보호에 관한 법률 제18조제9항·제10항
+
+- source: https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=282793&efYd=20260721
+- type: official-documentation
+- sourceVersion: 법률 제21312호; 시행 2026-07-21
+- publishedAt: not-recorded
+- reviewedAt: not-recorded
+- accessedAt: 2026-12-10
+- note: 제17조제1항 철회의 반환 비용은 소비자, 제17조제3항 철회의 반환 비용은 통신판매업자가 부담하고 철회를 이유로 위약금을 청구할 수 없다는 원문을 확인했다. 교환·CS 수동 조치의 내부 정책은 이 법이 정하지 않는다.
 
 ## 태그
 

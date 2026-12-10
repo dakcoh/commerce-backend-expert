@@ -19,7 +19,7 @@ for package in *.deb; do dpkg-deb -x "$package" root; done
 
 ```powershell
 ./scripts/smoke-runtime.ps1 `
-  -PostgresBin /mnt/c/project/commerce-context-mcp/output/runtime-tools/pg16/root/usr/lib/postgresql/16/bin `
+  -PostgresBin /absolute/path/to/output/runtime-tools/pg16/root/usr/lib/postgresql/16/bin `
   -GradlePath /absolute/path/to/gradle-8.14.5/bin/gradle.bat `
   -JavaHome /absolute/path/to/jdk-21
 ```

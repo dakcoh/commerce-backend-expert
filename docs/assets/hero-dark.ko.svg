@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 252" width="880" height="252" role="img" aria-labelledby="t">
+  <title id="t">예시: 응답이 유실된 환불을 새 키로 다시 요청하는 코드를 commerce-review가 출시 차단으로 판정</title>
+  <g fill="#0d1117" stroke="#3d444d">
+    <rect x=".5" y=".5" width="419" height="251" rx="10"/>
+    <rect x="460.5" y=".5" width="419" height="251" rx="10"/>
+  </g>
+  <path d="M1 46V11A10 10 0 0 1 11 1h398a10 10 0 0 1 10 10v35ZM461 46V11a10 10 0 0 1 10-10h398a10 10 0 0 1 10 10v35Z" fill="#151b23"/>
+  <path d="M1 46.5h418M461 46.5h418" stroke="#3d444d"/>
+  <rect x="1" y="102" width="418" height="38" fill="#3c1618"/>
+  <rect x="1" y="140" width="418" height="38" fill="#12261e"/>
+  <g font-family="-apple-system, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif" font-size="17" font-weight="600" fill="#f0f6fc">
+    <text x="22" y="30">코드 변경</text>
+    <text x="482" y="30">commerce-review</text>
+  </g>
+  <text x="400" y="30" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace" font-size="15" text-anchor="end" fill="#9198a1">RefundService.java</text>
+  <g font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace" font-size="15.5">
+    <g fill="#9198a1"><text x="22" y="85">41</text><text x="22" y="127">42</text><text x="22" y="165">42</text><text x="22" y="207">43</text></g>
+    <g fill="#f0f6fc"><text x="80" y="85">} catch (Timeout e) {</text><text x="80" y="207">}</text></g>
+    <g fill="#ffa198"><text x="56" y="127">-</text><text x="98" y="127">return unknown(key);</text></g>
+    <g fill="#7ee787"><text x="56" y="165">+</text><text x="98" y="165">return pg.refund(newKey());</text></g>
+  </g>
+  <path d="M419 159h12q8 0 8-8v-30q0-8 8-8h8" fill="none" stroke="#f85149" stroke-width="2"/>
+  <circle cx="419" cy="159" r="4.5" fill="#f85149"/>
+  <rect x="482" y="66" width="92" height="28" rx="14" fill="#3c1618"/>
+  <text x="528" y="86" font-family="-apple-system, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#f85149">출시 차단</text>
+  <rect x="461" y="108" width="4" height="58" fill="#f85149"/>
+  <g font-family="-apple-system, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif" font-size="15.5" fill="#f0f6fc">
+    <text x="482" y="130">응답이 유실된 환불을 새 키로 재요청합니다</text>
+    <text x="482" y="156" fill="#9198a1">첫 요청이 처리됐다면 같은 금액이 두 번 환불됩니다</text>
+    <text x="482" y="200" fill="#3fb950" font-weight="600">→ 원거래를 조회한 뒤 같은 키로만 재시도</text>
+  </g>
+  <text x="482" y="232" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace" font-size="13" fill="#9198a1">payment-idempotency.md · partial-refund.md</text>
+</svg>

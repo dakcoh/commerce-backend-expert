@@ -37,6 +37,15 @@ test("document anchors resolve Unicode, duplicate headings and fenced examples",
   assert.throws(() => validateLinks(file, dir), /Missing anchor/);
 });
 
+test("image display fragments are allowed but the image must exist", t => {
+  const dir = temporaryDirectory(t), file = path.join(dir, "guide.md");
+  fs.writeFileSync(path.join(dir, "hero.svg"), "<svg/>");
+  fs.writeFileSync(file, "![hero](hero.svg#gh-dark-mode-only)\n");
+  assert.equal(validateLinks(file, dir), 1);
+  fs.writeFileSync(file, "![hero](missing.svg#gh-dark-mode-only)\n");
+  assert.throws(() => validateLinks(file, dir), /ENOENT/);
+});
+
 test("each skill is usable when an installer copies only its selected directory", t => {
   for (const name of skillNames) {
     const destination = path.join(temporaryDirectory(t), name);
@@ -44,7 +53,7 @@ test("each skill is usable when an installer copies only its selected directory"
     validateFrontmatter(fs.readFileSync(path.join(destination, "SKILL.md"), "utf8"), name);
     validateLinks(path.join(destination, "SKILL.md"), destination);
     assert.equal(fs.readFileSync(path.join(destination, "LICENSE"), "utf8").replaceAll("\r\n", "\n"), fs.readFileSync(path.resolve(root, "../../LICENSE"), "utf8").replaceAll("\r\n", "\n"));
-    if (name === "commerce-backend-expert") assert.equal(validateSkill(destination).rules.length, 70);
+    if (name === "commerce-backend-expert") assert.equal(validateSkill(destination).rules.length, 76);
   }
 });
 

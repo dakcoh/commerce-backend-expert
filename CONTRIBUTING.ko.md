@@ -2,9 +2,9 @@
 
 [English](CONTRIBUTING.md) · 한국어
 
-규칙·검증 도구·클라이언트 설정을 수정하는 기여자를 위한 문서입니다. 스킬 사용법은 [README](README.ko.md)를 참고하세요.
+규칙·검증 도구·클라이언트 설정을 수정하는 기여자를 위한 문서입니다. 스킬 사용법은 [README](README.md)를 참고하세요.
 
-[검사 실행](#검증) · [수정할 파일](#수정-위치) · [지식 작성](#지식-작성-규칙) · [세션 훅](#세션-훅) · [편집 훅](#선택적-개발-훅) · [클라이언트 검증 현황](#클라이언트-확인)
+[검사 실행](#검증) · [수정할 파일](#수정-위치) · [지식 작성](#지식-작성-규칙) · [세션 훅](#세션-훅) · [편집 훅](#선택적-개발-훅) · [클라이언트 검증 현황](#클라이언트-확인) · [로컬 검증 스크립트](#로컬-검증-스크립트) · [검토 현황](#검토-현황)
 
 ## 검증
 
@@ -19,31 +19,23 @@ npm test
 
 | 명령 | 확인하는 내용 |
 |---|---|
-| `npm run check` | 필수 본문·메타데이터·검토 기록·근거·날짜, 색인·링크·앵커, 클라이언트 설정, 제거한 MCP 경로의 재등장 |
-| `npm test` | 가이드 삭제·잘못된 메타데이터·경로 이탈·색인 손상·훅 동작 등의 경계·회귀 사례 |
+| `npm run check` | 필수 본문·메타데이터·검토 기록·근거·날짜, 색인·링크·앵커, 클라이언트 설정, 제거한 MCP 경로의 재등장, 품질 기준선([scripts/quality-baseline.json](scripts/quality-baseline.json)) |
+| `npm test` | 가이드 삭제·잘못된 메타데이터·경로 이탈·색인 손상·훅 동작 등의 경계·회귀 사례, 한영 문서 구조 일치, Node.js 버전 정책 |
 
 두 명령은 LLM API나 외부 서비스를 호출하지 않습니다. 형식 검사 통과가 지침의 정확성이나 실제 DB·PG 동작을 보장하지는 않습니다.
 
-[CI](.github/workflows/ci.yml)는 Ubuntu·Windows·macOS에서 Node.js 24.22.1과 보안 패치가 적용된 Node.js 22.23.4로 같은 검사를 실행해 호환성을 확인하도록 구성되어 있습니다. 로컬 통과와 원격 CI 완료를 구분해 기록합니다.
+[CI](.github/workflows/ci.yml)는 Ubuntu·Windows·macOS에서 Node.js 24.22.1과 보안 패치가 적용된 Node.js 22.23.4로 같은 검사를 실행해 호환성을 확인하도록 구성되어 있습니다. 로컬 통과와 원격 CI 완료를 구분해 기록합니다. `package.json`의 `engines` 최저 버전은 CI의 가장 낮은 Node.js 버전과 같게 유지하며, 테스트가 이 일치를 확인합니다.
 
 <details>
-<summary>추가 검증: AI 행동과 이관 동등성</summary>
+<summary>추가 검증: AI 행동</summary>
 
 **AI 행동 평가:** [공개 실행 방법과 결과](benchmarks/README.md), [합성 개발 사례](benchmarks/scenarios.md)의 입력과 판정 기준을 사용합니다. 실제 읽은 문서와 해시, 최종 답변·diff, 실행한 테스트·결과, 미확인 조건을 기록합니다. 답변에 규칙 ID가 있다는 이유만으로 문서 적용을 합격 처리하지 않습니다.
-
-**이관 동등성:** 별도로 보관한 전체 규칙 JSON이 있을 때만 선택 인자로 전달합니다.
-
-```bash
-node scripts/validate-skills.js /path/to/baseline.json
-```
-
-이 비교는 전체 필드의 차이를 확인합니다. 일반 형식 검사는 구조적 누락을 잡지만 모든 의미 변경을 감지하지는 않습니다. 기준 JSON은 비교 증거로 보관하며 두 번째 지식 원본으로 관리하지 않습니다.
 
 </details>
 
 ## 수정 위치
 
-지식 원본은 `skills/commerce-backend-expert/`의 Markdown입니다. 대표 스킬·파트 색인 6개·규칙 70개를 관리합니다. 리뷰 스킬은 독립적으로 동작하고, 대표 스킬이 함께 제공될 때만 상세 규칙을 선택합니다.
+지식 원본은 `skills/commerce-backend-expert/`의 Markdown입니다. 대표 스킬·파트 색인 6개·규칙 76개를 관리합니다. 리뷰 스킬은 독립적으로 동작하고, 대표 스킬이 함께 제공될 때만 상세 규칙을 선택합니다.
 
 | 바꾸려는 내용 | 수정 위치 |
 |---|---|
@@ -90,14 +82,19 @@ SKILL.md frontmatter는 실제 YAML로 검사합니다. `name`·`description`은
 - 필수 본문이 없거나 비어 있으면 검사에 실패합니다. 환불 가이드 전체 삭제도 저장소 검사와 편집 훅에서 차단합니다.
 - `##` 제목은 검증기가 필드를 구분하는 기준입니다. `구현 가이드`·`전제`·체크리스트 등 목록 절에는 항목과 두 칸 들여쓰기를 사용하며 소제목을 넣지 않습니다. `업무 맥락`·독립적인 `판단 근거` 등 자유 텍스트 절에서만 `###` 이하 소제목을 사용할 수 있습니다.
 - `판단 근거`는 요약·업무 맥락과 다른 설명이 있을 때만 둡니다. 생략하면 검사기는 업무 맥락 또는 요약으로 비교 필드를 복원하므로 같은 문장을 복제하지 않습니다.
+- `관련 규칙`을 두면 `검토 체크리스트` 다음, `출처` 앞에 두고 같은 스킬 안의 상대 경로(`../파트/규칙ID.md`)로 링크합니다.
 - `출처` 안에서는 각 `###` 제목 아래의 근거 필드 구조를 유지합니다.
 - `적용 조건`·`전제`·`적용하지 않는 조건` 절을 모두 유지합니다. 전제는 비워두지 않습니다. 예외가 없으면 `적용하지 않는 조건`의 본문만 비워 두어, 의도적인 빈 값과 절 삭제를 구분합니다.
 
 ### 근거와 검토 상태
 
-- `status`, `severity`, `evidenceLevel`, `owner`를 실제 상태에 맞게 기록합니다.
+- `status`, `severity`, `reviewLevel`, `evidenceLevel`, `owner`를 실제 상태에 맞게 기록합니다.
+- `reviewLevel`은 `unreviewed`·`ai-reviewed`·`human-reviewed` 중 하나입니다. 검토 기록(`verifiedBy`)이 없으면 `unreviewed`이고, 검토자 이름에 AI·Codex·Claude·GPT가 들어가면 `human-reviewed`로 기록할 수 없습니다.
+- `severity`는 규칙을 어겼을 때 금액·재고 수량·법정 의무에 직접 오류가 생기고 사후 복구가 어려우면 `high` 이상입니다. 검토 기록이 없는 `high`·`critical` 규칙은 `active`로 둘 수 없습니다.
 - `verifiedBy`, `lastReviewedAt`, `changeNote`는 실제 검토에 근거해 기록합니다. 임의로 `not-recorded`를 채우거나 `needs-review`를 해제하지 않습니다. `active`도 정확성 인증은 아닙니다.
 - 공식 근거는 실제 확인한 주소·적용 범위·기준일을 남깁니다. 특정 PG 계약이나 회사 정책을 공통 정답으로 가정하지 않습니다.
+- 법령은 조·항 단위로 인용하고 `sourceVersion`에 법령 번호와 시행일을 적습니다. 원문을 읽지 않은 조항은 `note`에 확인하지 않았다고 적고 지침에 쓰지 않습니다. 블로그·뉴스만으로 근거를 삼지 않습니다.
+- 품질 검사(비적용 조건 누락, 상투적 적용 조건·전제, 삭제된 경로 출처, 외부 근거 없음)는 [scripts/quality-baseline.json](scripts/quality-baseline.json)에 올린 기존 규칙만 경고로 허용합니다. 새 결함은 실패하고, 해결된 결함을 기준선에 남겨도 실패합니다.
 - 회사 고유 자료·고객 정보·실제 키를 넣지 않습니다.
 
 ## 세션 훅
@@ -138,9 +135,29 @@ Codex CLI 0.153.2에서는 루트 manifest에 Agent Plugins `$schema`가 있으�
 
 플러그인 설치 시험은 별도의 `CODEX_HOME`과 작업 폴더에서 수행했으며 평소 사용자 설정은 변경하지 않았습니다. 런타임 시험용 패키지는 manifest·라이선스·모듈 범위 설정·라우팅 규칙·스킬·세션 훅만 포함했습니다. 버전 갱신 검사는 시험용 복사본에서 수행했습니다. 명시적 스킬 평가는 기존 인증을 CLI를 통해 사용하며 프로세스 안에서 평가용 지침·설정을 지정합니다. 배포 소스에는 한영 문서·마켓플레이스·개발 검사 도구도 포함합니다. 위 결과를 모든 클라이언트의 훅 실행 검증으로 확대하지 않습니다.
 
-고위험 규칙 19개 모두 2026-10-24에 공식 문서의 근거 범위와 적용·실패 조건을 대조하고 AI 문서 검토를 기록했습니다. PG·Redis·DB 운영 동작과 개별 세무·개인정보 판단은 확인하지 않았으므로 `needs-review` 19개를 유지합니다. 수정 내용·규칙별 미확인 조건·클라이언트 결과는 [후속 검토 기록](validation/followup-review.md)에 남겼습니다. 2026-10-23 모델 평가는 이번 규칙 변경 후 재실행한 결과가 아닙니다.
+<details>
+<summary>클라이언트 수동 검증 절차와 형식 기준</summary>
 
-이후 PostgreSQL 16.15·Redis 7.0.15·Spring/JPA의 [합성 런타임 사례 15개](validation/runtime/README.md)를 실제 실행했습니다. Lua 오류 전 쓰기가 남는 반례를 쿠폰 지침·체크리스트에 반영했습니다. 당시 기본 테스트 37개 및 운영 검증과 별도이며 JDK·Gradle·WSL은 이 선택적 시험에만 필요합니다. 실제 PG·운영 failover·사업 정책 승인은 미확인입니다. 모델 적용은 위의 별도 결과와 실패 범위를 따릅니다.
+1. [공식 구조](https://developers.openai.com/plugins/build/plugins)에 맞춘 시험용 로컬 마켓플레이스를 만들고 새 프로필을 준비합니다.
+2. 격리한 Codex CLI에서 `plugin marketplace add` → `plugin list --available` → `plugin add` → `plugin list` 순서로 설치·활성 상태를 확인합니다.
+3. 캐시와 소스를 비교하고 시험용 파일을 수정해 재설치합니다. 같은 버전 소스 갱신과 다른 버전 업데이트는 별도 항목으로 확인합니다.
+4. 스킬을 명시하지 않은 커머스 요청과 무관한 화면 작업으로 자동 선택·비선택을 확인합니다. 실제 문서 조회와 결과를 기록합니다.
+5. `plugin remove` 후 설치 목록·캐시를 확인하고 `plugin marketplace remove`를 실행합니다. 사용하는 클라이언트 훅도 별도로 확인합니다.
+
+Codex 설치 명령은 모델의 자동 선택을 검증하지 않습니다. Claude·Cursor·OpenClaw도 각 클라이언트의 새 프로필·설정에서 확인해야 합니다.
+
+형식 기준으로 사용한 공식 문서:
+
+- [Codex 플러그인](https://developers.openai.com/plugins/build/plugins)
+- [Claude 플러그인](https://code.claude.com/docs/en/plugins-reference)
+- [Cursor 플러그인](https://prod.cursor.com/docs/reference/plugins)·[훅](https://prod.cursor.com/docs/hooks)
+- [OpenClaw 번들](https://docs.openclaw.ai/plugins/bundles)·[스킬 경로](https://docs.openclaw.ai/tools/skills)
+
+</details>
+
+## 로컬 검증 스크립트
+
+설치·훅·클라이언트 확인을 로컬에서 반복하는 스크립트입니다. 모두 CI에서는 실행하지 않습니다.
 
 로컬 설치 시험은 모델·인증 정보 없이 재현할 수 있습니다. 결과는 무시되는 `output/plugin-smoke-*`에 남습니다.
 
@@ -178,31 +195,21 @@ node scripts/probe-openclaw-model.js /path/to/openclaw/openclaw.mjs http://127.0
 
 세션 훅의 로컬 실행 비용은 `npm run benchmark:hooks`로 30회씩 측정합니다. 실제 등록 명령과 빈 Node stdin 처리를 비교하며 모델·클라이언트 대기는 측정하지 않습니다. [수치·원시 기록](benchmarks/comparison-2026-10-26.md#세션-훅의-로컬-실행-비용)을 참고하세요.
 
-<details>
-<summary>클라이언트 수동 검증 절차와 형식 기준</summary>
+## 검토 현황
 
-1. [공식 구조](https://developers.openai.com/plugins/build/plugins)에 맞춘 시험용 로컬 마켓플레이스를 만들고 새 프로필을 준비합니다.
-2. 격리한 Codex CLI에서 `plugin marketplace add` → `plugin list --available` → `plugin add` → `plugin list` 순서로 설치·활성 상태를 확인합니다.
-3. 캐시와 소스를 비교하고 시험용 파일을 수정해 재설치합니다. 같은 버전 소스 갱신과 다른 버전 업데이트는 별도 항목으로 확인합니다.
-4. 스킬을 명시하지 않은 커머스 요청과 무관한 화면 작업으로 자동 선택·비선택을 확인합니다. 실제 문서 조회와 결과를 기록합니다.
-5. `plugin remove` 후 설치 목록·캐시를 확인하고 `plugin marketplace remove`를 실행합니다. 사용하는 클라이언트 훅도 별도로 확인합니다.
+규칙 76개 중 사람 검토(`human-reviewed`)를 마친 규칙은 없습니다. `needs-review` 34개 가운데 19개는 아래 AI 문서 검토를 기록했고, 15개는 검토 기록이 없습니다. 남은 검토는 [남은 작업](#남은-작업과-이전-기록)에서 추적합니다.
 
-Codex 설치 명령은 모델의 자동 선택을 검증하지 않습니다. Claude·Cursor·OpenClaw도 각 클라이언트의 새 프로필·설정에서 확인해야 합니다.
+고위험 규칙 19개 모두 2026-10-24에 공식 문서의 근거 범위와 적용·실패 조건을 대조하고 AI 문서 검토를 기록했습니다. PG·Redis·DB 운영 동작과 개별 세무·개인정보 판단은 확인하지 않았으므로 `needs-review` 19개를 유지합니다. 수정 내용·규칙별 미확인 조건·클라이언트 결과는 [후속 검토 기록](validation/followup-review.md)에 남겼습니다. 2026-10-23 모델 평가는 이번 규칙 변경 후 재실행한 결과가 아닙니다.
 
-형식 기준으로 사용한 공식 문서:
-
-- [Codex 플러그인](https://developers.openai.com/plugins/build/plugins)
-- [Claude 플러그인](https://code.claude.com/docs/en/plugins-reference)
-- [Cursor 플러그인](https://prod.cursor.com/docs/reference/plugins)·[훅](https://prod.cursor.com/docs/hooks)
-- [OpenClaw 번들](https://docs.openclaw.ai/plugins/bundles)·[스킬 경로](https://docs.openclaw.ai/tools/skills)
-
-</details>
+이후 PostgreSQL 16.15·Redis 7.0.15·Spring/JPA의 [합성 런타임 사례 15개](validation/runtime/README.md)를 실제 실행했습니다. Lua 오류 전 쓰기가 남는 반례를 쿠폰 지침·체크리스트에 반영했습니다. 당시 기본 테스트 37개 및 운영 검증과 별도이며 JDK·Gradle·WSL은 이 선택적 시험에만 필요합니다. 실제 PG·운영 failover·사업 정책 승인은 미확인입니다. 모델 적용은 위의 별도 결과와 실패 범위를 따릅니다.
 
 ## 남은 작업과 이전 기록
 
 - 자동 압축·다른 Codex/Claude 버전·Cursor IDE/마켓플레이스를 별도로 확인하고, [#22](https://github.com/dakcoh/commerce-backend-expert/issues/22)의 OpenClaw 로컬 모델 도구 호출·지침 준수 실패를 해결합니다.
 - 독립 채점·새 업무·자동 선택을 포함한 평가로 범위를 넓힙니다. [현재 반복 비교](benchmarks/comparison-2026-10-26.md)를 일반적인 품질·토큰 개선으로 확대하지 않습니다.
-- `needs-review` 규칙 19개에 기록한 실제 PG·DB·Redis·사업 정책의 미확인 조건은 [#23](https://github.com/dakcoh/commerce-backend-expert/issues/23)에서 운영 도입 전 검증으로 추적합니다.
+- AI 문서 검토를 마친 `needs-review` 규칙 19개에 기록한 실제 PG·DB·Redis·사업 정책의 미확인 조건은 [#23](https://github.com/dakcoh/commerce-backend-expert/issues/23)에서 운영 도입 전 검증으로 추적합니다.
+- 2026-12-10에 `high`로 올린 규칙 9개와 새 규칙 6개(청약철회, 현금영수증, 빌링키, 에스크로, 카카오페이 온라인 결제, 운영 런북)는 검토 기록이 없는 `needs-review`입니다. 사람 검토는 [#31](https://github.com/dakcoh/commerce-backend-expert/issues/31)에서 추적합니다.
+- 외부 근거 없이 프로젝트 지침만 있는 규칙 22개는 품질 기준선의 `noExternalEvidence`로 추적합니다.
 
 [#15](https://github.com/dakcoh/commerce-backend-expert/issues/15)의 설치·발견/Cursor 적용과 [#18](https://github.com/dakcoh/commerce-backend-expert/issues/18)의 공개 계약·합성 정책 검증은 완료 범위로 정리했습니다. 후속으로 옮긴 실패·미확인 조건은 해결됐다는 의미가 아닙니다.
 
@@ -213,7 +220,7 @@ Codex 설치 명령은 모델의 자동 선택을 검증하지 않습니다. Cla
 
 **MCP 전환:** 이 브랜치에서는 YAML 6개, Java MCP와 테스트, Gradle, npm 런처·JRE 준비, JAR/npm 게시 워크플로를 제거했습니다. 기존 v0.2.2는 [태그](https://github.com/dakcoh/commerce-backend-expert/tree/v0.2.2)에 보존했습니다. 임시 소스 백업·빌드 산출물은 정리했으며, 기존 MCP 실행·빌드는 해당 버전에서 확인합니다. 현재 브랜치는 예전 MCP 설정과 호환되지 않습니다.
 
-**과거 출처 경로:** 일부 규칙의 `src/main/resources/knowledge/*.yml`은 v0.2.2 당시의 출처 기록입니다. 현재 파일이나 런타임 의존성이 아닙니다. 필요한 경우 [당시 지식 소스](https://github.com/dakcoh/commerce-backend-expert/tree/v0.2.2/src/main/resources/knowledge)를 확인합니다.
+**과거 출처 경로:** 규칙의 "프로젝트 관리 지식 — v0.2.2 이관 출처"는 v0.2.2 태그의 YAML 파일을 가리킵니다. 현재 파일이나 런타임 의존성이 아니며 독립적인 외부 근거도 아닙니다. 전체 목록은 [당시 지식 소스](https://github.com/dakcoh/commerce-backend-expert/tree/v0.2.2/src/main/resources/knowledge)에서 확인합니다.
 
 </details>
 
