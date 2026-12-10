@@ -5,7 +5,8 @@
 - category: lifecycle
 - severity: medium
 - status: active
-- evidenceLevel: project-guidance
+- reviewLevel: unreviewed
+- evidenceLevel: external-source
 - owner: commerce-context-maintainers
 - verifiedBy: not-recorded
 - lastReviewedAt: not-recorded
@@ -21,6 +22,9 @@
 - 재고 모델의 수량 정의에 따라 조회와 주문 시점의 확보 조건을 설계한다.
 
 ## 적용하지 않는 조건
+
+- 예약·확정·복구의 단계 흐름은 `stock-reservation`이 다룬다.
+- 동시성 제어 방식은 `concurrency-optimistic`·`concurrency-pessimistic`·`concurrency-distributed`가 다룬다.
 
 ## 전제
 
@@ -50,15 +54,35 @@
 
 ## 출처
 
-### 프로젝트 관리 지식 — 외부 근거 미첨부
+### 프로젝트 관리 지식 — v0.2.2 이관 출처
 
-- source: src/main/resources/knowledge/inventory.yml
+- source: https://github.com/dakcoh/commerce-backend-expert/blob/v0.2.2/src/main/resources/knowledge/inventory.yml
 - type: project-guidance
-- sourceVersion: not-recorded
+- sourceVersion: v0.2.2
 - publishedAt: not-recorded
 - reviewedAt: not-recorded
-- accessedAt: not-recorded
+- accessedAt: 2026-12-10
 - note: 프로젝트가 관리하는 일반 설계 지침이다. 독립적인 외부 근거로 간주하지 말고, 고위험 결정은 최신 공식 자료로 확인한다.
+
+### PostgreSQL 18 — UPDATE
+
+- source: https://www.postgresql.org/docs/18/sql-update.html
+- type: official-documentation
+- sourceVersion: PostgreSQL 18
+- publishedAt: not-recorded
+- reviewedAt: not-recorded
+- accessedAt: 2026-12-10
+- note: UPDATE가 갱신된 행 수를 command tag(UPDATE count)로 돌려준다는 점을 확인했다. 조건부 차감의 성공 여부를 영향받은 행 수로 판단하는 근거다. 다른 DBMS의 반환 규칙은 확인하지 않았다.
+
+### PostgreSQL 18 — Transaction Isolation (Read Committed)
+
+- source: https://www.postgresql.org/docs/18/transaction-iso.html
+- type: official-documentation
+- sourceVersion: PostgreSQL 18
+- publishedAt: not-recorded
+- reviewedAt: not-recorded
+- accessedAt: 2026-12-10
+- note: Read Committed에서 동시 갱신된 행에 대해 UPDATE의 WHERE 조건을 갱신된 행 기준으로 다시 평가한다는 점을 확인했다. 재고 모델 선택은 이 문서가 다루지 않는다.
 
 ## 태그
 

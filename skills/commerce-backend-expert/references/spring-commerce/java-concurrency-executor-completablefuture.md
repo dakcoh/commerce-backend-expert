@@ -5,7 +5,8 @@
 - category: java-core
 - severity: medium
 - status: active
-- evidenceLevel: project-guidance
+- reviewLevel: unreviewed
+- evidenceLevel: external-source
 - owner: commerce-context-maintainers
 - verifiedBy: not-recorded
 - lastReviewedAt: not-recorded
@@ -18,13 +19,17 @@
 
 ## 적용 조건
 
-- spring-commerce 도메인의 java-core 기능을 설계하거나 구현한다.
+- Java 17 환경에서 @Async·Executor·CompletableFuture로 비동기 작업을 설계한다.
 
 ## 적용하지 않는 조건
 
+- Java가 아닌 언어에는 언어 기능의 세부를 그대로 적용하지 않고 같은 원칙만 참고한다.
+- 외부 호출의 재시도·타임아웃 정책은 `spring-resilience-retry-timeout`, 트랜잭션 경계는 `spring-commerce-transaction-boundary`가 다룬다.
+
 ## 전제
 
-- 실제 사업 정책과 외부 사업자 계약을 함께 확인한다.
+- 업무별 전용 Executor와 큐 크기 제한을 설정할 수 있다.
+- 비동기 작업이 커밋된 상태만 읽도록 흐름을 설계할 수 있다.
 
 ## 업무 맥락
 
@@ -52,15 +57,25 @@
 
 ## 출처
 
-### 프로젝트 관리 지식 — 외부 근거 미첨부
+### 프로젝트 관리 지식 — v0.2.2 이관 출처
 
-- source: src/main/resources/knowledge/spring-commerce.yml
+- source: https://github.com/dakcoh/commerce-backend-expert/blob/v0.2.2/src/main/resources/knowledge/spring-commerce.yml
 - type: project-guidance
-- sourceVersion: not-recorded
+- sourceVersion: v0.2.2
 - publishedAt: not-recorded
 - reviewedAt: not-recorded
-- accessedAt: not-recorded
+- accessedAt: 2026-12-10
 - note: 프로젝트가 관리하는 일반 설계 지침이다. 독립적인 외부 근거로 간주하지 말고, 고위험 결정은 최신 공식 자료로 확인한다.
+
+### Java SE 21 API — CompletableFuture
+
+- source: https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/CompletableFuture.html
+- type: official-documentation
+- sourceVersion: Java SE 21
+- publishedAt: not-recorded
+- reviewedAt: not-recorded
+- accessedAt: 2026-12-10
+- note: Executor를 명시하지 않은 async 메서드가 ForkJoinPool.commonPool()에서 실행된다는 점을 확인했다. 업무별 Executor 크기와 timeout 값은 이 문서가 정하지 않는다.
 
 ## 태그
 

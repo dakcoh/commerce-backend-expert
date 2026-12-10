@@ -1,0 +1,30 @@
+{
+  "emptyNonApplicability": [],
+  "genericApplicability": [],
+  "genericAssumptions": [],
+  "legacyEvidence": [],
+  "noExternalEvidence": [
+    "commerce-cart-checkout",
+    "commerce-catalog-model",
+    "commerce-channel-seller-distribution",
+    "commerce-customer-identity",
+    "commerce-membership-tier-benefits",
+    "commerce-operational-integrity",
+    "commerce-ops-slo-incident",
+    "commerce-order-lifecycle",
+    "commerce-promotion-allocation",
+    "commerce-search-discovery",
+    "commerce-settlement-reconciliation",
+    "coupon-ai-pitfalls-checklist",
+    "coupon-discount-calculation",
+    "coupon-validation",
+    "promotion-rules",
+    "ai-pitfalls-checklist",
+    "saga-pattern",
+    "payment-ai-pitfalls-checklist",
+    "settlement-ai-pitfalls-checklist",
+    "settlement-deduction",
+    "settlement-hold",
+    "settlement-statement"
+  ]
+}

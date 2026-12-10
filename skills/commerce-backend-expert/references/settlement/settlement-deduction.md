@@ -3,8 +3,9 @@
 - id: settlement-deduction
 - domain: settlement
 - category: deduction
-- severity: medium
-- status: active
+- severity: high
+- status: needs-review
+- reviewLevel: unreviewed
 - evidenceLevel: project-guidance
 - owner: commerce-context-maintainers
 - verifiedBy: not-recorded
@@ -18,13 +19,15 @@
 
 ## 적용 조건
 
-- settlement 도메인의 deduction 기능을 설계하거나 구현한다.
+- 정산액에서 수수료·분담금·반품·보정을 공제해 확정 순액을 계산한다.
 
 ## 적용하지 않는 조건
 
+- 반품·분쟁에 따른 산정 제외나 지급 보류는 `settlement-hold`, 세금 처리는 `settlement-tax`가 다룬다.
+
 ## 전제
 
-- 실제 사업 정책과 외부 사업자 계약을 함께 확인한다.
+- 매출 기초액·수수료율·분담 비율의 계약상 정책 버전을 원 거래별로 저장할 수 있다.
 
 ## 구현 가이드
 
@@ -34,6 +37,7 @@
 - 프로모션 분담금: 플랫폼 부담분 vs 셀러 부담분 비율 계산 필요
 - 쿠폰 분담금은 발행 주체와 실제 비용 부담 주체를 구분해 주문 당시 부담 배부를 따른다
 - 공제 후 금액이 음수(-)가 될 수 있음 → 다음 정산 주기로 이월하거나 셀러에게 별도 청구
+- 수수료 계산 단위(주문 라인별 또는 정산 합계)와 원 단위 처리 방식을 계약대로 고정한다. 계산 단위가 다르면 같은 거래도 합계가 달라진다
 
 ## 피해야 할 패턴
 
@@ -45,17 +49,18 @@
 - [ ] 이미 정산·지급된 건의 반품을 원 거래와 연결해 계약상 보정·상계·회수하는가?
 - [ ] 쿠폰/프로모션 분담금 비율 계산 로직이 있는가?
 - [ ] 정산 공제 후 음수 발생 케이스가 처리됐는가?
+- [ ] 수수료 계산 단위와 원 단위 처리 방식이 계약과 일치하는가?
 
 ## 출처
 
-### 프로젝트 관리 지식 — 외부 근거 미첨부
+### 프로젝트 관리 지식 — v0.2.2 이관 출처
 
-- source: src/main/resources/knowledge/settlement.yml
+- source: https://github.com/dakcoh/commerce-backend-expert/blob/v0.2.2/src/main/resources/knowledge/settlement.yml
 - type: project-guidance
-- sourceVersion: not-recorded
+- sourceVersion: v0.2.2
 - publishedAt: not-recorded
 - reviewedAt: not-recorded
-- accessedAt: not-recorded
+- accessedAt: 2026-12-10
 - note: 프로젝트가 관리하는 일반 설계 지침이다. 독립적인 외부 근거로 간주하지 말고, 고위험 결정은 최신 공식 자료로 확인한다.
 
 ## 태그

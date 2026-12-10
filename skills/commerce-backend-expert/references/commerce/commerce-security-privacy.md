@@ -5,11 +5,12 @@
 - category: security
 - severity: high
 - status: needs-review
+- reviewLevel: ai-reviewed
 - evidenceLevel: external-source
 - owner: commerce-context-maintainers
 - verifiedBy: Codex (AI 문서 검토)
 - lastReviewedAt: 2026-10-24
-- changeNote: 파기와 법정 분리 보존, 결제 인증정보의 승인 후 보관 금지를 구분했다. 실제 필드 분류·보존기간·보안 통제는 미검증이다.
+- changeNote: 파기와 법정 분리 보존, 결제 인증정보의 승인 후 보관 금지를 구분했다. 실제 필드 분류·보존기간·보안 통제는 미검증이다. 2026-12-10: 적용·비적용·전제 조건을 규칙 본문과 인접 규칙의 범위로 구체화했다(AI 작성, 사람 검토 전).
 - jurisdiction: KR
 
 ## 요약
@@ -18,13 +19,17 @@
 
 ## 적용 조건
 
-- commerce 도메인의 security 기능을 설계하거나 구현한다.
+- 고객·결제 정보를 저장하거나 운영자 화면·외부 연동으로 노출하는 기능을 설계하거나 구현한다.
 
 ## 적용하지 않는 조건
 
+- Spring Security 설정·JWT 검증·메서드 보안 같은 구현 수준은 `spring-security-authz`가 다룬다.
+- 개인정보 필드 분류·보존 기간·동의 문구의 법적 판단은 이 규칙이 확정하지 않으며 법무·보안 검토로 정한다.
+
 ## 전제
 
-- 실제 사업 정책과 외부 사업자 계약을 함께 확인한다.
+- 개인정보 필드 분류, 보존 기간, 접근 통제 기준은 사업자의 정책과 법무 검토로 확정되어 있거나 확정할 수 있다.
+- 결제 민감 인증정보의 처리 범위는 PG 계약과 PCI 적용 범위를 따른다.
 
 ## 업무 맥락
 
@@ -64,14 +69,14 @@
 
 ## 출처
 
-### 프로젝트 관리 지식 — 이관 출처
+### 프로젝트 관리 지식 — v0.2.2 이관 출처
 
-- source: src/main/resources/knowledge/commerce.yml
+- source: https://github.com/dakcoh/commerce-backend-expert/blob/v0.2.2/src/main/resources/knowledge/commerce.yml
 - type: project-guidance
-- sourceVersion: not-recorded
+- sourceVersion: v0.2.2
 - publishedAt: not-recorded
 - reviewedAt: not-recorded
-- accessedAt: not-recorded
+- accessedAt: 2026-12-10
 - note: 프로젝트가 관리하는 일반 설계 지침이다. 독립적인 외부 근거로 간주하지 말고, 고위험 결정은 최신 공식 자료로 확인한다.
 
 ### 개인정보 보호법 제21조 — 파기와 분리 보존

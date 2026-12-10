@@ -5,7 +5,8 @@
 - category: transaction
 - severity: medium
 - status: active
-- evidenceLevel: project-guidance
+- reviewLevel: unreviewed
+- evidenceLevel: external-source
 - owner: commerce-context-maintainers
 - verifiedBy: not-recorded
 - lastReviewedAt: not-recorded
@@ -18,13 +19,16 @@ DB 트랜잭션 안에서 외부 API를 오래 기다리지 말고, 로컬 상�
 
 ## 적용 조건
 
-- spring-commerce 도메인의 transaction 기능을 설계하거나 구현한다.
+- DB 상태 변경과 외부 API 호출이 한 흐름에 있어 트랜잭션 범위를 정한다.
 
 ## 적용하지 않는 조건
 
+- 낙관락 충돌 뒤의 재시도 경계와 외부 호출 재시도 정책은 `spring-resilience-retry-timeout`, 이벤트 발행은 `spring-commerce-events-outbox`가 다룬다.
+
 ## 전제
 
-- 실제 사업 정책과 외부 사업자 계약을 함께 확인한다.
+- 외부 API 호출 전후의 로컬 상태를 PENDING·UNCERTAIN 같은 상태로 기록할 수 있다.
+- @Transactional을 public application service 메서드에 둘 수 있다.
 
 ## 업무 맥락
 
@@ -37,6 +41,7 @@ DB 트랜잭션 안에서 외부 API를 오래 기다리지 말고, 로컬 상�
 - 외부 API 호출 전후의 로컬 상태를 PENDING, UNCERTAIN 같은 상태로 기록한다.
 - 외부 API 호출과 후속 처리는 Outbox, 이벤트, 스케줄러로 연결한다.
 - readOnly = true를 조회 트랜잭션에 적용하되 실제 쓰기가 섞이지 않도록 한다.
+- 같은 클래스 안에서 부른 @Transactional 메서드는 프록시를 거치지 않아 트랜잭션 설정이 적용되지 않는다. 경계가 필요한 메서드는 다른 빈의 공개 메서드로 호출한다.
 
 ## 피해야 할 패턴
 
@@ -52,15 +57,25 @@ DB 트랜잭션 안에서 외부 API를 오래 기다리지 말고, 로컬 상�
 
 ## 출처
 
-### 프로젝트 관리 지식 — 외부 근거 미첨부
+### 프로젝트 관리 지식 — v0.2.2 이관 출처
 
-- source: src/main/resources/knowledge/spring-commerce.yml
+- source: https://github.com/dakcoh/commerce-backend-expert/blob/v0.2.2/src/main/resources/knowledge/spring-commerce.yml
 - type: project-guidance
-- sourceVersion: not-recorded
+- sourceVersion: v0.2.2
 - publishedAt: not-recorded
 - reviewedAt: not-recorded
-- accessedAt: not-recorded
+- accessedAt: 2026-12-10
 - note: 프로젝트가 관리하는 일반 설계 지침이다. 독립적인 외부 근거로 간주하지 말고, 고위험 결정은 최신 공식 자료로 확인한다.
+
+### Spring Framework — Using @Transactional
+
+- source: https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- type: official-documentation
+- sourceVersion: Spring Framework 7.1
+- publishedAt: not-recorded
+- reviewedAt: not-recorded
+- accessedAt: 2026-12-10
+- note: 프록시 모드에서는 프록시를 거친 외부 호출만 가로채며 self-invocation에는 트랜잭션이 적용되지 않는다는 점, 메서드 가시성 규칙을 확인했다. 외부 API를 트랜잭션 밖으로 빼는 설계 판단은 이 문서가 다루지 않는다.
 
 ## 태그
 

@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node -e \"require(require('path').join(process.env.PLUGIN_ROOT || process.env.CLAUDE_PLUGIN_ROOT, 'hooks/session.js')).main()\"",
+            "command": "node -e \"try{var r=process.env.PLUGIN_ROOT||process.env.CLAUDE_PLUGIN_ROOT,p=require('path');if(!p.isAbsolute(r||''))throw 0;require(p.join(r,'hooks/session.js')).main()}catch{process.stderr.write('Commerce session hook skipped: plugin root unavailable or hook failed to load.\\n')}\"",
             "timeout": 5
           }
         ]
@@ -17,7 +17,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node -e \"require(require('path').join(process.env.PLUGIN_ROOT || process.env.CLAUDE_PLUGIN_ROOT, 'hooks/session.js')).main()\"",
+            "command": "node -e \"try{var r=process.env.PLUGIN_ROOT||process.env.CLAUDE_PLUGIN_ROOT,p=require('path');if(!p.isAbsolute(r||''))throw 0;require(p.join(r,'hooks/session.js')).main()}catch{process.stderr.write('Commerce session hook skipped: plugin root unavailable or hook failed to load.\\n')}\"",
             "timeout": 5
           }
         ]

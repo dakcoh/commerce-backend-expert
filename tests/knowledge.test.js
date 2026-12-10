@@ -2,28 +2,16 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const {parseRule, validateRules, validateSkill, compareBaseline} = require("../scripts/validate-skills");
-const {skillRoot: root} = require("./helpers");
+const {parseRule, validateRules, validateSkill, assessQuality, namesAiReviewer, validateRepository} = require("../scripts/validate-skills");
+const {skillRoot: root, repositoryFixture} = require("./helpers");
 const loaded = validateSkill();
 const copyRules = () => structuredClone(loaded.rules);
 const payment = rules => rules.find(rule => rule.id === "payment-idempotency");
 
-test("catalog retains 70 unique rules, six indexes, and resolved references", () => {
-  assert.equal(loaded.rules.length, 70); assert.equal(new Set(loaded.rules.map(rule => rule.id)).size, 70);
-  assert.equal(loaded.indexes, 6); assert.equal(loaded.files, 77);
+test("catalog retains 76 unique rules, six indexes, and resolved references", () => {
+  assert.equal(loaded.rules.length, 76); assert.equal(new Set(loaded.rules.map(rule => rule.id)).size, 76);
+  assert.equal(loaded.indexes, 6); assert.equal(loaded.files, 83);
   assert.ok(loaded.rules.some(rule => rule.relatedRuleIds.length));
-});
-
-test("baseline comparison catches lost conditions and changes to individual evidence fields", () => {
-  const baseline = {rules: loaded.rules};
-  for (const mutate of [
-    rules => payment(rules).applicability.assumptions.pop(),
-    rules => rules.find(rule => rule.applicability.doesNotApplyWhen.length).applicability.doesNotApplyWhen.pop(),
-    rules => rules.find(rule => rule.evidenceLevel === "external-source").evidence[0].note = "altered scope",
-    rules => payment(rules).sections.guidance.reverse(),
-  ]) {
-    const rules = copyRules(); mutate(rules); assert.throws(() => compareBaseline(rules, baseline), /differs from baseline/);
-  }
 });
 
 test("required applicability, duplicate IDs, evidence and related references cannot disappear silently", () => {
@@ -49,8 +37,8 @@ test("applicability headings cannot disappear and assumptions cannot be emptied"
   }
   const rules = copyRules(); payment(rules).applicability.assumptions = [];
   assert.throws(() => validateRules(rules), /payment-idempotency: missing assumptions/);
-  const unchanged = copyRules();
-  assert.ok(unchanged.some(rule => !rule.applicability.doesNotApplyWhen.length));
+  // An empty non-applicability list is a quality gap handled by assessQuality, not a structural error.
+  const unchanged = copyRules(); unchanged[0].applicability.doesNotApplyWhen = [];
   validateRules(unchanged);
 });
 
@@ -130,4 +118,90 @@ test("omitting a repeated rationale preserves all parsed knowledge fields", () =
     const repeated = source.replace("## 적용 조건", "## 판단 근거\n\n" + rule.rationale + "\n\n## 적용 조건");
     assert.deepEqual(parseRule(source), parseRule(repeated));
   }
+});
+
+const qualityBaseline = () => JSON.parse(fs.readFileSync(path.resolve(__dirname, "../scripts/quality-baseline.json"), "utf8"));
+const specific = rule => {
+  rule.applicability.doesNotApplyWhen = ["국외 거래의 세무 처리는 별도 관할의 검토가 필요하다."];
+  rule.applicability.appliesWhen = ["셀러 정산 금액에서 부가세를 분리해 저장한다."];
+  rule.applicability.assumptions = ["거래 당사자와 과세 유형이 주문 시점에 확정되어 있다."];
+  rule.evidence = [{title: "공식 문서", source: "https://www.postgresql.org/docs/18/ddl-constraints.html", type: "official-doc", accessedAt: "2026-10-24"}];
+  rule.evidenceLevel = "external-source";
+  return rule;
+};
+
+test("shipped rules satisfy the quality baseline, which lists only real gaps", () => {
+  const quality = assessQuality(copyRules(), qualityBaseline());
+  assert.deepEqual(quality.errors, []);
+  assert.equal(quality.warnings.length, Object.values(qualityBaseline()).reduce((sum, ids) => sum + ids.length, 0));
+  assert.deepEqual(quality.reviewLevels, {unreviewed: 57, "ai-reviewed": 19, "human-reviewed": 0});
+});
+
+test("a new rule with empty or boilerplate applicability fails, while a specific one passes", () => {
+  const rules = [specific(copyRules()[0])];
+  assert.deepEqual(assessQuality(rules, {}).errors, []);
+  for (const [check, mutate] of [
+    ["emptyNonApplicability", rule => rule.applicability.doesNotApplyWhen = []],
+    ["genericApplicability", rule => rule.applicability.appliesWhen = ["payment 도메인의 refund 기능을 설계하거나 구현한다."]],
+    ["genericAssumptions", rule => rule.applicability.assumptions = ["실제 사업 정책과 외부 사업자 계약을 함께 확인한다."]],
+  ]) {
+    const broken = [specific(copyRules()[0])]; mutate(broken[0]);
+    const {errors} = assessQuality(broken, {});
+    assert.equal(errors.length, 1); assert.match(errors[0], new RegExp(check));
+    assert.deepEqual(assessQuality(broken, {[check]: [broken[0].id]}).errors, []);
+    assert.equal(assessQuality(broken, {[check]: [broken[0].id]}).warnings.length, 1);
+  }
+  // One specific item next to boilerplate is enough information.
+  const mixed = specific(copyRules()[0]); mixed.applicability.assumptions.push("실제 사업 정책과 외부 사업자 계약을 함께 확인한다.");
+  assert.deepEqual(assessQuality([mixed], {}).errors, []);
+});
+
+test("baseline entries must be real gaps: fixed rules and unknown rules or checks are rejected", () => {
+  const rule = specific(copyRules()[0]);
+  assert.match(assessQuality([rule], {emptyNonApplicability: [rule.id]}).errors[0], /resolved — remove it/);
+  assert.match(assessQuality([rule], {emptyNonApplicability: ["no-such-rule"]}).errors[0], /unknown rule/);
+  assert.match(assessQuality([rule], {madeUpCheck: []}).errors[0], /unknown check/);
+});
+
+test("review level is explicit, matches the review record and never lets an AI review pass as human", () => {
+  const rules = copyRules(); assert.deepEqual(assessQuality(rules, qualityBaseline()).reviewLevels, {unreviewed: 57, "ai-reviewed": 19, "human-reviewed": 0});
+  for (const [mutate, message] of [
+    [rule => rule.reviewLevel = "approved", /invalid reviewLevel/],
+    [rule => rule.reviewLevel = "unreviewed", /does not match the review record/],
+    [rule => rule.reviewLevel = "human-reviewed", /cannot be recorded as human-reviewed/],
+  ]) {
+    const changed = copyRules(), reviewed = changed.find(rule => rule.reviewLevel === "ai-reviewed"); mutate(reviewed);
+    assert.throws(() => validateRules(changed), message);
+  }
+  const unreviewed = copyRules(), plain = unreviewed.find(rule => rule.reviewLevel === "unreviewed");
+  plain.reviewLevel = "ai-reviewed"; assert.throws(() => validateRules(unreviewed), /does not match the review record/);
+  for (const name of ["Codex (AI 문서 검토)", "Claude", "AI review"]) assert.equal(namesAiReviewer(name), true);
+  for (const name of ["김민수 (결제팀)", "Payments team lead", "Aiden Park", null]) assert.equal(namesAiReviewer(name), false);
+});
+
+test("a source that points at the removed knowledge YAML is a tracked gap, not a valid citation", () => {
+  const rule = specific(copyRules()[0]); rule.evidence = [{title: "t", source: "src/main/resources/knowledge/payment.yml", type: "project-guidance"}]; rule.evidenceLevel = "external-source";
+  assert.match(assessQuality([rule], {}).errors.join(), /legacyEvidence/);
+  assert.deepEqual(assessQuality([rule], {legacyEvidence: [rule.id]}).errors, []);
+  rule.evidence = [{title: "t", source: "https://www.postgresql.org/docs/18/ddl-constraints.html", type: "official-doc"}];
+  assert.deepEqual(assessQuality([rule], {}).errors, []);
+});
+
+test("a rule backed only by project guidance is a tracked gap until an outside source is cited", () => {
+  const rule = specific(copyRules()[0]); rule.evidenceLevel = "project-guidance";
+  assert.match(assessQuality([rule], {}).errors.join(), /noExternalEvidence/);
+  assert.deepEqual(assessQuality([rule], {noExternalEvidence: [rule.id]}).errors, []);
+  rule.evidenceLevel = "external-source";
+  assert.deepEqual(assessQuality([rule], {}).errors, []);
+  assert.match(assessQuality([rule], {noExternalEvidence: [rule.id]}).errors.join(), /resolved/);
+});
+
+test("repository validation fails when a rule outside the baseline loses its non-applicability conditions", t => {
+  const isolated = repositoryFixture(t), file = path.join(isolated, "skills/commerce-backend-expert/references/payment/payment-idempotency.md");
+  const source = fs.readFileSync(file, "utf8");
+  assert.deepEqual(qualityBaseline().emptyNonApplicability.filter(id => id === "payment-idempotency"), [], "the fixture rule must be gap-free");
+  assert.deepEqual(validateRepository(isolated).quality.errors, []);
+  const emptied = source.replace(/## 적용하지 않는 조건\n\n[\s\S]*?\n\n(?=## 전제)/, "## 적용하지 않는 조건\n\n");
+  assert.notEqual(emptied, source); fs.writeFileSync(file, emptied);
+  assert.throws(() => validateRepository(isolated), /Knowledge quality: payment-idempotency: emptyNonApplicability/);
 });

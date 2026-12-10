@@ -3,9 +3,10 @@
 - id: commerce-pricing-money
 - domain: commerce
 - category: pricing
-- severity: medium
-- status: active
-- evidenceLevel: project-guidance
+- severity: high
+- status: needs-review
+- reviewLevel: unreviewed
+- evidenceLevel: external-source
 - owner: commerce-context-maintainers
 - verifiedBy: not-recorded
 - lastReviewedAt: not-recorded
@@ -18,13 +19,17 @@
 
 ## 적용 조건
 
-- commerce 도메인의 pricing 기능을 설계하거나 구현한다.
+- 판매가·할인·배송비·세금·최종 결제액을 계산하고 계산 근거를 저장한다.
 
 ## 적용하지 않는 조건
 
+- 쿠폰 할인액의 계산 순서와 상한은 `coupon-discount-calculation`, 주문 라인별 할인 배부는 `commerce-promotion-allocation`이 다룬다.
+- 세무 신고와 증빙 판단은 이 규칙이 아니라 `settlement-tax`와 세무 검토가 다룬다.
+
 ## 전제
 
-- 실제 사업 정책과 외부 사업자 계약을 함께 확인한다.
+- 통화의 최소 단위 정수 또는 BigDecimal로 금액을 계산할 수 있다.
+- 주문 시점의 가격 구성 요소와 정책 버전을 스냅샷으로 저장할 수 있다.
 
 ## 업무 맥락
 
@@ -50,6 +55,7 @@
 - Money 값에는 amount와 currency를 함께 둔다.
 - 할인은 order_discount와 order_line_discount처럼 근거별로 기록한다.
 - 나눗셈 반올림 잔차는 마지막 라인 또는 최대 잔여 등 선택한 정책으로 배부하고 합계를 일치시킨다. 배부 정책과 잔차 귀속도 주문 스냅샷으로 보존한다.
+- BigDecimal 나눗셈·배부 계산에는 scale과 RoundingMode를 명시한다. 지정하지 않으면 무한소수 결과에서 ArithmeticException이 난다.
 
 ## 실패 시나리오
 
@@ -66,15 +72,25 @@
 
 ## 출처
 
-### 프로젝트 관리 지식 — 외부 근거 미첨부
+### 프로젝트 관리 지식 — v0.2.2 이관 출처
 
-- source: src/main/resources/knowledge/commerce.yml
+- source: https://github.com/dakcoh/commerce-backend-expert/blob/v0.2.2/src/main/resources/knowledge/commerce.yml
 - type: project-guidance
-- sourceVersion: not-recorded
+- sourceVersion: v0.2.2
 - publishedAt: not-recorded
 - reviewedAt: not-recorded
-- accessedAt: not-recorded
+- accessedAt: 2026-12-10
 - note: 프로젝트가 관리하는 일반 설계 지침이다. 독립적인 외부 근거로 간주하지 말고, 고위험 결정은 최신 공식 자료로 확인한다.
+
+### Java SE 21 API — BigDecimal
+
+- source: https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/math/BigDecimal.html
+- type: official-documentation
+- sourceVersion: Java SE 21
+- publishedAt: not-recorded
+- reviewedAt: not-recorded
+- accessedAt: 2026-12-10
+- note: BigDecimal이 반올림을 사용자가 완전히 제어하게 하며, 반올림 방식 없이 정확히 표현할 수 없는 결과(무한소수)를 만들면 ArithmeticException을 던진다는 점을 확인했다. 가격 스냅샷과 세금 포함 여부 정책은 이 문서가 다루지 않는다.
 
 ## 태그
 

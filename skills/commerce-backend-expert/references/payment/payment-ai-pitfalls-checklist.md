@@ -5,6 +5,7 @@
 - category: checklist
 - severity: info
 - status: active
+- reviewLevel: unreviewed
 - evidenceLevel: project-guidance
 - owner: commerce-context-maintainers
 - verifiedBy: not-recorded
@@ -18,13 +19,16 @@
 
 ## 적용 조건
 
-- payment 도메인의 checklist 기능을 설계하거나 구현한다.
+- 결제 승인·취소·환불·웹훅 구현을 마친 뒤 완료 전에 누락을 점검한다.
 
 ## 적용하지 않는 조건
 
+- 체크 항목은 근거 규칙을 대체하지 않는다. 항목의 조건과 예외는 `payment-status-machine`·`webhook-handling`·`network-cancellation`·`payment-idempotency`·`payment-cash-receipt`·`commerce-withdrawal-refund`·`payment-billing-key`·`payment-escrow`·`payment-kakaopay-online`에서 확인한다.
+- 체크리스트 통과는 실제 DB·PG·사업 정책을 검증한 결과가 아니다.
+
 ## 전제
 
-- 실제 사업 정책과 외부 사업자 계약을 함께 확인한다.
+- 점검할 코드와 테스트, PG의 웹훅·조회·취소 계약을 확인할 수 있다.
 
 ## 검토 체크리스트
 
@@ -45,17 +49,22 @@
 - [ ] 같은 결제의 다른 거래와 동일 거래를 알리는 복수 이벤트를 구분하는가?
 - [ ] 같은 환불 업무키를 재시도에도 유지하고, 요청 지문이 다른 요청은 거부하는가?
 - [ ] 환불의 미확정 결과를 인증된 조회·검증된 웹훅으로 확인하고 취소·보상도 멱등하게 처리하는가?
+- [ ] 현금성 결제의 현금영수증 발급 근거·기한·정정 이력을 추적하는가?
+- [ ] 청약철회 환급 기한(반환받은 날부터 3영업일)과 결제업자 청구 정지·취소 요청을 처리하는가?
+- [ ] 빌링키와 PG 고객 식별자를 유추할 수 없는 값으로 만들고 암호화 저장하며 해지 시 삭제하는가?
+- [ ] 에스크로 주문의 운송장 등록·구매 확인 기한을 추적하고 지급 확정 뒤에만 정산하는가?
+- [ ] 카카오페이 연동에서 TID를 결제창 이동 전에 저장하고, 정기 결제 타임아웃 시 같은 회차를 자동 재청구하지 않으며, 해지 시 SID를 비활성화하는가?
 
 ## 출처
 
-### 프로젝트 관리 지식 — 외부 근거 미첨부
+### 프로젝트 관리 지식 — v0.2.2 이관 출처
 
-- source: src/main/resources/knowledge/payment.yml
+- source: https://github.com/dakcoh/commerce-backend-expert/blob/v0.2.2/src/main/resources/knowledge/payment.yml
 - type: project-guidance
-- sourceVersion: not-recorded
+- sourceVersion: v0.2.2
 - publishedAt: not-recorded
 - reviewedAt: not-recorded
-- accessedAt: not-recorded
+- accessedAt: 2026-12-10
 - note: 프로젝트가 관리하는 일반 설계 지침이다. 독립적인 외부 근거로 간주하지 말고, 고위험 결정은 최신 공식 자료로 확인한다.
 
 ## 태그

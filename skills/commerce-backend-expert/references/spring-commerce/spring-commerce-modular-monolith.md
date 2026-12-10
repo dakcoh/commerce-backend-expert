@@ -5,7 +5,8 @@
 - category: architecture
 - severity: medium
 - status: active
-- evidenceLevel: project-guidance
+- reviewLevel: unreviewed
+- evidenceLevel: external-source
 - owner: commerce-context-maintainers
 - verifiedBy: not-recorded
 - lastReviewedAt: not-recorded
@@ -18,13 +19,17 @@
 
 ## 적용 조건
 
-- spring-commerce 도메인의 architecture 기능을 설계하거나 구현한다.
+- 초기 Spring 이커머스 애플리케이션의 도메인 모듈 경계를 정한다.
 
 ## 적용하지 않는 조건
 
+- 트래픽·조직 이유로 서비스를 실제로 분리하는 시점과 기준은 이 규칙이 정하지 않는다.
+- 서비스 사이의 분산 트랜잭션 보상은 `saga-pattern`이 다룬다.
+
 ## 전제
 
-- 실제 사업 정책과 외부 사업자 계약을 함께 확인한다.
+- 도메인 패키지(catalog·order·inventory·payment·promotion·fulfillment·settlement)로 코드를 나눌 수 있다.
+- 모듈 사이의 호출을 공개 application service로 제한할 수 있다.
 
 ## 업무 맥락
 
@@ -37,6 +42,7 @@
 - 도메인 간 호출은 공개 application service를 통해 수행하고 다른 모듈의 Repository를 직접 사용하지 않는다.
 - 트랜잭션 경계는 application service에 두고 Controller는 입력 검증과 응답 변환만 담당한다.
 - 외부 연동은 adapter 패키지로 격리한다.
+- 모듈 경계는 Spring Modulith의 ApplicationModules.verify() 같은 테스트로 모듈 간 순환 의존과 다른 모듈 내부 패키지 참조를 검증한다.
 
 ## 피해야 할 패턴
 
@@ -52,15 +58,25 @@
 
 ## 출처
 
-### 프로젝트 관리 지식 — 외부 근거 미첨부
+### 프로젝트 관리 지식 — v0.2.2 이관 출처
 
-- source: src/main/resources/knowledge/spring-commerce.yml
+- source: https://github.com/dakcoh/commerce-backend-expert/blob/v0.2.2/src/main/resources/knowledge/spring-commerce.yml
 - type: project-guidance
-- sourceVersion: not-recorded
+- sourceVersion: v0.2.2
 - publishedAt: not-recorded
 - reviewedAt: not-recorded
-- accessedAt: not-recorded
+- accessedAt: 2026-12-10
 - note: 프로젝트가 관리하는 일반 설계 지침이다. 독립적인 외부 근거로 간주하지 말고, 고위험 결정은 최신 공식 자료로 확인한다.
+
+### Spring Modulith — Verifying Application Module Structure
+
+- source: https://docs.spring.io/spring-modulith/reference/verification.html
+- type: official-documentation
+- sourceVersion: Spring Modulith 2.2
+- publishedAt: not-recorded
+- reviewedAt: not-recorded
+- accessedAt: 2026-12-10
+- note: verify()가 모듈 수준 순환 의존 금지와 API 패키지만 참조하는 규칙을 검사한다는 점을 확인했다. MSA 분리 시점은 이 문서가 다루지 않는다.
 
 ## 태그
 
