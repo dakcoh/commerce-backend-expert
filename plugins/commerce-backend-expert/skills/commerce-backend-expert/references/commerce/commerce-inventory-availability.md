@@ -106,3 +106,11 @@
 - warehouse
 - ledger
 - overselling
+
+## 검색 표현
+
+- 가용 재고
+- 판매 가능 재고
+- 재고 예약
+- 창고별 재고
+- available to promise

@@ -6,7 +6,7 @@
 - severity: info
 - status: active
 - reviewLevel: unreviewed
-- evidenceLevel: project-guidance
+- evidenceLevel: external-source
 - owner: commerce-context-maintainers
 - verifiedBy: not-recorded
 - lastReviewedAt: not-recorded
@@ -66,6 +66,36 @@
 - reviewedAt: not-recorded
 - accessedAt: 2026-12-10
 - note: 프로젝트가 관리하는 일반 설계 지침이다. 독립적인 외부 근거로 간주하지 말고, 고위험 결정은 최신 공식 자료로 확인한다.
+
+### 토스페이먼츠 — 결제 상태와 취소 API
+
+- source: https://docs.tosspayments.com/reference
+- type: official-documentation
+- sourceVersion: not-recorded
+- publishedAt: not-recorded
+- reviewedAt: 2026-10-24
+- accessedAt: 2026-10-24
+- note: 토스의 상태·조회·부분취소 계약 참고다. 내부 환불 한도·배부 정책이나 다른 PG를 검증한 기록은 아니다.
+
+### 토스페이먼츠 — 웹훅 연결과 재전송 정책
+
+- source: https://docs.tosspayments.com/guides/v2/webhook
+- type: official-documentation
+- sourceVersion: v2
+- publishedAt: not-recorded
+- reviewedAt: 2026-10-24
+- accessedAt: 2026-10-24
+- note: 열람한 v2 문서는 10초 이내 HTTP 200 응답과 실패 시 최대 7회 재전송을 안내한다. 토스페이먼츠에 한정한 참고이며 다른 PG에 같은 코드를 강제하지 않는다. 짧은 동기 처리·비동기 분리는 내부 설계 판단이고 이벤트별 인증·실제 PG 동작을 검증한 기록은 아니다.
+
+### 토스페이먼츠 — 멱등키 헤더
+
+- source: https://docs.tosspayments.com/reference/using-api/authorization
+- type: official-documentation
+- sourceVersion: not-recorded
+- publishedAt: not-recorded
+- reviewedAt: 2026-10-24
+- accessedAt: 2026-10-24
+- note: 토스의 키 규격·유효기간·요청 범위 참고다. 내부 업무키와 미확정 거래 대사는 별도 설계다.
 
 ## 태그
 

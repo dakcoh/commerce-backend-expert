@@ -6,7 +6,7 @@
 - severity: medium
 - status: active
 - reviewLevel: unreviewed
-- evidenceLevel: project-guidance
+- evidenceLevel: external-source
 - owner: commerce-context-maintainers
 - verifiedBy: not-recorded
 - lastReviewedAt: not-recorded
@@ -82,6 +82,36 @@
 - accessedAt: 2026-12-10
 - note: 프로젝트가 관리하는 일반 설계 지침이다. 독립적인 외부 근거로 간주하지 말고, 고위험 결정은 최신 공식 자료로 확인한다.
 
+### 전자상거래 등에서의 소비자보호에 관한 법률 제6조
+
+- source: https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=282793&efYd=20260721
+- type: official-documentation
+- sourceVersion: 법률 제21312호; 시행 2026-07-21
+- publishedAt: 2026-01-20
+- reviewedAt: not-recorded
+- accessedAt: 2026-12-10
+- note: 표시·광고, 계약내용과 그 이행 등 거래기록을 보존하고 소비자가 열람할 수 있게 해야 한다(제1항)는 원문을 확인했다. 주문 상태를 덮어쓰지 않고 전이 사유·행위자를 이력으로 남기는 근거로 쓴다.
+
+### 전자상거래 등에서의 소비자보호에 관한 법률 시행령 제6조
+
+- source: https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=292285&efYd=20261201
+- type: official-documentation
+- sourceVersion: 대통령령 제36900호; 시행 2026-12-01
+- publishedAt: 2026-12-01
+- reviewedAt: not-recorded
+- accessedAt: 2026-12-10
+- note: 계약·청약철회 기록과 대금결제·재화 공급 기록 5년, 소비자 불만·분쟁처리 기록 3년 등 보존 기간(제1항)을 확인했다.
+
+### 전자상거래 등에서의 소비자보호에 관한 법률 제14조
+
+- source: https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=282793&efYd=20260721
+- type: official-documentation
+- sourceVersion: 법률 제21312호; 시행 2026-07-21
+- publishedAt: 2026-01-20
+- reviewedAt: not-recorded
+- accessedAt: 2026-12-10
+- note: 청약을 받으면 수신 확인과 판매 가능 여부를 신속히 알려야 한다(제1항)는 원문을 확인했다. 주문 접수와 판매 확정 상태를 구분하는 근거다.
+
 ## 태그
 
 - order
@@ -89,3 +119,11 @@
 - state-machine
 - history
 - partial-cancel
+
+## 검색 표현
+
+- 주문 상태
+- 주문 상태 전이
+- 주문 이력
+- 부분 취소
+- order status

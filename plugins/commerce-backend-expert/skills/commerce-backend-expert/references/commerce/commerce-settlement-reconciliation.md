@@ -6,7 +6,7 @@
 - severity: high
 - status: needs-review
 - reviewLevel: unreviewed
-- evidenceLevel: project-guidance
+- evidenceLevel: external-source
 - owner: commerce-context-maintainers
 - verifiedBy: not-recorded
 - lastReviewedAt: not-recorded
@@ -81,6 +81,26 @@
 - accessedAt: 2026-12-10
 - note: 프로젝트가 관리하는 일반 설계 지침이다. 독립적인 외부 근거로 간주하지 말고, 고위험 결정은 최신 공식 자료로 확인한다.
 
+### 대규모유통업에서의 거래 공정화에 관한 법률 제8조
+
+- source: https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=288601&efYd=20261002
+- type: official-documentation
+- sourceVersion: 법률 제21857호; 시행 2026-10-02
+- publishedAt: 2026-08-04
+- reviewedAt: not-recorded
+- accessedAt: 2026-12-10
+- note: 특약매입·위탁판매 등은 월 판매마감일부터 40일, 직매입은 상품수령일부터 60일 안에 대금을 지급하고, 늦으면 고시 이율의 지연이자를 지급하며 상품권·물품으로 지급할 수 없다(제1항~제4항)는 원문을 확인했다. 정산 대상 거래의 마감일·지급 기한을 거래별로 추적하는 근거다. 제2조의 대규모유통업자 거래에만 적용되며 오픈마켓 중개 거래의 정산 기한은 확인하지 않았다.
+
+### 국세기본법 제85조의3
+
+- source: https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=289999&efYd=20261002
+- type: official-documentation
+- sourceVersion: 법률 제21987호; 시행 2026-10-02
+- publishedAt: 2026-09-29
+- reviewedAt: not-recorded
+- accessedAt: 2026-12-10
+- note: 모든 거래에 관한 장부와 증거서류를 갖추고, 법정신고기한이 지난 날부터 5년간 보존하며 전산으로 작성할 수 있다(제1항~제3항)는 원문을 확인했다. 정산 항목이 원 주문 라인과 원 거래를 참조해야 하는 근거로 쓴다.
+
 ## 태그
 
 - settlement
@@ -89,3 +109,11 @@
 - fee
 - deduction
 - batch
+
+## 검색 표현
+
+- 판매자 정산
+- 정산 원장
+- 정산 대사
+- 중복 지급
+- seller settlement

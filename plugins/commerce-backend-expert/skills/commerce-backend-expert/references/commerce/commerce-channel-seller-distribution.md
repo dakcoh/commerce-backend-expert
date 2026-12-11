@@ -6,7 +6,7 @@
 - severity: medium
 - status: active
 - reviewLevel: unreviewed
-- evidenceLevel: project-guidance
+- evidenceLevel: external-source
 - owner: commerce-context-maintainers
 - verifiedBy: not-recorded
 - lastReviewedAt: not-recorded
@@ -80,6 +80,26 @@
 - accessedAt: 2026-12-10
 - note: 프로젝트가 관리하는 일반 설계 지침이다. 독립적인 외부 근거로 간주하지 말고, 고위험 결정은 최신 공식 자료로 확인한다.
 
+### 전자상거래 등에서의 소비자보호에 관한 법률 제20조
+
+- source: https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=282793&efYd=20260721
+- type: official-documentation
+- sourceVersion: 법률 제21312호; 시행 2026-07-21
+- publishedAt: 2026-01-20
+- reviewedAt: not-recorded
+- accessedAt: 2026-12-10
+- note: 통신판매중개자는 자신이 거래 당사자가 아님을 미리 고지하고(제1항), 사업자인 중개의뢰자의 신원정보를 확인해야 하며(제2항), 분쟁 해결을 위한 조치를 신속히 해야 한다(제3항)는 원문을 확인했다. 채널·판매자별 상품과 주문의 귀속을 식별자로 분리하는 근거로 쓴다. 채널 재고 동기화 방식에 대한 근거는 아니다.
+
+### 전자상거래 등에서의 소비자보호에 관한 법률 제13조
+
+- source: https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=282793&efYd=20260721
+- type: official-documentation
+- sourceVersion: 법률 제21312호; 시행 2026-07-21
+- publishedAt: 2026-01-20
+- reviewedAt: not-recorded
+- accessedAt: 2026-12-10
+- note: 재화등의 공급자와 판매자의 상호·대표자·연락처를 표시·고지해야 한다(제2항제1호)는 원문을 확인했다.
+
 ## 태그
 
 - distribution
@@ -88,3 +108,11 @@
 - marketplace
 - sync
 - adapter
+
+## 검색 표현
+
+- 오픈마켓 연동
+- 멀티 채널 재고
+- 판매자 상품 동기화
+- 외부 주문 수집
+- marketplace integration

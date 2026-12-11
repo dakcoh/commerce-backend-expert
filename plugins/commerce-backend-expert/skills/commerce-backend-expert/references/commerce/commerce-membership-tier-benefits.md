@@ -6,7 +6,7 @@
 - severity: medium
 - status: active
 - reviewLevel: unreviewed
-- evidenceLevel: project-guidance
+- evidenceLevel: external-source
 - owner: commerce-context-maintainers
 - verifiedBy: not-recorded
 - lastReviewedAt: not-recorded
@@ -78,6 +78,16 @@
 - accessedAt: 2026-12-10
 - note: 프로젝트가 관리하는 일반 설계 지침이다. 독립적인 외부 근거로 간주하지 말고, 고위험 결정은 최신 공식 자료로 확인한다.
 
+### 전자상거래 등에서의 소비자보호에 관한 법률 제13조
+
+- source: https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=282793&efYd=20260721
+- type: official-documentation
+- sourceVersion: 법률 제21312호; 시행 2026-07-21
+- publishedAt: 2026-01-20
+- reviewedAt: not-recorded
+- accessedAt: 2026-12-10
+- note: 가격(결정 방법 포함)과 지급방법 등 거래조건을 계약 전에 표시·고지하고(제2항제3호), 표시·고지한 거래조건을 성실하게 이행해야 한다(제5항)는 원문을 확인했다. 주문 당시 적용한 등급과 혜택 정책 버전을 스냅샷으로 남겨 이후 등급 변경이 과거 주문 조건을 바꾸지 않게 하는 근거로 쓴다. 등급 산정 기준 자체를 정하는 법령은 확인하지 않았다.
+
 ## 태그
 
 - membership
@@ -86,3 +96,11 @@
 - policy-version
 - batch
 - snapshot
+
+## 검색 표현
+
+- 회원 등급
+- 등급 혜택
+- 등급 산정
+- 멤버십 할인
+- membership tier

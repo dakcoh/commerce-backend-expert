@@ -86,3 +86,11 @@ PG 키, JWT secret, 외부 API endpoint, feature flag는 환경별 설정으로 
 - vault
 - properties
 - masking
+
+## 검색 표현
+
+- 비밀키 관리
+- 환경 변수 설정
+- API 키 노출
+- 설정 분리
+- secret management

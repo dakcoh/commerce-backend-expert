@@ -96,3 +96,11 @@
 - projection
 - n-plus-one
 - cursor
+
+## 검색 표현
+
+- N+1
+- JPA 엔티티 노출
+- 지연 로딩
+- 프로젝션 조회
+- fetch join

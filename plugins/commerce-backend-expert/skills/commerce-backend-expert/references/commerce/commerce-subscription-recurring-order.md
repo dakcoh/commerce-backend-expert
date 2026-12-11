@@ -108,3 +108,11 @@
 - batch
 - payment-token
 - schedule
+
+## 검색 표현
+
+- 정기배송
+- 정기결제
+- 구독 주문
+- 자동 결제 회차
+- subscription billing

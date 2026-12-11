@@ -97,3 +97,11 @@
 - lock
 - slow-query
 - cursor
+
+## 검색 표현
+
+- 인덱스 설계
+- 격리 수준
+- 슬로우 쿼리
+- 커서 페이징
+- isolation level

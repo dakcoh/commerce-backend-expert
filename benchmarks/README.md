@@ -62,6 +62,12 @@ npm run benchmark -- /absolute/path/to/codex model --compare --repeat=3 refund-o
 npm run benchmark -- /absolute/path/to/codex model --compare --repeat=3 withdrawal-clock cash-receipt-retry escrow-payout subscription-increase-race kakaopay-subscription-unknown
 ```
 
+#31 재분류 후 추가한 `settlement-statement-recalc`·`pg-refund-transaction-boundary`·`settlement-batch-rerun`도 기본 8종에 합산하지 않는다. `high`로 올린 정산 명세 스냅샷, PG 환불과 로컬 트랜잭션의 경계, 지급 배치 재실행을 확인한다. `rubric.json` v5는 이 세 사례의 기준만 추가했고 기존 기준과 중대한 오류 조건은 바꾸지 않았다. 이 평가 도구(Codex)로는 아직 실행하지 않았다. 2026-12-11에 다른 클라이언트로 사례당 1회씩 스킬 사용·미사용을 예비 점검했다. 스킬을 쓴 쪽은 세 사례의 기준 12개를 모두 충족했고, 쓰지 않은 쪽은 정산 명세 사례에서 원 거래·지급을 참조하는 보정과 지급·잔액 대사 기준 두 개를 놓쳤다. 표본이 작고 같은 계열 모델이 블라인드로 채점했으므로 위 평가 기록에 합산하지 않는다. 사례 설명은 [시나리오](scenarios.md#정산트랜잭션-경계-사례--31-재분류-후-추가)에 있다.
+
+```bash
+npm run benchmark -- /absolute/path/to/codex model --compare --repeat=3 settlement-statement-recalc pg-refund-transaction-boundary settlement-batch-rerun
+```
+
 ## 미사용 대비 반복 비교
 
 고정 모델 ID를 명시하고 `--compare --repeat=3`을 추가한다. 기본은 8종 × 3회 × 2조건, 총 48회 평가 작업 턴이며 계정 사용량을 소비한다. 한 턴은 여러 provider 요청을 포함할 수 있다. 필요한 사례 ID로 범위를 줄일 수 있다. CI는 모델을 호출하지 않는다.

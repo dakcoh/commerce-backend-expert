@@ -6,7 +6,7 @@
 - severity: medium
 - status: active
 - reviewLevel: unreviewed
-- evidenceLevel: project-guidance
+- evidenceLevel: external-source
 - owner: commerce-context-maintainers
 - verifiedBy: not-recorded
 - lastReviewedAt: not-recorded
@@ -62,6 +62,26 @@
 - accessedAt: 2026-12-10
 - note: 프로젝트가 관리하는 일반 설계 지침이다. 독립적인 외부 근거로 간주하지 말고, 고위험 결정은 최신 공식 자료로 확인한다.
 
+### 대규모유통업에서의 거래 공정화에 관한 법률 제11조
+
+- source: https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=288601&efYd=20261002
+- type: official-documentation
+- sourceVersion: 법률 제21857호; 시행 2026-10-02
+- publishedAt: 2026-08-04
+- reviewedAt: not-recorded
+- accessedAt: 2026-12-10
+- note: 판매촉진행사 비용의 부담을 행사 전 서면으로 약정해야 하고 납품업자등의 분담은 100분의 50을 넘을 수 없다(제1항~제4항)는 원문을 확인했다. 프로모션마다 부담 주체와 정책 버전을 저장하는 근거로 쓴다. 제2조의 대규모유통업자 거래에만 적용된다.
+
+### 전자상거래 등에서의 소비자보호에 관한 법률 제13조
+
+- source: https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=282793&efYd=20260721
+- type: official-documentation
+- sourceVersion: 법률 제21312호; 시행 2026-07-21
+- publishedAt: 2026-01-20
+- reviewedAt: not-recorded
+- accessedAt: 2026-12-10
+- note: 표시·고지한 거래조건을 성실하게 이행해야 한다(제5항)는 원문을 확인했다. 같은 주문의 프로모션 적용 결과가 실행마다 달라지지 않도록 우선순위·동률 기준을 고정하는 근거로 쓴다.
+
 ## 태그
 
 - promotion
@@ -69,3 +89,11 @@
 - strategy
 - specification
 - priority
+
+## 검색 표현
+
+- 프로모션 우선순위
+- 할인 규칙 엔진
+- 중복 할인
+- 프로모션 조합
+- promotion engine

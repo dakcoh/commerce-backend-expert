@@ -6,7 +6,7 @@
 - severity: medium
 - status: active
 - reviewLevel: unreviewed
-- evidenceLevel: project-guidance
+- evidenceLevel: external-source
 - owner: commerce-context-maintainers
 - verifiedBy: not-recorded
 - lastReviewedAt: not-recorded
@@ -81,6 +81,26 @@
 - accessedAt: 2026-12-10
 - note: 프로젝트가 관리하는 일반 설계 지침이다. 독립적인 외부 근거로 간주하지 말고, 고위험 결정은 최신 공식 자료로 확인한다.
 
+### Microsoft Azure Architecture Center — Compensating Transaction pattern
+
+- source: https://learn.microsoft.com/en-us/azure/architecture/patterns/compensating-transaction
+- type: official-documentation
+- sourceVersion: not-recorded
+- publishedAt: not-recorded
+- reviewedAt: not-recorded
+- accessedAt: 2026-12-10
+- note: 실패 단계의 진행 상황을 기록해 실패 지점부터 재개하고, 단계가 여러 번 실행될 수 있으므로 멱등하게 정의하며, 수동 개입만이 복구 수단일 때는 실패 사유를 담은 경보를 올려야 한다는 원문을 확인했다. 중복·지연·수동 보정을 운영 가능한 형태로 설계하는 근거로 쓴다.
+
+### AWS Prescriptive Guidance — Transactional outbox pattern
+
+- source: https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html
+- type: official-documentation
+- sourceVersion: not-recorded
+- publishedAt: not-recorded
+- reviewedAt: not-recorded
+- accessedAt: 2026-12-10
+- note: DB 쓰기와 메시지 발행의 이중 쓰기 문제, 발행 측 중복 메시지에 대한 소비자 멱등 처리, DB 갱신 순서대로 발행해야 한다는 원문을 확인했다. 순서 역전과 중복 수신을 전제로 설계해야 하는 근거다.
+
 ## 태그
 
 - operations
@@ -89,3 +109,11 @@
 - idempotency
 - dlq
 - audit
+
+## 검색 표현
+
+- 수동 보정
+- 운영 정합성
+- 이벤트 순서 역전
+- 중복 처리
+- manual correction

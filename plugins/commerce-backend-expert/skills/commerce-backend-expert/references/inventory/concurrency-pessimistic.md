@@ -89,3 +89,11 @@
 - concurrency
 - pessimistic-lock
 - deadlock
+
+## 검색 표현
+
+- 비관적 락
+- SELECT FOR UPDATE
+- 데드락
+- 락 타임아웃
+- pessimistic lock

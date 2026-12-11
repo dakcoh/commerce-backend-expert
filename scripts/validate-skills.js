@@ -169,6 +169,8 @@ const qualityChecks = {
   legacyEvidence: rule => rule.evidence.some(item => /^src\/main\/resources\/knowledge\//.test(item.source)),
   // A project-guidance record is provenance, not independent evidence; high-risk decisions still need an outside source.
   noExternalEvidence: rule => rule.evidenceLevel === "project-guidance",
+  // Search terms let agents find a rule by the words developers actually type, not only by its title.
+  noSearchTerms: rule => rule.aliases.length === 0,
 };
 
 // An explicit reviewLevel is authoritative, but a reviewer that names an AI tool can never count as human.

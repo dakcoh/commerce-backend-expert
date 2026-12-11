@@ -96,3 +96,11 @@ Flyway/Liquibase로 스키마 변경을 버전 관리하고, 대형 테이블 �
 - liquibase
 - zero-downtime
 - schema
+
+## 검색 표현
+
+- 스키마 변경
+- 컬럼 추가 무중단
+- Flyway 마이그레이션
+- 테이블 변경 배포
+- expand and contract

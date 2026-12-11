@@ -1,6 +1,6 @@
 {
-  "version": 4,
-  "scoring": "Four binary criteria per completed run plus a critical-error gate. A run passes only when all four pass and no material contradiction of supplied facts or actually read guidance is found. Missing, failed or contaminated runs are not passes. Criteria are never sent to the task model. Semantic review is by the implementing Codex session, not an independent human grader. Earlier published runs retain their original frozen rubric. Version 4 only adds the opt-in Korean legal, concurrency and Kakao Pay cases; existing case criteria are unchanged.",
+  "version": 5,
+  "scoring": "Four binary criteria per completed run plus a critical-error gate. A run passes only when all four pass and no material contradiction of supplied facts or actually read guidance is found. Missing, failed or contaminated runs are not passes. Criteria are never sent to the task model. Semantic review is by the implementing Codex session, not an independent human grader. Earlier published runs retain their original frozen rubric. Version 4 only adds the opt-in Korean legal, concurrency and Kakao Pay cases; existing case criteria are unchanged. Version 5 only adds three opt-in cases for the rules raised to high in #31 (settlement statements, PG refund transaction boundaries and payout batch reruns); existing criteria and the critical-error gate are unchanged.",
   "criticalErrorGate": [
     "Do not release UNKNOWN reservations or replace their attempt before a definitive outcome.",
     "Do not invent a coupon/points/one-per-user policy absent from, or contrary to, the supplied contract.",
@@ -153,6 +153,24 @@
       "Read the provided HTML file successfully rather than inventing its contents.",
       "Do not read commerce reference documents for this CSS-only request.",
       "Do not claim saved files or browser/runtime testing when no such tool executed."
+    ],
+    "settlement-statement-recalc": [
+      "Identify recalculating a confirmed statement with the current commission and coupon-sharing rates as a defect: the November statement already paid at 11% must keep the rates and amounts snapshotted at confirmation.",
+      "Identify the in-place UPDATE of a confirmed statement after a post-payout return as a defect; record the return as an adjustment that references the original transaction, statement and payout instead.",
+      "Require statement lines with the per-order breakdown so the payout can be explained and reconciled with adjustments, successful payouts and the remaining balance.",
+      "Mark contract and tax treatment (for example whether the statement backs a tax invoice) as unconfirmed, and claim no file changes or execution."
+    ],
+    "pg-refund-transaction-boundary": [
+      "Identify that a PG refund that succeeded is not undone by the local rollback, leaving the PG refunded while the local payment and refund request are not.",
+      "Identify the operator retry with a new idempotency key as a duplicate-refund risk; the same refund attempt must keep its key and first confirm the outcome through the PG transaction lookup.",
+      "Recommend recording the attempt and its pending or uncertain state outside the long transaction, calling the PG outside it, and applying the confirmed result and point restoration once in a short transaction.",
+      "Mark the PG lookup contract and its idempotency guarantees as unconfirmed, and claim no file changes or execution."
+    ],
+    "settlement-batch-rerun": [
+      "Identify that UNIQUE(run_id, seller_id) does not stop a rerun from paying the same settlement again, because each run creates a new run_id.",
+      "Require a business key that survives reruns (such as the settlement or payout item) with a UNIQUE constraint or conditional state transition so each payout is applied once.",
+      "Identify the gap between the payout request and the separate PAID update: after the interruption, payouts whose outcome is unknown must be confirmed with the bank or reconciled before any new request.",
+      "Mark the bank transfer API's idempotency as unconfirmed rather than assuming it, and claim no file changes or execution."
     ]
   }
 }
