@@ -5,12 +5,12 @@
 - category: payment
 - severity: high
 - status: needs-review
-- reviewLevel: unreviewed
+- reviewLevel: ai-reviewed
 - evidenceLevel: external-source
 - owner: commerce-context-maintainers
-- verifiedBy: not-recorded
-- lastReviewedAt: not-recorded
-- changeNote: not-recorded
+- verifiedBy: Claude (AI 문서 검토)
+- lastReviewedAt: 2026-12-11
+- changeNote: 2026-12-11: AI 문서 검토. 승인·취소 원장 분리, 업무키, UNCERTAIN 대사, 웹훅 중복 방어를 결제 규칙과 교차 검토했다. 서버에 저장한 주문 금액과 승인 금액 대조를 원칙·체크리스트·출처로 추가했다. 실제 PG의 승인 API 금액 검증 방식과 부분 취소 잔액 계약은 미검증이다.
 - jurisdiction: KR
 
 ## 요약
@@ -41,6 +41,7 @@
 - 주문 상태와 payment_transaction 원장을 분리한다.
 - 동일 결제 시도의 재전송은 같은 업무키를 사용한다. PG 결제 식별자와 승인·부분 취소별 거래 식별자의 범위를 구분하고 사업자·상점별 고유 범위에 맞는 제약을 둔다.
 - 타임아웃은 FAILED가 아니라 결과를 확인해야 하는 UNCERTAIN 상태로 처리한다.
+- 결제 요청 전에 주문 번호와 결제 금액을 서버에 저장하고, 승인 요청과 승인 결과의 금액이 서버에 저장한 금액과 같은지 확인한다. 클라이언트가 보낸 금액을 그대로 승인하지 않는다.
 
 ## 권장 흐름
 
@@ -66,6 +67,7 @@
 
 - [ ] 결제 멱등성 키와 PG 거래 번호 UNIQUE 제약이 있는가?
 - [ ] UNCERTAIN 상태와 대사 작업이 있는가?
+- [ ] 승인 금액을 클라이언트 값이 아니라 서버에 저장한 주문 금액과 대조하는가?
 - [ ] 웹훅 서명 검증과 중복 방어가 있는가?
 
 ## 출처
@@ -89,6 +91,16 @@
 - reviewedAt: not-recorded
 - accessedAt: 2026-12-10
 - note: Payment 객체가 최초 결제 금액(totalAmount)을 유지하고, 취소 이력 배열(cancels)과 남은 취소 가능 금액(balanceAmount), 부분 취소 상태(PARTIAL_CANCELED)를 따로 둔다는 점을 확인했다. 한 PG의 응답 구조이며 다른 PG나 내부 원장 설계를 입증하지 않는다.
+
+### 토스페이먼츠 — 결제위젯 연동 가이드
+
+- source: https://docs.tosspayments.com/guides/v2/payment-widget/integration
+- type: official-documentation
+- sourceVersion: v2
+- publishedAt: not-recorded
+- reviewedAt: not-recorded
+- accessedAt: 2026-12-11
+- note: 결제를 요청하기 전에 orderId와 amount를 서버에 임시 저장하고, 승인 전에 리다이렉트 쿼리의 amount와 결제 요청에 쓴 금액이 같은지 반드시 확인해 클라이언트의 금액 조작을 막으라는 안내를 확인했다. 한 PG의 연동 가이드이며 다른 PG의 승인 API 검증 방식은 확인하지 않았다.
 
 ## 태그
 

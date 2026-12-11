@@ -30,6 +30,34 @@
 | spring-commerce/spring-commerce-locking-idempotency | 같은 키의 다른 요청 거부, 진행 상태, rollback-only 밖 재시도 | 실제 프록시·트랜잭션·외부 효과 |
 | spring-commerce/spring-security-authz | JWT 검증과 리소스 인가, 메서드 보안 활성화 구분 | 실제 역할·테넌트·소유권 정책 |
 
+## 2026-12-11 추가 AI 문서 검토
+
+2026-12-10 이후 고위험으로 올리거나 새로 추가한 21개 규칙을 같은 방식으로 검토했다. 각 규칙의 출처 원문과 적용·실패 조건·체크리스트를 대조하고, 다른 규칙과 어긋나는 내용을 찾았다. 9개 규칙을 고쳤고 12개는 고칠 내용이 없었다. 검토자는 `Claude (AI 문서 검토)`로 기록했으며 사람 검토를 대신하지 않으므로 21개 모두 `needs-review`를 유지한다. 사람 검토는 [#31](https://github.com/dakcoh/commerce-backend-expert/issues/31)에서 추적한다.
+
+| 규칙 | 대조·수정한 내용 | 남은 확인 |
+|---|---|---|
+| commerce/commerce-withdrawal-refund | 전자상거래법 제17조·제18조·시행령 제21조의3. **수정:** 서면 철회의 발송일 효력(제17조제4항) 추가 | 영업일 산정, 개별 상품의 철회 제한 사유 |
+| commerce/commerce-payment-ledger | 원장 분리·업무키·UNCERTAIN 대사. **수정:** 서버 저장 주문 금액과 승인 금액 대조 추가(토스 결제위젯 문서) | PG별 승인 금액 검증·부분 취소 잔액 계약 |
+| commerce/commerce-inventory-availability | 재고 모델·조건부 차감·예약 만료 경합. **수정:** 결제 미확정 주문 예약을 만료만으로 풀지 않는 항목 추가 | 실제 DB 경합·창고별 운영 |
+| commerce/commerce-pricing-money | 정수·BigDecimal·RoundingMode·세금 포함가·잔차 배부. **수정:** 막연한 합계 검증을 라인·할인·배송비·세금과 결제 수단 합계 일치로 구체화 | 상품별 과세·면세 판정 |
+| commerce/commerce-settlement-reconciliation | 대규모유통업법 제8조·국세기본법 제85조의3. **수정:** 정산 항목의 원 주문 라인·거래 참조 항목 추가 | 오픈마켓 정산 기한·지급 계약 |
+| commerce/commerce-promotion-allocation | 부가가치세법 제29조·대규모유통업법 제11조와 라인 배부·부담 주체·정책 스냅샷 | 플랫폼 부담 쿠폰의 에누리 해당 여부 |
+| commerce/commerce-ops-runbook | 탐지 쿼리 실행 기록, 외부 확인 후 보정·승인 분리가 다른 규칙과 일치 | 실제 운영 스키마·권한·PG 대사 자료 |
+| coupon/coupon-discount-calculation | 부가가치세법 제29조·시행령 제61조·전자상거래법 제13조와 상한·순서·음수 방지 | 개별 포인트 제도의 세무 분류 |
+| inventory/idempotency | AWS Builders' Library와 키 범위·영속 보관. **수정:** 다른 요청 거부·처리 상태 구분·복구 요청 키 연결을 체크리스트에 추가 | 키 보존 기간·이벤트 재전달 창 |
+| inventory/stock-reservation | 예약·확정·복구, 미확정 결제 대사 후 복구, CHECK 제약 | 만료 배치와 승인의 실제 경합 |
+| inventory/available-stock-query | PostgreSQL UPDATE·Read Committed와 조건부 차감 행 수 판정 | 다른 DBMS의 행 수 반환 |
+| inventory/saga-pattern | Microsoft·AWS 문서의 보상·피벗·재시도. **수정:** 무관한 재고 부족 메시지 항목을 보상 멱등·피벗 이후 재시도 항목으로 교체 | 브로커의 순서·중복 보장 |
+| payment/payment-billing-key | 토스 문서의 고객 식별자·빌링키 보호, 회차 키, 타임아웃 대사 | PG별 빌링키 유효기간·삭제 API |
+| payment/payment-cash-receipt | 소득세법·법인세법·시행령의 의무발행·발급 기한·가산세 | 결제수단별 현금 분류, 업종 해당 여부 |
+| payment/payment-escrow | 전자상거래법 제13조·제24조·시행령의 선택권·예외·구매 확인 | 보험 계약 대체 요건 |
+| payment/payment-kakaopay-online | 카카오페이 공개 문서의 TID·타임아웃·주문 조회·재청구 금지·SID 비활성화 | 가맹점 계약별 설정·웹훅 제공 |
+| settlement/settlement-deduction | 대규모유통업법 제7조·제11조·부가가치세법 제29조. **수정:** 계약에 없는 공제 금지 항목 추가 | 개별 셀러 계약의 공제 조항 |
+| settlement/settlement-statement | 부가가치세법 제71조·시행령 제70조·대규모유통업법 제6조와 확정 스냅샷·보정 명세 | 정산 명세의 세금계산서 증빙 해당 여부 |
+| spring-commerce/spring-configuration-secrets | Spring Boot 외부 설정. **수정:** Actuator 노출·값 마스킹, 노출 Secret 폐기·재발급 추가(Actuator 문서) | 실제 secret manager·교체 절차 |
+| spring-commerce/spring-commerce-transaction-boundary | Spring 트랜잭션·프록시와 외부 호출 분리·UNCERTAIN 기록 | 실제 PG 조회 계약 |
+| spring-commerce/spring-commerce-scheduler-batch | Spring Batch와 업무키 멱등·실행 조정·재시작 지점 | 스케줄러 잠금 도구·장애 재시작 |
+
 ## 근거를 적용한 범위
 
 [AWS의 멱등 API 설계](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/)는 요청 식별과 파라미터 불일치 판단의 참고다. [토스 멱등키 계약](https://docs.tosspayments.com/reference/using-api/authorization), [결제 API](https://docs.tosspayments.com/reference), [지급대행 v2](https://docs.tosspayments.com/guides/v2/payouts)는 해당 사업자 범위로 제한했다. 할인 배부·포인트 복원·정산 대사식은 이 문서들이 인증한 표준 산식으로 설명하지 않는다.
@@ -54,4 +82,4 @@ Windows x64·Cursor CLI 2026.10.22-27dcf5f의 버전·옵션과 `--plugin-dir` �
 
 `npm run check`·`npm test`는 문서 구조·출처/검토 기록·경계·회귀를 확인한다. 재현 입력과 판정 기준은 [행동 사례](../benchmarks/scenarios.md)에 보강했다. 실제 모델·운영 DB/PG/Redis·개별 세무/개인정보 적용 검증은 수행하지 않았다.
 
-English: All 19 high-risk rules received scoped AI document reviews and retain needs-review. Changes tighten request/transaction boundaries, refund unit limits, queue redelivery, fencing, tax roles, retention, and authorization. OpenClaw discovery is checked without inference; Cursor's unauthenticated run stops before verified discovery. These results do not certify production behavior or model selection.
+English: All 19 high-risk rules received scoped AI document reviews and retain needs-review. Changes tighten request/transaction boundaries, refund unit limits, queue redelivery, fencing, tax roles, retention, and authorization. OpenClaw discovery is checked without inference; Cursor's unauthenticated run stops before verified discovery. These results do not certify production behavior or model selection. On 2026-12-11, the 21 rules raised to high-risk or added later received the same scoped AI document review; nine were corrected and all remain needs-review.

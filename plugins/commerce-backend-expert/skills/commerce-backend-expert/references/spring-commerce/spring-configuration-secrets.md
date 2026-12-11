@@ -5,12 +5,12 @@
 - category: configuration
 - severity: high
 - status: needs-review
-- reviewLevel: unreviewed
+- reviewLevel: ai-reviewed
 - evidenceLevel: external-source
 - owner: commerce-context-maintainers
-- verifiedBy: not-recorded
-- lastReviewedAt: not-recorded
-- changeNote: not-recorded
+- verifiedBy: Claude (AI 문서 검토)
+- lastReviewedAt: 2026-12-11
+- changeNote: 2026-12-11: AI 문서 검토. 설정 바인딩·검증, 프로필 분리, Secret 주입과 마스킹을 Spring Boot 외부 설정 문서와 대조했다. Actuator 노출 범위·값 마스킹 기본값과 노출된 Secret의 폐기·재발급을 지침·체크리스트·출처로 추가했다. 실제 secret manager와 교체 절차는 미검증이다.
 - jurisdiction: KR
 
 ## 요약
@@ -42,6 +42,8 @@ PG 키, JWT secret, 외부 API endpoint, feature flag는 환경별 설정으로 
 - Secret은 환경 변수, vault, secret manager로 주입한다. 환경 변수는 비밀값 보관에 한계가 있으므로 마운트된 Secret(Spring Boot configtree)이나 secret manager를 우선 검토한다.
 - 설정 값 출력 로그에서 key, token, secret, password를 마스킹한다.
 - @ConfigurationProperties 클래스에 @Validated와 Bean Validation 제약을 붙여 잘못된 설정으로 기동하지 않게 한다.
+- Actuator는 기본적으로 HTTP에 health만 노출하고 `/env`·`/configprops` 값을 마스킹한다. `management.endpoints.web.exposure.include`를 넓히거나 `show-values`를 `never` 밖으로 바꿀 때는 인증·네트워크 경계를 함께 둔다. heapdump에는 메모리의 비밀값이 담길 수 있다.
+- Secret이 저장소·로그·티켓에 노출되면 커밋 삭제나 로그 정리로 끝내지 않고 발급처에서 폐기·재발급한다. 교체 중 이전 값과 새 값이 공존하는 기간과 웹훅 서명 키처럼 상대방과 맞춰야 하는 값을 미리 정한다.
 
 ## 피해야 할 패턴
 
@@ -54,6 +56,8 @@ PG 키, JWT secret, 외부 API endpoint, feature flag는 환경별 설정으로 
 - [ ] 외부 연동 설정이 @ConfigurationProperties로 검증되는가?
 - [ ] 운영 Secret이 소스 코드에 없고 로그에서 마스킹되는가?
 - [ ] 환경별 profile과 feature flag 기본값이 안전한가?
+- [ ] Actuator 노출 범위를 넓혔다면 인증·네트워크 경계가 있고, env·configprops 값이 마스킹되는가?
+- [ ] 노출된 Secret을 폐기·재발급하는 절차가 있는가?
 
 ## 출처
 
@@ -76,6 +80,16 @@ PG 키, JWT secret, 외부 API endpoint, feature flag는 환경별 설정으로 
 - reviewedAt: not-recorded
 - accessedAt: 2026-12-10
 - note: PropertySource 우선순위, 환경 변수로 비밀값을 보관할 때의 한계와 configtree로 Kubernetes·Docker Secret을 읽는 방법, @Validated를 통한 @ConfigurationProperties 검증을 확인했다. 로그 마스킹과 프로필 분리 정책은 이 문서가 정하지 않는다.
+
+### Spring Boot — Actuator Endpoints
+
+- source: https://docs.spring.io/spring-boot/reference/actuator/endpoints.html
+- type: official-documentation
+- sourceVersion: not-recorded
+- publishedAt: not-recorded
+- reviewedAt: not-recorded
+- accessedAt: 2026-12-11
+- note: 기본적으로 HTTP와 JMX에는 health 엔드포인트만 노출되고, `/env`·`/configprops`·`/quartz` 값은 `show-values`가 `never`가 아니면서 SanitizingFunction이 없을 때만 마스킹 없이 보이며, 노출 범위를 넓히기 전에 민감 정보 여부와 방화벽·Spring Security 보호를 확인하라는 안내를 확인했다. Secret 폐기·재발급 절차는 이 문서가 다루지 않는다.
 
 ## 태그
 

@@ -5,12 +5,12 @@
 - category: consistency
 - severity: high
 - status: needs-review
-- reviewLevel: unreviewed
+- reviewLevel: ai-reviewed
 - evidenceLevel: external-source
 - owner: commerce-context-maintainers
-- verifiedBy: not-recorded
-- lastReviewedAt: not-recorded
-- changeNote: not-recorded
+- verifiedBy: Claude (AI 문서 검토)
+- lastReviewedAt: 2026-12-11
+- changeNote: 2026-12-11: AI 문서 검토. 보상·피벗·재시도 단계, 보상 실패 기록, 아웃박스와 소비자 멱등을 Microsoft·AWS 문서 원문과 대조했다. 주제와 무관한 재고 부족 메시지 항목을 보상 멱등성과 피벗 이후 재시도 항목으로 바꿨다. 실제 메시지 브로커의 순서·중복 보장은 미검증이다.
 - jurisdiction: KR
 
 ## 요약
@@ -49,7 +49,7 @@
 ## 검토 체크리스트
 
 - [ ] 여러 로컬 트랜잭션에 걸친 작업이라면 멱등 보상·재시도·대사 경로가 있는가?
-- [ ] 재고 부족 시 적절한 예외 처리와 메시지가 있는가?
+- [ ] 보상 단계가 멱등하고, 되돌릴 수 없는 단계(피벗) 이후는 보상 대신 재시도로 완료하는가?
 - [ ] 보상 단계의 실패·미확정 상태가 기록되고 운영자에게 보이는가?
 
 ## 출처

@@ -5,12 +5,12 @@
 - category: pricing
 - severity: high
 - status: needs-review
-- reviewLevel: unreviewed
+- reviewLevel: ai-reviewed
 - evidenceLevel: external-source
 - owner: commerce-context-maintainers
-- verifiedBy: not-recorded
-- lastReviewedAt: not-recorded
-- changeNote: not-recorded
+- verifiedBy: Claude (AI 문서 검토)
+- lastReviewedAt: 2026-12-11
+- changeNote: 2026-12-11: AI 문서 검토. 정수·BigDecimal 계산, scale·RoundingMode, 세금 포함 가격의 중복 가산 방지, 잔차 배부와 스냅샷을 확인했다. 막연한 합계 검증 항목을 라인·할인·배송비·세금과 결제 수단별 금액의 일치 검증으로 구체화했다. 상품별 과세·면세 판정은 세무 검토 대상이다.
 - jurisdiction: KR
 
 ## 요약
@@ -67,7 +67,7 @@
 
 - [ ] 통화와 반올림 정책이 명시됐는가?
 - [ ] 할인 배부 결과와 정책 버전을 저장하는가?
-- [ ] 주문 합계 검증 로직이 있는가?
+- [ ] 라인 금액 합계에서 할인을 빼고 배송비·별도 세금을 더한 값이 결제 수단별 금액의 합과 같은지 검증하는가?
 - [ ] 세금 포함 가격의 중복 가산과 할인·결제 수단의 중복 차감을 방지하는가?
 
 ## 출처

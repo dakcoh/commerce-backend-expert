@@ -5,12 +5,12 @@
 - category: statement
 - severity: high
 - status: needs-review
-- reviewLevel: unreviewed
+- reviewLevel: ai-reviewed
 - evidenceLevel: external-source
 - owner: commerce-context-maintainers
-- verifiedBy: not-recorded
-- lastReviewedAt: not-recorded
-- changeNote: not-recorded
+- verifiedBy: Claude (AI 문서 검토)
+- lastReviewedAt: 2026-12-11
+- changeNote: 2026-12-11: AI 문서 검토. 확정 스냅샷·append-only 보정 명세·명세와 지급 원장 대사를 부가가치세법 시행령 제70조, 부가가치세법 제71조, 대규모유통업법 제6조 원문 범위와 대조했다. 수정 사항은 없다. 정산 명세가 세금계산서 증빙에 해당하는지는 사업 구조별 세무 검토 대상이다.
 - jurisdiction: KR
 
 ## 요약

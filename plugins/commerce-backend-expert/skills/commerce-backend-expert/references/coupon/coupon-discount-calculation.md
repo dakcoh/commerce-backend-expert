@@ -5,12 +5,12 @@
 - category: calculation
 - severity: high
 - status: needs-review
-- reviewLevel: unreviewed
+- reviewLevel: ai-reviewed
 - evidenceLevel: external-source
 - owner: commerce-context-maintainers
-- verifiedBy: not-recorded
-- lastReviewedAt: not-recorded
-- changeNote: not-recorded
+- verifiedBy: Claude (AI 문서 검토)
+- lastReviewedAt: 2026-12-11
+- changeNote: 2026-12-11: AI 문서 검토. 정률 상한, 적용 순서, 포인트 병행, 배부 스냅샷, 음수 방지를 부가가치세법 제29조·시행령 제61조, 전자상거래법 제13조 원문 범위와 대조했다. 수정 사항은 없다. 개별 포인트 제도의 세무 분류는 미검증이다.
 - jurisdiction: KR
 
 ## 요약

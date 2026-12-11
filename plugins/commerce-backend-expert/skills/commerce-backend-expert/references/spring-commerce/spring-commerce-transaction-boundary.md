@@ -5,12 +5,12 @@
 - category: transaction
 - severity: high
 - status: needs-review
-- reviewLevel: unreviewed
+- reviewLevel: ai-reviewed
 - evidenceLevel: external-source
 - owner: commerce-context-maintainers
-- verifiedBy: not-recorded
-- lastReviewedAt: not-recorded
-- changeNote: not-recorded
+- verifiedBy: Claude (AI 문서 검토)
+- lastReviewedAt: 2026-12-11
+- changeNote: 2026-12-11: AI 문서 검토. 외부 호출을 트랜잭션 밖으로 분리, PENDING·UNCERTAIN 기록, self-invocation 프록시 우회를 Spring 문서 범위와 대조했다. PG 처리 후 로컬 롤백에 따른 금액 불일치와 대사 항목은 #31 재분류 때 추가했다. 실제 PG 조회 계약은 미검증이다.
 - jurisdiction: KR
 
 ## 요약

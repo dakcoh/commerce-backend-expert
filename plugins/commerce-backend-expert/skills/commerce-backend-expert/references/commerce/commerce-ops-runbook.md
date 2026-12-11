@@ -5,12 +5,12 @@
 - category: operations
 - severity: high
 - status: needs-review
-- reviewLevel: unreviewed
+- reviewLevel: ai-reviewed
 - evidenceLevel: external-source
 - owner: commerce-context-maintainers
-- verifiedBy: not-recorded
-- lastReviewedAt: not-recorded
-- changeNote: not-recorded
+- verifiedBy: Claude (AI 문서 검토)
+- lastReviewedAt: 2026-12-11
+- changeNote: 2026-12-11: AI 문서 검토. 탐지 쿼리를 PostgreSQL 예시 스키마에서 실행해 본 기록과 대조하고, 미확정 건의 외부 확인 후 보정·업무키 명령·묶음 보정·승인 분리 원칙이 결제·재고·정산 규칙과 일치하는지 확인했다. 수정 사항은 없다. 실제 운영 스키마·권한·PG 대사 자료 형식은 미검증이다.
 - jurisdiction: KR
 
 ## 요약
