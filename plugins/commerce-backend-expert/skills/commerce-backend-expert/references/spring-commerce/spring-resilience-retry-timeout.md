@@ -98,3 +98,11 @@ PG, 택배, 알림, 검색, 외부 채널 API는 같은 재시도 정책을 쓰�
 - retry
 - circuit-breaker
 - uncertain
+
+## 검색 표현
+
+- 재시도 정책
+- 타임아웃 설정
+- 서킷 브레이커
+- 외부 API 장애
+- Resilience4j

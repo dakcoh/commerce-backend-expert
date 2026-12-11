@@ -6,7 +6,7 @@
 - severity: medium
 - status: active
 - reviewLevel: unreviewed
-- evidenceLevel: project-guidance
+- evidenceLevel: external-source
 - owner: commerce-context-maintainers
 - verifiedBy: not-recorded
 - lastReviewedAt: not-recorded
@@ -84,6 +84,26 @@ CPU나 예외 수보다 주문 실패율, 결제 불명확 수, 재고 예약 �
 - accessedAt: 2026-12-10
 - note: 프로젝트가 관리하는 일반 설계 지침이다. 독립적인 외부 근거로 간주하지 말고, 고위험 결정은 최신 공식 자료로 확인한다.
 
+### Microsoft Azure Well-Architected Framework — Reliability metrics (RE:04)
+
+- source: https://learn.microsoft.com/en-us/azure/well-architected/reliability/metrics
+- type: official-documentation
+- sourceVersion: not-recorded
+- publishedAt: not-recorded
+- reviewedAt: not-recorded
+- accessedAt: 2026-12-10
+- note: SLO는 특정 고객 상호작용에 대한 측정 가능한 목표이고, 사용자·시스템 흐름을 비즈니스 중요도로 점수화해 신뢰성 목표를 정하며, 전체 SLO는 의존성의 합이 아니라 비즈니스 목표를 나타내야 한다는 원문을 확인했다. 주문 실패율·결제 미확정 수 같은 업무 흐름 지표를 SLO로 두는 근거로 쓴다.
+
+### Microsoft Azure Well-Architected Framework — Health modeling
+
+- source: https://learn.microsoft.com/en-us/azure/well-architected/design-guides/health-modeling
+- type: official-documentation
+- sourceVersion: not-recorded
+- publishedAt: not-recorded
+- reviewedAt: not-recorded
+- accessedAt: 2026-12-10
+- note: 헬스 모델링은 비즈니스 맥락으로 모니터링 데이터를 해석해 정상·저하·비정상 상태를 정의하는 작업이며, 상태별 임계치를 비기능 요구사항에 맞춰 둔다는 원문을 확인했다.
+
 ## 태그
 
 - operations
@@ -92,3 +112,11 @@ CPU나 예외 수보다 주문 실패율, 결제 불명확 수, 재고 예약 �
 - runbook
 - metrics
 - reconciliation
+
+## 검색 표현
+
+- 장애 대응
+- SLO 설정
+- 운영 지표
+- 장애 감지
+- incident response

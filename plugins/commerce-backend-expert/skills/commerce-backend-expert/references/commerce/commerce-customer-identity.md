@@ -6,7 +6,7 @@
 - severity: medium
 - status: active
 - reviewLevel: unreviewed
-- evidenceLevel: project-guidance
+- evidenceLevel: external-source
 - owner: commerce-context-maintainers
 - verifiedBy: not-recorded
 - lastReviewedAt: not-recorded
@@ -78,6 +78,26 @@
 - accessedAt: 2026-12-10
 - note: 프로젝트가 관리하는 일반 설계 지침이다. 독립적인 외부 근거로 간주하지 말고, 고위험 결정은 최신 공식 자료로 확인한다.
 
+### 개인정보 보호법 제3조·제16조·제21조
+
+- source: https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=283839&efYd=20260911
+- type: official-documentation
+- sourceVersion: 법률 제21445호; 시행 2026-09-11
+- publishedAt: 2026-03-10
+- reviewedAt: not-recorded
+- accessedAt: 2026-12-10
+- note: 처리 목적에 필요한 최소한의 개인정보만 수집하고 목적 외로 활용하지 않으며(제3조제1항·제2항, 제16조제1항), 보유기간이 지나거나 목적을 달성하면 지체 없이 파기하되 다른 법령으로 보존할 때는 분리해 저장한다(제21조제1항·제3항)는 원문을 확인했다. 계정·주문자·수령자·결제자 정보를 목적별로 나눠 저장하는 근거로 쓴다.
+
+### 전자상거래 등에서의 소비자보호에 관한 법률 제6조
+
+- source: https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=282793&efYd=20260721
+- type: official-documentation
+- sourceVersion: 법률 제21312호; 시행 2026-07-21
+- publishedAt: 2026-01-20
+- reviewedAt: not-recorded
+- accessedAt: 2026-12-10
+- note: 거래기록과 거래 주체 식별 정보는 소비자가 개인정보 이용 동의를 철회해도 대통령령에 따라 보존할 수 있다(제1항·제2항)는 원문을 확인했다. 회원 탈퇴 뒤에도 주문 당시 주문자·수령자 정보를 거래기록으로 분리 보존하는 근거다. 보존 기간은 시행령 제6조를 따른다.
+
 ## 태그
 
 - customer
@@ -86,3 +106,11 @@
 - privacy
 - snapshot
 - pii
+
+## 검색 표현
+
+- 비회원 주문
+- 주문자와 수령자
+- 회원 식별자
+- 회원 탈퇴 주문
+- guest checkout

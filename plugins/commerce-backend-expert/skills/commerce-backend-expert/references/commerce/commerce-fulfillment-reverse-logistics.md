@@ -96,3 +96,11 @@
 - return
 - reverse-logistics
 - warehouse
+
+## 검색 표현
+
+- 배송 상태
+- 반품 회수
+- 출고
+- 역물류
+- return logistics

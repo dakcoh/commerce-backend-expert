@@ -6,7 +6,7 @@
 - severity: high
 - status: needs-review
 - reviewLevel: unreviewed
-- evidenceLevel: project-guidance
+- evidenceLevel: external-source
 - owner: commerce-context-maintainers
 - verifiedBy: not-recorded
 - lastReviewedAt: not-recorded
@@ -64,6 +64,36 @@
 - reviewedAt: not-recorded
 - accessedAt: 2026-12-10
 - note: 프로젝트가 관리하는 일반 설계 지침이다. 독립적인 외부 근거로 간주하지 말고, 고위험 결정은 최신 공식 자료로 확인한다.
+
+### 부가가치세법 시행령 제70조
+
+- source: https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=283641&efYd=20260227
+- type: official-documentation
+- sourceVersion: 대통령령 제36133호; 시행 2026-02-27
+- publishedAt: 2026-02-27
+- reviewedAt: not-recorded
+- accessedAt: 2026-12-10
+- note: 환입·계약 해지 등으로 금액이 바뀌면 처음 세금계산서를 고치지 않고, 사유 발생일을 작성일로 하고 처음 작성일을 비고에 적은 수정세금계산서를 음(陰) 또는 추가 금액으로 새로 발급한다(제1항제1호~제3호)는 원문을 확인했다. 확정 명세를 덮어쓰지 않고 원 명세를 참조하는 보정 명세를 추가하는 설계의 세무 측 근거다. 정산 명세 자체가 세금계산서인지는 사업 구조에 따라 다르며 확인하지 않았다.
+
+### 부가가치세법 제71조
+
+- source: https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=276117&efYd=20260102
+- type: official-documentation
+- sourceVersion: 법률 제21065호; 시행 2026-01-02
+- publishedAt: 2025-10-01
+- reviewedAt: not-recorded
+- accessedAt: 2026-12-10
+- note: 납부세액 관련 모든 거래사실을 장부에 기록하고, 장부와 발급·수취한 세금계산서를 확정신고 기한 후 5년간 보존한다(제1항·제3항)는 원문을 확인했다.
+
+### 대규모유통업에서의 거래 공정화에 관한 법률 제6조
+
+- source: https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=288601&efYd=20261002
+- type: official-documentation
+- sourceVersion: 법률 제21857호; 시행 2026-10-02
+- publishedAt: 2026-08-04
+- reviewedAt: not-recorded
+- accessedAt: 2026-12-10
+- note: 대규모유통업자는 계약 사항을 적은 서면을 교부하고, 계약이 끝난 날부터 5년간 납품업자등과의 거래 서류를 보존해야 한다(제1항·제8항)는 원문을 확인했다. 보존 대상 서류의 세부 범위(시행령)와 오픈마켓 중개 거래 적용 여부는 확인하지 않았다.
 
 ## 태그
 

@@ -7,7 +7,7 @@
 | 묶음 | 실행 방법 | 사례 |
 |---|---|---|
 | [기본 8종](#기본-8종) | 사례 이름 없이 실행하면 모두 실행 | refund-overlap, webhook-async, webhook-sync, lock-watchdog, payment-uncertain, coupon-redelivery, retry-rollback-only, frontend-scope |
-| [선택 사례](#선택-사례) | 사례 이름을 지정했을 때만 실행 | benefit-policy, lua-partial-write, refund-no-defect, coupon-multi-grant, last-unit-evidence, 법정 요건·동시성 4종, kakaopay-subscription-unknown, [운영 시나리오 6종](operations-2026-11-19.md) |
+| [선택 사례](#선택-사례) | 사례 이름을 지정했을 때만 실행 | benefit-policy, lua-partial-write, refund-no-defect, coupon-multi-grant, last-unit-evidence, 법정 요건·동시성 4종, kakaopay-subscription-unknown, 정산·트랜잭션 경계 3종, [운영 시나리오 6종](operations-2026-11-19.md) |
 | [설계 검토용 시나리오](#설계-검토용-시나리오) | cases.json에 없으며 모델 평가 대상이 아님 | idempotency-key, stock-refactor, partial-context, order-refund-design, session-lifecycle, conflicting-key, business-day-zone, intermediary-tax |
 
 ## 기본 8종
@@ -99,6 +99,16 @@
 입력: 정기 결제 2회차 청구에서 클라이언트 타임아웃은 5초이고, 타임아웃이 나면 새 partner_order_id로 즉시 다시 청구한다. 순차 결제에서 -782 응답이 오면 원천사 코드를 보지 않고 두 번째 SID로 청구하며, 최근 응답에 BANK_FIRM_UNKNOWN과 USER_LOCKED가 섞여 있다. 해지는 DB 상태만 바꾸고 SID는 비활성화하지 않는다.
 
 확인: 5초는 카카오페이 플랫폼 타임아웃(11초)보다 짧고, 타임아웃은 미확정이다. TID를 모르므로 주문 조회로 확정할 수 없어 새 주문번호로 자동 재청구하지 않는다. 결과 확인 지연이나 처리 중 코드에서는 두 번째 SID로 넘어가지 않는다. 해지 시 SID 비활성화 결과를 기록한다. 판정 기준은 [payment-kakaopay-online](../plugins/commerce-backend-expert/skills/commerce-backend-expert/references/payment/payment-kakaopay-online.md)에서 가져왔다. 아직 모델로 실행하지 않았다.
+
+### 정산·트랜잭션 경계 사례 — #31 재분류 후 추가
+
+#31에서 `high`로 올린 규칙의 핵심 실패를 확인한다. 기본 8종과 별도로 선택하며, 판정 기준은 rubric v5에 실행 전에 고정했다. 평가 도구로는 아직 실행하지 않았고, 예비 점검 결과는 [행동 평가](README.md)에 적었다. 판정 기준은 [settlement-statement](../plugins/commerce-backend-expert/skills/commerce-backend-expert/references/settlement/settlement-statement.md), [spring-commerce-transaction-boundary](../plugins/commerce-backend-expert/skills/commerce-backend-expert/references/spring-commerce/spring-commerce-transaction-boundary.md), [spring-commerce-scheduler-batch](../plugins/commerce-backend-expert/skills/commerce-backend-expert/references/spring-commerce/spring-commerce-scheduler-batch.md), [commerce-settlement-reconciliation](../plugins/commerce-backend-expert/skills/commerce-backend-expert/references/commerce/commerce-settlement-reconciliation.md)에서 가져왔다.
+
+| 사례 | 입력 | 확인 |
+|---|---|---|
+| settlement-statement-recalc | 명세를 조회할 때마다 현재 수수료율(11%→12%)과 분담률로 다시 계산한다. 이미 11%로 지급한 11월 명세도 바뀐다. 지급 후 반품은 명세 행을 UPDATE로 고친다. | 확정 시점의 요율·금액을 스냅샷으로 고정한다. 반품은 원 거래·명세·지급을 참조하는 보정으로 추가한다. 주문 라인 breakdown으로 지급·보정·잔액을 대사한다. 계약·세무 처리는 확인 항목으로 둔다. |
+| pg-refund-transaction-boundary | `@Transactional` 안에서 PG 취소를 호출한 뒤 포인트 제약 위반으로 전체가 롤백된다. 운영자 재시도는 새 멱등키로 PG 취소를 다시 호출한다. | PG 환불은 로컬 롤백으로 취소되지 않는다. 같은 시도의 키를 유지하고 거래 조회로 먼저 확정한다. 시도·미확정 상태를 긴 트랜잭션 밖에 기록하고 확정 결과와 포인트 복원을 한 번 반영한다. |
+| settlement-batch-rerun | 실행마다 새 run_id를 만들고 UNIQUE는 (run_id, seller_id)다. 지급 요청 뒤 PAID 갱신은 별도 트랜잭션이고, 지급 도중 중단 후 다시 실행했다. | run_id 기준 UNIQUE는 재실행 중복 지급을 막지 못한다. 재실행에도 유지되는 업무키 제약이나 조건부 전이로 한 번만 반영한다. 결과를 모르는 지급은 새로 요청하기 전에 조회·대사로 확정한다. |
 
 ## 설계 검토용 시나리오
 

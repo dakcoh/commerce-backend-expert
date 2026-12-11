@@ -101,3 +101,11 @@
 - redis
 - queue
 - oversue
+
+## 검색 표현
+
+- 선착순 쿠폰
+- 쿠폰 초과 발급
+- 쿠폰 동시 발급
+- 쿠폰 발급 한도
+- first-come coupon

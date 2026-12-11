@@ -6,7 +6,7 @@
 - severity: medium
 - status: active
 - reviewLevel: unreviewed
-- evidenceLevel: project-guidance
+- evidenceLevel: external-source
 - owner: commerce-context-maintainers
 - verifiedBy: not-recorded
 - lastReviewedAt: not-recorded
@@ -79,6 +79,26 @@
 - accessedAt: 2026-12-10
 - note: 프로젝트가 관리하는 일반 설계 지침이다. 독립적인 외부 근거로 간주하지 말고, 고위험 결정은 최신 공식 자료로 확인한다.
 
+### Microsoft Azure Architecture Center — CQRS pattern
+
+- source: https://learn.microsoft.com/en-us/azure/architecture/patterns/cqrs
+- type: official-documentation
+- sourceVersion: not-recorded
+- publishedAt: not-recorded
+- reviewedAt: not-recorded
+- accessedAt: 2026-12-10
+- note: 읽기 모델을 쓰기 모델과 분리하면 읽기 데이터가 최신 변경을 바로 반영하지 못하는 최종 일관성(stale data)이 생기고, 쓰기 모델이 발행한 이벤트로 읽기 모델을 갱신하며, 읽기 모델에는 업무 검증이 없다는 원문을 확인했다. 검색 결과로 가격·재고를 확정하지 않고 원장에서 재검증하는 근거로 쓴다.
+
+### Microsoft Azure Architecture Center — Materialized View pattern
+
+- source: https://learn.microsoft.com/en-us/azure/architecture/patterns/materialized-view
+- type: official-documentation
+- sourceVersion: not-recorded
+- publishedAt: not-recorded
+- reviewedAt: not-recorded
+- accessedAt: 2026-12-10
+- note: 갱신 신호가 유실·지연되면 뷰가 오래된 결과를 조용히 제공하므로 갱신 상태를 감시해야 하고, 뷰는 원본에서 다시 만들 수 있다는 원문을 확인했다. 검색 색인의 동기화 지연 감시와 재색인 경로의 근거다.
+
 ## 태그
 
 - search
@@ -87,3 +107,12 @@
 - opensearch
 - projection
 - reindex
+
+## 검색 표현
+
+- 상품 검색
+- 검색 인덱스
+- 재색인
+- 검색 결과 재고 불일치
+- Elasticsearch
+- OpenSearch

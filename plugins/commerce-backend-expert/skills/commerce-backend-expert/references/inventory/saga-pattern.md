@@ -6,7 +6,7 @@
 - severity: high
 - status: needs-review
 - reviewLevel: unreviewed
-- evidenceLevel: project-guidance
+- evidenceLevel: external-source
 - owner: commerce-context-maintainers
 - verifiedBy: not-recorded
 - lastReviewedAt: not-recorded
@@ -64,9 +64,47 @@
 - accessedAt: 2026-12-10
 - note: 프로젝트가 관리하는 일반 설계 지침이다. 독립적인 외부 근거로 간주하지 말고, 고위험 결정은 최신 공식 자료로 확인한다.
 
+### Microsoft Azure Architecture Center — Saga design pattern
+
+- source: https://learn.microsoft.com/en-us/azure/architecture/patterns/saga
+- type: official-documentation
+- sourceVersion: not-recorded
+- publishedAt: not-recorded
+- reviewedAt: not-recorded
+- accessedAt: 2026-12-10
+- note: 로컬 트랜잭션을 순서대로 실행하고 실패하면 앞선 단계를 보상 트랜잭션으로 되돌린다는 정의, 보상 가능·피벗·재시도 가능 트랜잭션의 구분, 재시도 단계는 멱등이어야 한다는 점, 보상 트랜잭션도 실패할 수 있다는 한계와 서비스 사이에 격리가 없어 생기는 데이터 이상(semantic lock 등 대응책)을 확인했다.
+
+### Microsoft Azure Architecture Center — Compensating Transaction pattern
+
+- source: https://learn.microsoft.com/en-us/azure/architecture/patterns/compensating-transaction
+- type: official-documentation
+- sourceVersion: not-recorded
+- publishedAt: not-recorded
+- reviewedAt: not-recorded
+- accessedAt: 2026-12-10
+- note: 보상 트랜잭션은 시스템을 원래 상태로 돌리는 것이 아니라 완료된 단계의 효과를 상쇄하며, 실패할 수 있으므로 진행 상황을 기록해 실패 지점부터 재개하고 각 단계를 멱등 명령으로 정의하며, 수동 개입이 필요하면 상세 정보와 함께 경보를 올려야 한다는 원문을 확인했다.
+
+### AWS Prescriptive Guidance — Transactional outbox pattern
+
+- source: https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html
+- type: official-documentation
+- sourceVersion: not-recorded
+- publishedAt: not-recorded
+- reviewedAt: not-recorded
+- accessedAt: 2026-12-10
+- note: DB 쓰기와 이벤트 발행을 같은 트랜잭션의 아웃박스 테이블로 원자화하고, 발행 서비스가 중복 메시지를 보낼 수 있으므로 소비자가 처리한 메시지를 추적해 멱등하게 처리하며, DB 갱신 순서대로 발행해야 한다는 원문을 확인했다. AWS 서비스별 구현 예시는 이 규칙의 근거로 쓰지 않는다.
+
 ## 태그
 
 - saga
 - consistency
 - distributed-transaction
 - outbox
+
+## 검색 표현
+
+- 사가
+- 보상 트랜잭션
+- 분산 트랜잭션
+- 결제는 됐는데 주문 없음
+- compensating transaction

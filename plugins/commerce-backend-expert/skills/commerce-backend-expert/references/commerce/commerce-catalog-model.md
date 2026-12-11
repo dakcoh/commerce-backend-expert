@@ -6,7 +6,7 @@
 - severity: medium
 - status: active
 - reviewLevel: unreviewed
-- evidenceLevel: project-guidance
+- evidenceLevel: external-source
 - owner: commerce-context-maintainers
 - verifiedBy: not-recorded
 - lastReviewedAt: not-recorded
@@ -79,6 +79,26 @@ Offer는 특정 판매자가 특정 채널에서 제시하는 가격과 판매 �
 - accessedAt: 2026-12-10
 - note: 프로젝트가 관리하는 일반 설계 지침이다. 독립적인 외부 근거로 간주하지 말고, 고위험 결정은 최신 공식 자료로 확인한다.
 
+### 전자상거래 등에서의 소비자보호에 관한 법률 제13조
+
+- source: https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=282793&efYd=20260721
+- type: official-documentation
+- sourceVersion: 법률 제21312호; 시행 2026-07-21
+- publishedAt: 2026-01-20
+- reviewedAt: not-recorded
+- accessedAt: 2026-12-10
+- note: 계약체결 전 재화등의 명칭·종류·내용과 재화 정보, 가격과 지급방법을 표시·고지하고 계약내용 서면을 교부해야 한다(제2항제2호·제2호의2·제3호)는 원문을 확인했다. 주문 라인에 주문 당시 상품명·옵션·판매자·가격을 스냅샷으로 남기는 근거로 쓴다. 품목별 상품정보제공 고시(제4항)의 세부 항목은 확인하지 않았다.
+
+### 전자상거래 등에서의 소비자보호에 관한 법률 시행령 제6조
+
+- source: https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=292285&efYd=20261201
+- type: official-documentation
+- sourceVersion: 대통령령 제36900호; 시행 2026-12-01
+- publishedAt: 2026-12-01
+- reviewedAt: not-recorded
+- accessedAt: 2026-12-10
+- note: 계약·청약철회 기록과 대금결제·재화 공급 기록은 5년, 표시·광고 기록은 6개월 보존한다(제1항)는 원문을 확인했다. 판매 중단과 상품 데이터 삭제를 구분해 과거 주문의 참조를 유지해야 하는 근거다.
+
 ## 태그
 
 - catalog
@@ -87,3 +107,11 @@ Offer는 특정 판매자가 특정 채널에서 제시하는 가격과 판매 �
 - offer
 - snapshot
 - distribution
+
+## 검색 표현
+
+- 상품 옵션
+- SKU 설계
+- 상품 테이블 설계
+- 판매 조건
+- product SKU

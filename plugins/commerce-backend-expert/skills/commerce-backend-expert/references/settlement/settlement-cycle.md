@@ -92,3 +92,11 @@
 - cycle
 - idempotency
 - cursor
+
+## 검색 표현
+
+- 정산 주기
+- 정산 배치
+- 주간 정산
+- 월 정산
+- settlement batch

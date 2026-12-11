@@ -101,3 +101,12 @@
 - uncertain
 - carry-over
 - withholding
+
+## 검색 표현
+
+- 셀러 지급
+- 정산금 이체
+- 이중 이체
+- 지급 실패 재시도
+- seller payout
+- bank transfer

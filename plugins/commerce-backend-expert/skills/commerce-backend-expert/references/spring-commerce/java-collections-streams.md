@@ -86,3 +86,11 @@ Stream은 메모리 안의 컬렉션 변환에 적합하며 DB 대량 처리나 
 - cursor
 - n-plus-one
 - parallel
+
+## 검색 표현
+
+- 스트림 대량 처리
+- 컬렉션 메모리
+- parallel stream
+- 대용량 리스트
+- Java Stream

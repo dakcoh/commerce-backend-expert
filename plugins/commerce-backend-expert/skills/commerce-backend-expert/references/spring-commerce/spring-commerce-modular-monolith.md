@@ -85,3 +85,11 @@
 - modular-monolith
 - package
 - adapter
+
+## 검색 표현
+
+- 모듈형 모놀리스
+- 패키지 구조
+- MSA 전환
+- 도메인 모듈 분리
+- modular monolith

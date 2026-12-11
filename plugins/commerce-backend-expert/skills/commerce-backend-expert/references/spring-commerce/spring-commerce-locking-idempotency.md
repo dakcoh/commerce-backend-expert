@@ -107,3 +107,12 @@
 - redis
 - idempotency
 - unique
+
+## 검색 표현
+
+- 낙관적 락
+- @Version
+- 유니크 제약
+- 중복 요청 방어
+- optimistic lock
+- idempotency key

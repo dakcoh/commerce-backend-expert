@@ -96,3 +96,11 @@
 - transition
 - guard
 - concurrency
+
+## 검색 표현
+
+- 결제 상태 전이
+- 결제 상태 머신
+- 잘못된 상태 변경
+- payment state machine
+- status transition

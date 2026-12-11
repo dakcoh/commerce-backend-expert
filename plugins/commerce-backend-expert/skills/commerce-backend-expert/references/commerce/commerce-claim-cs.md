@@ -99,3 +99,11 @@
 - return
 - refund
 - audit
+
+## 검색 표현
+
+- 클레임 처리
+- 교환 반품
+- 취소 요청
+- CS 처리
+- claim handling

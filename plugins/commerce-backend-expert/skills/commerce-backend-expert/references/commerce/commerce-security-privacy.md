@@ -107,3 +107,12 @@
 - masking
 - audit
 - rbac
+
+## 검색 표현
+
+- 개인정보 마스킹
+- 권한 관리
+- 감사 로그
+- 개인정보 최소 수집
+- PII masking
+- RBAC

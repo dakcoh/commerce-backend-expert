@@ -106,3 +106,11 @@
 - rating
 - purchase-verification
 - audit
+
+## 검색 표현
+
+- 상품 리뷰
+- 리뷰 신고
+- 구매 인증 리뷰
+- 리뷰 노출
+- UGC moderation

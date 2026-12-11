@@ -6,7 +6,7 @@
 - severity: info
 - status: active
 - reviewLevel: unreviewed
-- evidenceLevel: project-guidance
+- evidenceLevel: external-source
 - owner: commerce-context-maintainers
 - verifiedBy: not-recorded
 - lastReviewedAt: not-recorded
@@ -54,6 +54,36 @@
 - reviewedAt: not-recorded
 - accessedAt: 2026-12-10
 - note: 프로젝트가 관리하는 일반 설계 지침이다. 독립적인 외부 근거로 간주하지 말고, 고위험 결정은 최신 공식 자료로 확인한다.
+
+### PostgreSQL 18 — UPDATE
+
+- source: https://www.postgresql.org/docs/18/sql-update.html
+- type: official-documentation
+- sourceVersion: PostgreSQL 18
+- publishedAt: not-recorded
+- reviewedAt: not-recorded
+- accessedAt: 2026-12-10
+- note: UPDATE가 갱신된 행 수를 command tag(UPDATE count)로 돌려준다는 점을 확인했다. 조건부 차감의 성공 여부를 영향받은 행 수로 판단하는 근거다. 다른 DBMS의 반환 규칙은 확인하지 않았다.
+
+### PostgreSQL — Explicit Locking
+
+- source: https://www.postgresql.org/docs/18/explicit-locking.html
+- type: official-documentation
+- sourceVersion: 18
+- publishedAt: not-recorded
+- reviewedAt: 2026-10-24
+- accessedAt: 2026-10-24
+- note: 행 잠금·교착상태·트랜잭션 종료의 PostgreSQL 범위다. 다른 DB와 실제 경합·장애는 미검증이다.
+
+### Microsoft Azure Architecture Center — Compensating Transaction pattern
+
+- source: https://learn.microsoft.com/en-us/azure/architecture/patterns/compensating-transaction
+- type: official-documentation
+- sourceVersion: not-recorded
+- publishedAt: not-recorded
+- reviewedAt: not-recorded
+- accessedAt: 2026-12-10
+- note: 보상 트랜잭션은 시스템을 원래 상태로 돌리는 것이 아니라 완료된 단계의 효과를 상쇄하며, 실패할 수 있으므로 진행 상황을 기록해 실패 지점부터 재개하고 각 단계를 멱등 명령으로 정의하며, 수동 개입이 필요하면 상세 정보와 함께 경보를 올려야 한다는 원문을 확인했다.
 
 ## 태그
 

@@ -6,7 +6,7 @@
 - severity: info
 - status: active
 - reviewLevel: unreviewed
-- evidenceLevel: project-guidance
+- evidenceLevel: external-source
 - owner: commerce-context-maintainers
 - verifiedBy: not-recorded
 - lastReviewedAt: not-recorded
@@ -59,6 +59,36 @@
 - reviewedAt: not-recorded
 - accessedAt: 2026-12-10
 - note: 프로젝트가 관리하는 일반 설계 지침이다. 독립적인 외부 근거로 간주하지 말고, 고위험 결정은 최신 공식 자료로 확인한다.
+
+### Redis — Transaction Rollbacks
+
+- source: https://redis.io/blog/you-dont-need-transaction-rollbacks-in-redis/
+- type: official-documentation
+- sourceVersion: 2020-05-04 기술 설명; Redis 7.0.15 격리 실행 대조
+- publishedAt: 2020-05-04
+- reviewedAt: 2026-10-24
+- accessedAt: 2026-10-24
+- note: 스크립트 원자성과 오류 복구를 구분하는 참고다. DECR 뒤 WRONGTYPE의 쓰기 잔존은 격리 사례로 확인했으며 모든 장애·클러스터 복구를 입증하지 않는다.
+
+### PostgreSQL — Constraints
+
+- source: https://www.postgresql.org/docs/18/ddl-constraints.html
+- type: official-documentation
+- sourceVersion: 18
+- publishedAt: not-recorded
+- reviewedAt: 2026-10-24
+- accessedAt: 2026-10-24
+- note: UNIQUE·CHECK 등 DB 제약의 기술적 범위만 참고한다. 업무키 설계·회계 정책이나 운영 DB 검증은 별도다.
+
+### 부가가치세법 시행령 제61조
+
+- source: https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=283641&efYd=20260227
+- type: official-documentation
+- sourceVersion: 대통령령 제36133호; 시행 2026-02-27
+- publishedAt: 2026-02-27
+- reviewedAt: not-recorded
+- accessedAt: 2026-12-10
+- note: 마일리지·포인트로 대금 일부를 결제받으면 자기적립마일리지등은 공급가액에서 빠지고, 그 외 마일리지등은 보전받은 금액 등 조건에 따라 달리 계산한다(제2항제9호·제10호)는 원문을 확인했다. 쿠폰과 포인트를 함께 쓸 때 결제 수단별 금액을 구분해 저장해야 하는 근거다. 개별 포인트 제도의 세무 분류는 확인하지 않았다.
 
 ## 태그
 
