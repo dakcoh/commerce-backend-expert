@@ -108,3 +108,11 @@ Redis 선점 + DB 확정 모델을 선택했다면 영속 attempt와 원장 대�
 - saga
 - lua
 - idempotency
+
+## 검색 표현
+
+- 쿠폰 발급 보상
+- Redis 쿠폰 선점
+- 쿠폰 발급 실패 복구
+- Lua 쿠폰
+- coupon compensation

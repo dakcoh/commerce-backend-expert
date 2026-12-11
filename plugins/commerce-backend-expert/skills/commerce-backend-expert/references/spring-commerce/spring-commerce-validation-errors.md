@@ -85,3 +85,11 @@ Bean Validation, 비즈니스 예외, 외부 연동 오류를 구분하고 일�
 - error-code
 - correlation-id
 - masking
+
+## 검색 표현
+
+- 입력 검증
+- 에러 응답 형식
+- @ControllerAdvice
+- 비즈니스 예외
+- validation error

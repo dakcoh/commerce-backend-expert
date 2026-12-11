@@ -85,3 +85,11 @@
 - health-check
 - rollback
 - smoke-test
+
+## 검색 표현
+
+- 무중단 배포
+- 헬스체크
+- readiness probe
+- 롤백 기준
+- 카나리 배포

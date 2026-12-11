@@ -6,7 +6,7 @@
 - severity: medium
 - status: active
 - reviewLevel: unreviewed
-- evidenceLevel: project-guidance
+- evidenceLevel: external-source
 - owner: commerce-context-maintainers
 - verifiedBy: not-recorded
 - lastReviewedAt: not-recorded
@@ -62,6 +62,26 @@
 - accessedAt: 2026-12-10
 - note: 프로젝트가 관리하는 일반 설계 지침이다. 독립적인 외부 근거로 간주하지 말고, 고위험 결정은 최신 공식 자료로 확인한다.
 
+### 대규모유통업에서의 거래 공정화에 관한 법률 제8조
+
+- source: https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=288601&efYd=20261002
+- type: official-documentation
+- sourceVersion: 법률 제21857호; 시행 2026-10-02
+- publishedAt: 2026-08-04
+- reviewedAt: not-recorded
+- accessedAt: 2026-12-10
+- note: 특약매입·위탁판매 등은 월 판매마감일부터 40일, 직매입은 상품수령일부터 60일 안에 지급하고 기한을 넘기면 고시 이율의 지연이자를 지급해야 한다(제1항~제3항)는 원문을 확인했다. 지급 보류가 법정 지급 기한을 넘기지 않는지 확인해야 하는 근거다. 보류 사유가 기한 계산을 멈추는지는 확인하지 않았다.
+
+### 대규모유통업에서의 거래 공정화에 관한 법률 제7조
+
+- source: https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=288601&efYd=20261002
+- type: official-documentation
+- sourceVersion: 법률 제21857호; 시행 2026-10-02
+- publishedAt: 2026-08-04
+- reviewedAt: not-recorded
+- accessedAt: 2026-12-10
+- note: 상품대금 감액은 계약과 다른 상품·납품업자 귀책 훼손·하자 등 정당한 사유가 있고 합리적 기간 안일 때만 허용된다(제1항)는 원문을 확인했다. 보류와 공제를 구분하고 계약상 사유를 남기는 근거로 쓴다.
+
 ## 태그
 
 - settlement
@@ -70,3 +90,11 @@
 - chargeback
 - claim
 - audit
+
+## 검색 표현
+
+- 정산 보류
+- 지급 보류
+- 분쟁 건 정산
+- 클레임 보류
+- payout hold

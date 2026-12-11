@@ -88,3 +88,11 @@
 - integrity
 - validation
 - timezone
+
+## 검색 표현
+
+- 정산 대사
+- 정산 금액 불일치
+- 정산 건수 검증
+- 타임존 정산
+- settlement reconciliation

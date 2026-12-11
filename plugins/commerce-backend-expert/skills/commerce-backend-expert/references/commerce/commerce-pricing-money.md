@@ -100,3 +100,12 @@
 - rounding
 - discount
 - snapshot
+
+## 검색 표현
+
+- 금액 계산
+- 반올림
+- 원 단위 절사
+- BigDecimal
+- 가격 스냅샷
+- money rounding

@@ -6,7 +6,7 @@
 - severity: medium
 - status: active
 - reviewLevel: unreviewed
-- evidenceLevel: project-guidance
+- evidenceLevel: external-source
 - owner: commerce-context-maintainers
 - verifiedBy: not-recorded
 - lastReviewedAt: not-recorded
@@ -81,6 +81,36 @@
 - accessedAt: 2026-12-10
 - note: 프로젝트가 관리하는 일반 설계 지침이다. 독립적인 외부 근거로 간주하지 말고, 고위험 결정은 최신 공식 자료로 확인한다.
 
+### 전자상거래 등에서의 소비자보호에 관한 법률 제7조
+
+- source: https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=282793&efYd=20260721
+- type: official-documentation
+- sourceVersion: 법률 제21312호; 시행 2026-07-21
+- publishedAt: 2026-01-20
+- reviewedAt: not-recorded
+- accessedAt: 2026-12-10
+- note: 거래 대금이 부과되는 시점이나 청약 전에 소비자가 내용을 확인하거나 바로잡을 수 있는 절차를 마련해야 한다는 원문을 확인했다. 장바구니 견적을 주문 생성 시 재검증하고 바뀐 금액을 결제 전에 다시 보여 주는 근거로 쓴다.
+
+### 전자상거래 등에서의 소비자보호에 관한 법률 제14조
+
+- source: https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=282793&efYd=20260721
+- type: official-documentation
+- sourceVersion: 법률 제21312호; 시행 2026-07-21
+- publishedAt: 2026-01-20
+- reviewedAt: not-recorded
+- accessedAt: 2026-12-10
+- note: 청약을 받으면 수신 확인과 판매 가능 여부를 신속히 알리고(제1항), 계약체결 전에 청약내용을 확인·정정·취소할 수 있는 절차를 갖춰야 한다(제2항)는 원문을 확인했다.
+
+### 전자상거래 등에서의 소비자보호에 관한 법률 제21조의2
+
+- source: https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=282793&efYd=20260721
+- type: official-documentation
+- sourceVersion: 법률 제21312호; 시행 2026-07-21
+- publishedAt: 2026-01-20
+- reviewedAt: not-recorded
+- accessedAt: 2026-12-10
+- note: 가격 표시·광고의 첫 화면에서 필수로 지급해야 하는 총금액 중 일부만 표시하는 행위를 금지한다(제1항제1호)는 원문을 확인했다. 배송비 등 필수 비용을 포함한 총액을 서버가 다시 계산해 일관되게 표시해야 하는 근거다. 같은 조의 세부 지침(제2항)은 확인하지 않았다.
+
 ## 태그
 
 - cart
@@ -89,3 +119,11 @@
 - price-validation
 - reservation
 - idempotency
+
+## 검색 표현
+
+- 장바구니
+- 체크아웃
+- 주문서 금액 재검증
+- 가격 변경 주문
+- checkout validation

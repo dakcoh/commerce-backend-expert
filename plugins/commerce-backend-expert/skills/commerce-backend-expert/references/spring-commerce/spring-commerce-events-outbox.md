@@ -85,3 +85,12 @@ DB 저장 직후 장애가 나거나 Consumer가 재시도되면 누락과 중�
 - consumer
 - idempotency
 - dlq
+
+## 검색 표현
+
+- 아웃박스 패턴
+- 이벤트 유실
+- 중복 이벤트 처리
+- 메시지 발행
+- transactional outbox
+- DLQ

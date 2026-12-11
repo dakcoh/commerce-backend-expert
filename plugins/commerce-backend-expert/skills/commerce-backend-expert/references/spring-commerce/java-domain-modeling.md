@@ -85,3 +85,11 @@ orderId, money, quantity, email 같은 값을 String과 long으로 흩뿌리지 
 - record
 - validation
 - type-safety
+
+## 검색 표현
+
+- 값 객체
+- 원시 타입 집착
+- Money 타입
+- record 클래스
+- value object

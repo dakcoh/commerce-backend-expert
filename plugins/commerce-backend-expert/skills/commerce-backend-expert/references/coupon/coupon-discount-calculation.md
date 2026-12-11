@@ -6,7 +6,7 @@
 - severity: high
 - status: needs-review
 - reviewLevel: unreviewed
-- evidenceLevel: project-guidance
+- evidenceLevel: external-source
 - owner: commerce-context-maintainers
 - verifiedBy: not-recorded
 - lastReviewedAt: not-recorded
@@ -66,6 +66,36 @@
 - accessedAt: 2026-12-10
 - note: 프로젝트가 관리하는 일반 설계 지침이다. 독립적인 외부 근거로 간주하지 말고, 고위험 결정은 최신 공식 자료로 확인한다.
 
+### 부가가치세법 제29조
+
+- source: https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=276117&efYd=20260102
+- type: official-documentation
+- sourceVersion: 법률 제21065호; 시행 2026-01-02
+- publishedAt: 2025-10-01
+- reviewedAt: not-recorded
+- accessedAt: 2026-12-10
+- note: 통상의 대가에서 직접 깎아 주는 금액은 공급가액에 포함하지 않는다(제5항제1호)는 원문과, 마일리지 등으로 대금을 결제하는 거래의 공급가액은 대통령령으로 정한다(제3항제6호)는 위임을 확인했다. 할인 적용 순서와 원 단위 처리가 공급가액에 반영되므로 주문 시점 스냅샷을 남기는 근거로 쓴다.
+
+### 부가가치세법 시행령 제61조
+
+- source: https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=283641&efYd=20260227
+- type: official-documentation
+- sourceVersion: 대통령령 제36133호; 시행 2026-02-27
+- publishedAt: 2026-02-27
+- reviewedAt: not-recorded
+- accessedAt: 2026-12-10
+- note: 마일리지·포인트로 대금 일부를 결제받으면 자기적립마일리지등은 공급가액에서 빠지고, 그 외 마일리지등은 보전받은 금액 등 조건에 따라 달리 계산한다(제2항제9호·제10호)는 원문을 확인했다. 쿠폰과 포인트를 함께 쓸 때 결제 수단별 금액을 구분해 저장해야 하는 근거다. 개별 포인트 제도의 세무 분류는 확인하지 않았다.
+
+### 전자상거래 등에서의 소비자보호에 관한 법률 제13조
+
+- source: https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=282793&efYd=20260721
+- type: official-documentation
+- sourceVersion: 법률 제21312호; 시행 2026-07-21
+- publishedAt: 2026-01-20
+- reviewedAt: not-recorded
+- accessedAt: 2026-12-10
+- note: 가격과 지급방법을 계약 전에 표시·고지하고(제2항제3호), 표시·고지한 거래조건을 성실하게 이행해야 한다(제5항)는 원문을 확인했다. 화면과 서버의 할인 계산·원 단위 처리가 같아야 하는 근거로 쓴다.
+
 ## 태그
 
 - coupon
@@ -73,3 +103,11 @@
 - calculation
 - partial-cancel
 - point
+
+## 검색 표현
+
+- 쿠폰 할인 계산
+- 정률 할인 상한
+- 중복 쿠폰
+- 쿠폰 포인트 함께
+- coupon discount cap

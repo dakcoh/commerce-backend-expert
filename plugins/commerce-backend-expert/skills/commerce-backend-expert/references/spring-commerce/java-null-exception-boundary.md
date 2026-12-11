@@ -85,3 +85,11 @@ null을 암묵적인 실패 신호로 쓰지 말고 Optional, 명시적 예외, 
 - exception
 - error-code
 - boundary
+
+## 검색 표현
+
+- NullPointerException
+- Optional 사용
+- 예외 처리 경계
+- 에러 코드
+- null handling

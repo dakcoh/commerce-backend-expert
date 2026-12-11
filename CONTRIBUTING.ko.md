@@ -96,7 +96,7 @@ SKILL.md frontmatter는 실제 YAML로 검사합니다. `name`·`description`은
 - `verifiedBy`, `lastReviewedAt`, `changeNote`는 실제 검토에 근거해 기록합니다. 임의로 `not-recorded`를 채우거나 `needs-review`를 해제하지 않습니다. `active`도 정확성 인증은 아닙니다.
 - 공식 근거는 실제 확인한 주소·적용 범위·기준일을 남깁니다. 특정 PG 계약이나 회사 정책을 공통 정답으로 가정하지 않습니다.
 - 법령은 조·항 단위로 인용하고 `sourceVersion`에 법령 번호와 시행일을 적습니다. 원문을 읽지 않은 조항은 `note`에 확인하지 않았다고 적고 지침에 쓰지 않습니다. 블로그·뉴스만으로 근거를 삼지 않습니다.
-- 품질 검사(비적용 조건 누락, 상투적 적용 조건·전제, 삭제된 경로 출처, 외부 근거 없음)는 [scripts/quality-baseline.json](scripts/quality-baseline.json)에 올린 기존 규칙만 경고로 허용합니다. 새 결함은 실패하고, 해결된 결함을 기준선에 남겨도 실패합니다.
+- 품질 검사(비적용 조건 누락, 상투적 적용 조건·전제, 삭제된 경로 출처, 외부 근거 없음, 검색 표현 없음)는 [scripts/quality-baseline.json](scripts/quality-baseline.json)에 올린 기존 규칙만 경고로 허용합니다. 새 결함은 실패하고, 해결된 결함을 기준선에 남겨도 실패합니다.
 - 회사 고유 자료·고객 정보·실제 키를 넣지 않습니다.
 
 ## 세션 훅
@@ -221,7 +221,7 @@ master에 없는 커밋, 이미 있는 태그, 버전과 다른 브랜치 이름
 - 독립 채점·새 업무·자동 선택을 포함한 평가로 범위를 넓힙니다. [현재 반복 비교](benchmarks/comparison-2026-10-26.md)를 일반적인 품질·토큰 개선으로 확대하지 않습니다.
 - AI 문서 검토를 마친 `needs-review` 규칙 19개에 기록한 실제 PG·DB·Redis·사업 정책의 미확인 조건은 [#23](https://github.com/dakcoh/commerce-backend-expert/issues/23)에서 운영 도입 전 검증으로 추적합니다.
 - 2026-12-10에 `high`로 올린 규칙 15개와 새 규칙 6개(청약철회, 현금영수증, 빌링키, 에스크로, 카카오페이 온라인 결제, 운영 런북)는 검토 기록이 없는 `needs-review`입니다. 이 중 6개(할인 배부, 정산 명세, 판매 가능 재고 조회, 사가, 트랜잭션 경계, 스케줄러·배치)는 #31 재분류로 올렸고, 이벤트 아웃박스·페이지네이션·멱등 POST·인덱스·격리 수준 규칙은 금액·재고 불변식을 별도 고위험 규칙이 다루므로 `medium`을 유지합니다. 사람 검토는 [#31](https://github.com/dakcoh/commerce-backend-expert/issues/31)에서 추적합니다.
-- 외부 근거 없이 프로젝트 지침만 있는 규칙 22개는 품질 기준선의 `noExternalEvidence`로 추적합니다.
+- 프로젝트 지침만 있던 규칙 22개에 법령정보센터 조문과 Microsoft·AWS 아키텍처 문서 등 1차 출처를 붙였습니다. 출처마다 원문에서 확인한 범위와 확인하지 않은 조건을 note에 적었으며, 출처를 붙인 것은 사람 검토를 대신하지 않습니다. 이제 외부 근거 없이 규칙을 추가하면 품질 검사(`noExternalEvidence`)가 실패합니다.
 
 [#15](https://github.com/dakcoh/commerce-backend-expert/issues/15)의 설치·발견/Cursor 적용과 [#18](https://github.com/dakcoh/commerce-backend-expert/issues/18)의 공개 계약·합성 정책 검증은 완료 범위로 정리했습니다. 후속으로 옮긴 실패·미확인 조건은 해결됐다는 의미가 아닙니다.
 

@@ -88,3 +88,11 @@
 - cursor
 - chunk
 - restart
+
+## 검색 표현
+
+- 배치 중복 실행
+- 배치 재시작
+- 스케줄러 중복
+- ShedLock
+- Spring Batch restart

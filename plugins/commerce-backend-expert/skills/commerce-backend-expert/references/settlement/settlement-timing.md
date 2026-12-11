@@ -77,3 +77,11 @@
 - timing
 - purchase-confirm
 - delivery
+
+## 검색 표현
+
+- 정산 기준일
+- 구매확정 정산
+- 정산 예정일
+- 영업일 정산
+- settlement date

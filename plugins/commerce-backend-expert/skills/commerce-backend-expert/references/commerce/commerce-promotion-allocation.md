@@ -6,7 +6,7 @@
 - severity: high
 - status: needs-review
 - reviewLevel: unreviewed
-- evidenceLevel: project-guidance
+- evidenceLevel: external-source
 - owner: commerce-context-maintainers
 - verifiedBy: not-recorded
 - lastReviewedAt: not-recorded
@@ -80,6 +80,26 @@
 - accessedAt: 2026-12-10
 - note: 프로젝트가 관리하는 일반 설계 지침이다. 독립적인 외부 근거로 간주하지 말고, 고위험 결정은 최신 공식 자료로 확인한다.
 
+### 부가가치세법 제29조
+
+- source: https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=276117&efYd=20260102
+- type: official-documentation
+- sourceVersion: 법률 제21065호; 시행 2026-01-02
+- publishedAt: 2025-10-01
+- reviewedAt: not-recorded
+- accessedAt: 2026-12-10
+- note: 공급가액에서 공급조건에 따라 통상의 대가에서 직접 깎아 주는 금액(제5항제1호)과 환입된 재화의 가액(제5항제2호)은 제외하고, 공급받는 자에게 지급하는 장려금은 과세표준에서 공제하지 않는다(제6항)는 원문을 확인했다. 같은 할인도 누가 어떤 방식으로 부담했는지에 따라 세무 처리가 달라질 수 있어 라인별 배부와 부담 주체를 남기는 근거로 쓴다. 플랫폼 부담 쿠폰의 에누리 해당 여부는 개별 세무 판단이며 이 출처로 판정하지 않는다.
+
+### 대규모유통업에서의 거래 공정화에 관한 법률 제11조
+
+- source: https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=288601&efYd=20261002
+- type: official-documentation
+- sourceVersion: 법률 제21857호; 시행 2026-10-02
+- publishedAt: 2026-08-04
+- reviewedAt: not-recorded
+- accessedAt: 2026-12-10
+- note: 판매촉진행사 비용은 행사 전 서면 약정 없이 납품업자등에게 부담시킬 수 없고, 분담비율은 예상이익 비율에 따르되 납품업자등의 분담은 100분의 50을 넘을 수 없다(제1항~제4항)는 원문을 확인했다. 제2조의 대규모유통업자(직전 사업연도 소매업종 매출액 1천억원 이상 등)와 그 납품업자등 거래에만 적용되며, 오픈마켓 중개 거래에 적용되는지는 확인하지 않았다.
+
 ## 태그
 
 - promotion
@@ -88,3 +108,11 @@
 - sponsor
 - partial-refund
 - lua
+
+## 검색 표현
+
+- 할인 배부
+- 할인 안분
+- 쿠폰 부담 주체
+- 부분 환불 할인
+- discount allocation

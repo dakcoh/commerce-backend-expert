@@ -96,7 +96,7 @@ SKILL.md frontmatter is parsed as YAML. `name` and `description` must be strings
 - Base `verifiedBy`, `lastReviewedAt`, and `changeNote` on an actual review. Do not invent values for `not-recorded` or clear `needs-review` without review. `active` is not an accuracy certification.
 - Record official sources actually checked, their scope, and dates. Do not assume a particular PG contract or company policy is universal.
 - Cite statutes by article and paragraph, and record the statute number and effective date in `sourceVersion`. If you did not read a provision's text, say so in `note` and keep it out of the guidance. Blogs and news are never the only evidence.
-- Quality checks (missing non-applicability, boilerplate applicability or assumptions, sources pointing at removed paths, no external evidence) warn only for existing rules listed in [scripts/quality-baseline.json](scripts/quality-baseline.json). A new gap fails, and so does a fixed gap left in the baseline.
+- Quality checks (missing non-applicability, boilerplate applicability or assumptions, sources pointing at removed paths, no external evidence, no search terms) warn only for existing rules listed in [scripts/quality-baseline.json](scripts/quality-baseline.json). A new gap fails, and so does a fixed gap left in the baseline.
 - Exclude company material, customer data, and real keys.
 
 ## Session hooks
@@ -221,7 +221,7 @@ Subsequently, [15 synthetic runtime cases](validation/runtime/README.md) ran aga
 - Extend to independent grading, unseen workloads and automatic selection. Do not generalize the [current repeated comparison](benchmarks/comparison-2026-10-26.md) into quality or token savings.
 - Track the remaining PG/DB/Redis and business-policy conditions recorded for the 19 AI-reviewed `needs-review` rules as pre-adoption validation in [#23](https://github.com/dakcoh/commerce-backend-expert/issues/23).
 - The 15 rules raised to `high` and the 6 new rules (withdrawal, cash receipts, billing keys, escrow, Kakao Pay online payments, operations runbook) on 2026-12-10 are `needs-review` with no review record. Six of the raised rules (promotion allocation, settlement statements, available-stock queries, sagas, transaction boundaries, schedulers and batches) came from the #31 reclassification. The events/outbox, pagination/idempotent POST and index/isolation rules stay `medium` because separate high-risk rules cover the money and stock invariants. Human review is tracked in [#31](https://github.com/dakcoh/commerce-backend-expert/issues/31).
-- The 22 rules backed only by project guidance are tracked as `noExternalEvidence` in the quality baseline.
+- The 22 rules that had only project guidance now cite primary sources, such as statutes from the National Law Information Center and Microsoft and AWS architecture documentation. Each source note records what was checked in the original text and which conditions were not. Adding sources does not replace human review. A new rule without an external source now fails the quality check (`noExternalEvidence`).
 
 Installation/discovery and Cursor application work from [#15](https://github.com/dakcoh/commerce-backend-expert/issues/15), and public-contract/synthetic-policy checks from [#18](https://github.com/dakcoh/commerce-backend-expert/issues/18), have been recorded as completed scope. Moving failures and unverified conditions into follow-up issues does not mean they passed.
 

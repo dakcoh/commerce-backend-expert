@@ -92,3 +92,12 @@
 - withholding
 - tax-invoice
 - exemption
+
+## 검색 표현
+
+- 정산 부가세
+- 원천징수
+- 세금계산서
+- 면세 상품 정산
+- 공급가액
+- withholding tax

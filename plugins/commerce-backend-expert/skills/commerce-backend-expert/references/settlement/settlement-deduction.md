@@ -6,7 +6,7 @@
 - severity: high
 - status: needs-review
 - reviewLevel: unreviewed
-- evidenceLevel: project-guidance
+- evidenceLevel: external-source
 - owner: commerce-context-maintainers
 - verifiedBy: not-recorded
 - lastReviewedAt: not-recorded
@@ -63,6 +63,36 @@
 - accessedAt: 2026-12-10
 - note: 프로젝트가 관리하는 일반 설계 지침이다. 독립적인 외부 근거로 간주하지 말고, 고위험 결정은 최신 공식 자료로 확인한다.
 
+### 대규모유통업에서의 거래 공정화에 관한 법률 제7조
+
+- source: https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=288601&efYd=20261002
+- type: official-documentation
+- sourceVersion: 법률 제21857호; 시행 2026-10-02
+- publishedAt: 2026-08-04
+- reviewedAt: not-recorded
+- accessedAt: 2026-12-10
+- note: 납품받은 상품의 대금은 계약과 다른 상품·납품업자 귀책의 훼손·하자 등 정당한 사유가 있을 때 합리적 기간 안에서만 감액할 수 있다(제1항)는 원문을 확인했다. 계약에 없는 공제를 금지하고 공제마다 근거 거래와 사유를 남기는 근거로 쓴다. 제2조의 대규모유통업자와 그 납품업자등 거래에만 적용된다.
+
+### 대규모유통업에서의 거래 공정화에 관한 법률 제11조
+
+- source: https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=288601&efYd=20261002
+- type: official-documentation
+- sourceVersion: 법률 제21857호; 시행 2026-10-02
+- publishedAt: 2026-08-04
+- reviewedAt: not-recorded
+- accessedAt: 2026-12-10
+- note: 판매촉진비용은 사전 서면 약정 없이 납품업자등에게 부담시킬 수 없고 납품업자등의 분담은 100분의 50을 넘을 수 없다(제1항~제4항)는 원문을 확인했다. 쿠폰·프로모션 분담금을 주문 당시 약정·정책 버전으로 계산하는 근거다. 자발적 요청 행사는 예외(제5항)다.
+
+### 부가가치세법 제29조
+
+- source: https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=276117&efYd=20260102
+- type: official-documentation
+- sourceVersion: 법률 제21065호; 시행 2026-01-02
+- publishedAt: 2025-10-01
+- reviewedAt: not-recorded
+- accessedAt: 2026-12-10
+- note: 환입된 재화의 가액은 공급가액에 포함하지 않는다(제5항제2호)는 원문을 확인했다. 지급 후 반품을 원 거래에 연결해 보정해야 하는 세무 측 근거다.
+
 ## 태그
 
 - settlement
@@ -70,3 +100,12 @@
 - fee
 - refund
 - promotion
+
+## 검색 표현
+
+- 정산 공제
+- 수수료 차감
+- 판매자 부담 할인
+- 음수 정산
+- 마이너스 정산
+- settlement deduction
