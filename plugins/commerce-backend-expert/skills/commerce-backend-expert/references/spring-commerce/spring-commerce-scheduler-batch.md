@@ -5,12 +5,12 @@
 - category: batch
 - severity: high
 - status: needs-review
-- reviewLevel: unreviewed
+- reviewLevel: ai-reviewed
 - evidenceLevel: external-source
 - owner: commerce-context-maintainers
-- verifiedBy: not-recorded
-- lastReviewedAt: not-recorded
-- changeNote: not-recorded
+- verifiedBy: Claude (AI 문서 검토)
+- lastReviewedAt: 2026-12-11
+- changeNote: 2026-12-11: AI 문서 검토. 업무키 기반 멱등, 다중 인스턴스 실행 조정, 재시작 지점을 Spring Batch 문서 범위와 대조했다. 지급·차감의 업무키 기준 1회 반영 항목은 #31 재분류 때 추가했다. 실제 스케줄러 잠금 도구와 장애 시 재시작은 미검증이다.
 - jurisdiction: KR
 
 ## 요약

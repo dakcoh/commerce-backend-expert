@@ -5,12 +5,12 @@
 - category: deduction
 - severity: high
 - status: needs-review
-- reviewLevel: unreviewed
+- reviewLevel: ai-reviewed
 - evidenceLevel: external-source
 - owner: commerce-context-maintainers
-- verifiedBy: not-recorded
-- lastReviewedAt: not-recorded
-- changeNote: not-recorded
+- verifiedBy: Claude (AI 문서 검토)
+- lastReviewedAt: 2026-12-11
+- changeNote: 2026-12-11: AI 문서 검토. 공제 포함 항목·부담 주체·정책 버전·지급 후 반품 보정을 대규모유통업법 제7조·제11조, 부가가치세법 제29조 원문 범위와 대조했다. 계약에 없는 공제를 차감하지 않는지 확인하는 항목을 체크리스트에 추가했다. 개별 셀러 계약의 공제 조항은 미검증이다.
 - jurisdiction: KR
 
 ## 요약
@@ -50,6 +50,7 @@
 - [ ] 쿠폰/프로모션 분담금 비율 계산 로직이 있는가?
 - [ ] 정산 공제 후 음수 발생 케이스가 처리됐는가?
 - [ ] 수수료 계산 단위와 원 단위 처리 방식이 계약과 일치하는가?
+- [ ] 모든 공제가 계약·정책 버전과 근거 거래에 연결되고, 계약에 없는 공제는 차감하지 않는가?
 
 ## 출처
 

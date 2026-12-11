@@ -5,12 +5,12 @@
 - category: pg-integration
 - severity: high
 - status: needs-review
-- reviewLevel: unreviewed
+- reviewLevel: ai-reviewed
 - evidenceLevel: external-source
 - owner: commerce-context-maintainers
-- verifiedBy: not-recorded
-- lastReviewedAt: not-recorded
-- changeNote: not-recorded
+- verifiedBy: Claude (AI 문서 검토)
+- lastReviewedAt: 2026-12-11
+- changeNote: 2026-12-11: AI 문서 검토. TID 저장, 11초 플랫폼 타임아웃, 주문 조회 대사, 정기 결제 재청구 금지, -782 원천사 코드 처리, SID 비활성화를 확인한 카카오페이 공개 문서 범위와 대조했다. 수정 사항은 없다. 가맹점 계약별 설정과 웹훅 제공 여부는 미검증이다.
 - jurisdiction: KR
 
 ## 요약

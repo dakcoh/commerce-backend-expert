@@ -5,12 +5,12 @@
 - category: promotion
 - severity: high
 - status: needs-review
-- reviewLevel: unreviewed
+- reviewLevel: ai-reviewed
 - evidenceLevel: external-source
 - owner: commerce-context-maintainers
-- verifiedBy: not-recorded
-- lastReviewedAt: not-recorded
-- changeNote: not-recorded
+- verifiedBy: Claude (AI 문서 검토)
+- lastReviewedAt: 2026-12-11
+- changeNote: 2026-12-11: AI 문서 검토. 라인별 배부·부담 주체·정책 버전 스냅샷을 부가가치세법 제29조와 대규모유통업법 제11조 원문 범위와 대조했다. 수정 사항은 없다. 플랫폼 부담 쿠폰의 에누리 해당 여부와 오픈마켓 거래의 대규모유통업법 적용은 미검증이다.
 - jurisdiction: KR
 
 ## 요약

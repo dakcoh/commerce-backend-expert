@@ -5,12 +5,12 @@
 - category: lifecycle
 - severity: high
 - status: needs-review
-- reviewLevel: unreviewed
+- reviewLevel: ai-reviewed
 - evidenceLevel: external-source
 - owner: commerce-context-maintainers
-- verifiedBy: not-recorded
-- lastReviewedAt: not-recorded
-- changeNote: not-recorded
+- verifiedBy: Claude (AI 문서 검토)
+- lastReviewedAt: 2026-12-11
+- changeNote: 2026-12-11: AI 문서 검토. 예약·확정·복구와 즉시 차감 모델, 미확정 결제의 대사 후 복구, 만료와 승인 경합, CHECK 제약을 PostgreSQL 문서 범위와 대조했다. 수정 사항은 없다. 실제 만료 배치와 결제 승인의 경합은 미검증이다.
 - jurisdiction: KR
 
 ## 요약

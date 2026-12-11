@@ -5,12 +5,12 @@
 - category: idempotency
 - severity: high
 - status: needs-review
-- reviewLevel: unreviewed
+- reviewLevel: ai-reviewed
 - evidenceLevel: external-source
 - owner: commerce-context-maintainers
-- verifiedBy: not-recorded
-- lastReviewedAt: not-recorded
-- changeNote: not-recorded
+- verifiedBy: Claude (AI 문서 검토)
+- lastReviewedAt: 2026-12-11
+- changeNote: 2026-12-11: AI 문서 검토. 업무키 범위·영속 보관·같은 키의 다른 요청 거부를 AWS Builders' Library 범위와 대조했다. 본문에만 있던 다른 요청 거부, 처리 상태 구분, 복구 요청의 업무키 연결을 체크리스트에 추가했다. 실제 키 보존 기간과 이벤트 재전달 창은 미검증이다.
 - jurisdiction: KR
 
 ## 요약
@@ -44,6 +44,9 @@
 ## 검토 체크리스트
 
 - [ ] 재고 차감 API에 멱등성 키가 적용됐는가?
+- [ ] 같은 키에 다른 수량·대상이 오면 거부하는가?
+- [ ] 처리 중·완료·확정 실패 상태를 구분하고, 캐시 만료 뒤에도 영속 업무키로 중복 반영을 막는가?
+- [ ] 복구(재고 반환) 요청도 원 차감의 업무키에 묶여 한 번만 반영되는가?
 
 ## 출처
 
