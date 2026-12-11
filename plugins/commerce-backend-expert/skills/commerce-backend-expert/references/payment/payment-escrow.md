@@ -5,12 +5,12 @@
 - category: escrow
 - severity: high
 - status: needs-review
-- reviewLevel: unreviewed
+- reviewLevel: ai-reviewed
 - evidenceLevel: external-source
 - owner: commerce-context-maintainers
-- verifiedBy: not-recorded
-- lastReviewedAt: not-recorded
-- changeNote: not-recorded
+- verifiedBy: Claude (AI 문서 검토)
+- lastReviewedAt: 2026-12-11
+- changeNote: 2026-12-11: AI 문서 검토. 선택권 제공 대상과 예외, 운송장 등록, 3영업일 구매 확인, 지급 확정 후 정산을 전자상거래법 제13조·제24조와 시행령 원문 범위와 대조했다. 수정 사항은 없다. 보험 계약으로 대신하는 경우의 요건은 미검증이다.
 - jurisdiction: KR
 
 ## 요약

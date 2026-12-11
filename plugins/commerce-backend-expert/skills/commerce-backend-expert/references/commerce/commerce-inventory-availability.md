@@ -5,12 +5,12 @@
 - category: inventory
 - severity: high
 - status: needs-review
-- reviewLevel: unreviewed
+- reviewLevel: ai-reviewed
 - evidenceLevel: external-source
 - owner: commerce-context-maintainers
-- verifiedBy: not-recorded
-- lastReviewedAt: not-recorded
-- changeNote: not-recorded
+- verifiedBy: Claude (AI 문서 검토)
+- lastReviewedAt: 2026-12-11
+- changeNote: 2026-12-11: AI 문서 검토. 재고 모델별 수량 의미, 조건부 차감, 예약 만료와 승인 경합, 재고 원장을 재고 규칙과 교차 검토했다. 결제 미확정 주문의 예약을 만료만으로 풀지 않는 확인 항목을 체크리스트에 추가했다. 실제 DB 경합과 창고별 재고 운영은 미검증이다.
 - jurisdiction: KR
 
 ## 요약
@@ -65,6 +65,7 @@
 - [ ] 선택한 재고 모델의 수량 의미와 동시성 불변식이 정의됐는가?
 - [ ] 실패 복구가 한 번만 적용되고 예약형은 승인과 만료 경쟁에 안전한가?
 - [ ] 재고 변동 원장이 남는가?
+- [ ] 결제 결과가 미확정인 주문의 예약·차감을 만료 시각만으로 풀지 않고 결제 상태를 먼저 확인하는가?
 
 ## 출처
 

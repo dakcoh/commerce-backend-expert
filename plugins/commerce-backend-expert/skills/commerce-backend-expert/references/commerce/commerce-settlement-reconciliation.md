@@ -5,12 +5,12 @@
 - category: settlement
 - severity: high
 - status: needs-review
-- reviewLevel: unreviewed
+- reviewLevel: ai-reviewed
 - evidenceLevel: external-source
 - owner: commerce-context-maintainers
-- verifiedBy: not-recorded
-- lastReviewedAt: not-recorded
-- changeNote: not-recorded
+- verifiedBy: Claude (AI 문서 검토)
+- lastReviewedAt: 2026-12-11
+- changeNote: 2026-12-11: AI 문서 검토. 거래별 집계·부담 주체 구분·업무키 멱등·지급 후 반품 보정을 대규모유통업법 제8조, 국세기본법 제85조의3 원문 범위와 대조했다. 정산 항목이 원 주문 라인·거래를 참조하는지 확인하는 항목을 체크리스트에 추가했다. 오픈마켓 중개 거래의 정산 기한과 실제 지급 계약은 미검증이다.
 - jurisdiction: KR
 
 ## 요약
@@ -68,6 +68,7 @@
 - [ ] 부담 주체별 할인과 수수료를 구분하는가?
 - [ ] 정산 배치가 멱등한가?
 - [ ] 지급 전후 자동 대사와 음수 공제가 있는가?
+- [ ] 정산 항목이 원 주문 라인과 원 거래를 참조해 지급액을 거래 단위로 설명할 수 있는가?
 
 ## 출처
 

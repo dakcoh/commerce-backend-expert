@@ -5,12 +5,12 @@
 - category: tax-receipt
 - severity: high
 - status: needs-review
-- reviewLevel: unreviewed
+- reviewLevel: ai-reviewed
 - evidenceLevel: external-source
 - owner: commerce-context-maintainers
-- verifiedBy: not-recorded
-- lastReviewedAt: not-recorded
-- changeNote: not-recorded
+- verifiedBy: Claude (AI 문서 검토)
+- lastReviewedAt: 2026-12-11
+- changeNote: 2026-12-11: AI 문서 검토. 10만원 이상 의무발행, 5일 이내 발급, 가산세 100분의 20과 10일 이내 자진 발급 시 100분의 10을 소득세법·법인세법·시행령 원문 범위와 대조했다. 수정 사항은 없다. 결제수단별 현금 분류와 업종의 의무발행 해당 여부는 세무 검토 대상이다.
 - jurisdiction: KR
 
 ## 요약

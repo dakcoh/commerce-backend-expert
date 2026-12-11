@@ -134,7 +134,7 @@ test("shipped rules satisfy the quality baseline, which lists only real gaps", (
   const quality = assessQuality(copyRules(), qualityBaseline());
   assert.deepEqual(quality.errors, []);
   assert.equal(quality.warnings.length, Object.values(qualityBaseline()).reduce((sum, ids) => sum + ids.length, 0));
-  assert.deepEqual(quality.reviewLevels, {unreviewed: 57, "ai-reviewed": 19, "human-reviewed": 0});
+  assert.deepEqual(quality.reviewLevels, {unreviewed: 36, "ai-reviewed": 40, "human-reviewed": 0});
 });
 
 test("a new rule with empty or boilerplate applicability fails, while a specific one passes", () => {
@@ -164,7 +164,7 @@ test("baseline entries must be real gaps: fixed rules and unknown rules or check
 });
 
 test("review level is explicit, matches the review record and never lets an AI review pass as human", () => {
-  const rules = copyRules(); assert.deepEqual(assessQuality(rules, qualityBaseline()).reviewLevels, {unreviewed: 57, "ai-reviewed": 19, "human-reviewed": 0});
+  const rules = copyRules(); assert.deepEqual(assessQuality(rules, qualityBaseline()).reviewLevels, {unreviewed: 36, "ai-reviewed": 40, "human-reviewed": 0});
   for (const [mutate, message] of [
     [rule => rule.reviewLevel = "approved", /invalid reviewLevel/],
     [rule => rule.reviewLevel = "unreviewed", /does not match the review record/],

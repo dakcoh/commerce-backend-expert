@@ -5,12 +5,12 @@
 - category: lifecycle
 - severity: high
 - status: needs-review
-- reviewLevel: unreviewed
+- reviewLevel: ai-reviewed
 - evidenceLevel: external-source
 - owner: commerce-context-maintainers
-- verifiedBy: not-recorded
-- lastReviewedAt: not-recorded
-- changeNote: not-recorded
+- verifiedBy: Claude (AI 문서 검토)
+- lastReviewedAt: 2026-12-11
+- changeNote: 2026-12-11: AI 문서 검토. 재고 모델별 판매 가능 수량 정의와 조건부 차감의 행 수 판정을 PostgreSQL UPDATE·Read Committed 문서 범위와 대조했다. 수정 사항은 없다. 다른 DBMS의 갱신 행 수 반환과 실제 경합은 미검증이다.
 - jurisdiction: KR
 
 ## 요약

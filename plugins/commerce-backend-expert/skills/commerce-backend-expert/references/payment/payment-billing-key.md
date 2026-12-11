@@ -5,12 +5,12 @@
 - category: billing
 - severity: high
 - status: needs-review
-- reviewLevel: unreviewed
+- reviewLevel: ai-reviewed
 - evidenceLevel: external-source
 - owner: commerce-context-maintainers
-- verifiedBy: not-recorded
-- lastReviewedAt: not-recorded
-- changeNote: not-recorded
+- verifiedBy: Claude (AI 문서 검토)
+- lastReviewedAt: 2026-12-11
+- changeNote: 2026-12-11: AI 문서 검토. 고객 식별자·빌링키 보호, 회차 키, 타임아웃 대사, 해지 시 삭제를 확인한 토스페이먼츠 문서 범위와 대조했다. 수정 사항은 없다. PG별 빌링키 유효기간·삭제 API 동작은 미검증이다.
 - jurisdiction: KR
 
 ## 요약
